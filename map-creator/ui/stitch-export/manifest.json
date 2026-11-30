@@ -1,0 +1,37 @@
+{
+  "project_id": "13304576681091905381",
+  "project_title": "Map Creator v3 — Studio UEFN",
+  "design_system_id": "assets/16914491190848213884",
+  "screens": [
+    {
+      "name": "01_vue_globale",
+      "screen_id": "3beaf9adb0bf4dbf90056840fc971173",
+      "html": "01_vue_globale.html",
+      "png": "01_vue_globale.png"
+    },
+    {
+      "name": "02_etape_2b_plus_feuilles_design",
+      "screen_id": "ccbed06f1c0048cdb4a7033cc6f1e40e",
+      "html": "02_etape_2b_plus_feuilles_design.html",
+      "png": "02_etape_2b_plus_feuilles_design.png"
+    },
+    {
+      "name": "03_modale_edition_remplacement",
+      "screen_id": "b2b4168b72ff43a6bacffc3de9bbd880",
+      "html": "03_modale_edition_remplacement.html",
+      "png": "03_modale_edition_remplacement.png"
+    },
+    {
+      "name": "04_etape_2a_plan_2d_4_couches",
+      "screen_id": "141d6ed207af4dabaa5b40e3a628777c",
+      "html": "04_etape_2a_plan_2d_4_couches.html",
+      "png": "04_etape_2a_plan_2d_4_couches.png"
+    },
+    {
+      "name": "05_tiroir_capot_technique",
+      "screen_id": "af2b09aeea8843389c8c270ad528712d",
+      "html": "05_tiroir_capot_technique.html",
+      "png": "05_tiroir_capot_technique.png"
+    }
+  ]
+}

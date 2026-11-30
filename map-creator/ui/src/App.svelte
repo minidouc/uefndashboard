@@ -3,16 +3,26 @@
   import { rpc, connectEventStream, onServerEvent, onWsStatus } from './lib/rpc.js';
   import { applyThemeFromConfig, THEME_PRESETS } from './lib/theme.js';
   import { attachShortcuts } from './lib/shortcuts.js';
+  import { loadStudioDeliverables, saveStudioDeliverables } from './lib/studioData.js';
 
-  import PipelineView from './components/PipelineView.svelte';
-  import PlanInspector from './components/PlanInspector.svelte';
-  import OutboxView from './components/OutboxView.svelte';
-  import MemoryLibrary from './components/MemoryLibrary.svelte';
-  import ProofsCompatView from './components/ProofsCompatView.svelte';
-  import AgentConsole from './components/AgentConsole.svelte';
-  import SettingsView from './components/SettingsView.svelte';
+  import OverviewStudio from './components/OverviewStudio.svelte';
+  import GuidedStepStudio from './components/GuidedStepStudio.svelte';
+  import DeliverableModal from './components/DeliverableModal.svelte';
+  import TechDrawer from './components/TechDrawer.svelte';
 
-  let activeView = $state('pipeline');
+  // Studio 2-mode switch: 'overview' (Vue Globale) | 'guided' (Étape par Étape)
+  let studioMode = $state('overview');
+  let selectedPhaseId = $state(null);
+
+  // Tech Drawer ("Capot technique")
+  let techDrawerOpen = $state(false);
+  let techDrawerTab = $state('overview');
+
+  // Deliverable Edit / Replace Modal
+  let editingDeliverable = $state(null);
+  let deliverables = $state(loadStudioDeliverables('neo-kyoto-slice'));
+
+  // Core Rust App Server state
   let wsStatus = $state('connecting');
   let health = $state(null);
   let fullConfig = $state(null);
@@ -23,15 +33,7 @@
   let toast = $state(null);
   let toastTimer = null;
 
-  const NAV = [
-    { id: 'pipeline', label: 'Pipeline (0 → 9)', shortcutKey: 'nav_pipeline', group: 'Fabrication' },
-    { id: 'plan', label: 'Plans 2D & Couches', shortcutKey: 'nav_plan', group: 'Fabrication' },
-    { id: 'outbox', label: 'Dossier d\'envoi (Outbox)', shortcutKey: 'nav_outbox', group: 'Fabrication' },
-    { id: 'memory', label: 'Mémoire & Bibliothèque', shortcutKey: 'nav_memory', group: 'Connaissance' },
-    { id: 'proofs', label: 'Preuves & Compat PC', shortcutKey: 'nav_proofs', group: 'Connaissance' },
-    { id: 'agent', label: 'Console Agent (Rust)', shortcutKey: 'nav_agent', group: 'Système' },
-    { id: 'settings', label: 'Config TOML & MCP', shortcutKey: 'nav_settings', group: 'Système' }
-  ];
+  let isDarkTheme = $derived(fullConfig?.app?.theme?.preset === 'ardoise-studio');
 
   function notify(message, isError = false) {
     toast = { message, isError };
@@ -56,9 +58,18 @@
       activeProject = prj.active || h.active_project;
       pipelineData = pipe;
       pendingApprovals = pend.pending || [];
+      if (!selectedPhaseId && pipe?.state?.phase) {
+        selectedPhaseId = pipe.state.phase;
+      }
       if (cfg?.app?.theme) {
         applyThemeFromConfig(cfg.app.theme);
       }
+      // Sync lock status from Rust state onto studio deliverables
+      const locks = pipe?.state?.locks || {};
+      const loaded = loadStudioDeliverables(activeProject).map((d) =>
+        locks[d.path] ? { ...d, status: 'locked' } : d
+      );
+      deliverables = loaded;
     } catch (e) {
       notify(`Connexion au cœur Rust : ${e.message}`, true);
     }
@@ -68,6 +79,8 @@
     try {
       await rpc('project.select', { slug });
       activeProject = slug;
+      selectedPhaseId = null;
+      deliverables = loadStudioDeliverables(slug);
       notify(`Projet actif : ${slug}`);
       await refreshAll();
     } catch (e) {
@@ -86,14 +99,56 @@
   }
 
   async function quickToggleTheme() {
-    if (!fullConfig?.app) return;
-    const nextPreset = fullConfig.app.theme.preset === 'ardoise-studio' ? 'atelier-clair' : 'ardoise-studio';
+    if (!fullConfig?.app) {
+      const nextPreset = isDarkTheme ? 'atelier-clair' : 'ardoise-studio';
+      applyThemeFromConfig({ vars: THEME_PRESETS[nextPreset].vars });
+      return;
+    }
+    const nextPreset = isDarkTheme ? 'atelier-clair' : 'ardoise-studio';
     const nextApp = structuredClone(fullConfig.app);
     nextApp.theme.preset = nextPreset;
     nextApp.theme.vars = { ...THEME_PRESETS[nextPreset].vars };
     applyThemeFromConfig(nextApp.theme);
-    await rpc('config.update_app', nextApp);
-    fullConfig = { ...fullConfig, app: nextApp };
+    try {
+      await rpc('config.update_app', nextApp);
+      fullConfig = { ...fullConfig, app: nextApp };
+    } catch (e) {
+      notify(e.message, true);
+    }
+  }
+
+  function jumpToStep(phaseId) {
+    if (phaseId) selectedPhaseId = phaseId;
+    studioMode = 'guided';
+  }
+
+  function openTechDrawer(tab = 'overview') {
+    techDrawerTab = tab;
+    techDrawerOpen = true;
+  }
+
+  function handleSaveDeliverable(updated) {
+    deliverables = deliverables.map((d) => (d.id === updated.id ? updated : d));
+    saveStudioDeliverables(activeProject, deliverables);
+  }
+
+  function handleAddDeliverable(created) {
+    deliverables = [created, ...deliverables];
+    saveStudioDeliverables(activeProject, deliverables);
+  }
+
+  async function handleLockDeliverable(updated) {
+    handleSaveDeliverable({ ...updated, status: 'locked' });
+    try {
+      await rpc('pipeline.lock_deliverable', {
+        path: updated.path,
+        citation: `Validé et verrouillé par l'auteur : ${updated.title} (${updated.version}).`
+      });
+      notify(`« ${updated.title} » validé et verrouillé dans le cœur Rust.`);
+      await refreshAll();
+    } catch {
+      notify(`« ${updated.title} » validé et verrouillé dans le Studio.`);
+    }
   }
 
   onMount(() => {
@@ -118,16 +173,19 @@
     const offKeys = attachShortcuts(
       () => fullConfig?.app?.shortcuts,
       {
-        nav_pipeline: () => (activeView = 'pipeline'),
-        nav_plan: () => (activeView = 'plan'),
-        nav_outbox: () => (activeView = 'outbox'),
-        nav_memory: () => (activeView = 'memory'),
-        nav_proofs: () => (activeView = 'proofs'),
-        nav_agent: () => (activeView = 'agent'),
-        nav_settings: () => (activeView = 'settings'),
+        nav_pipeline: () => (studioMode = 'overview'),
+        nav_plan: () => {
+          const p2a = pipelineData?.phases?.find((p) => p.code === '2A');
+          jumpToStep(p2a?.id || '2A_PLANS');
+        },
+        nav_outbox: () => openTechDrawer('outbox'),
+        nav_memory: () => openTechDrawer('memory'),
+        nav_proofs: () => openTechDrawer('proofs'),
+        nav_agent: () => openTechDrawer('agent'),
+        nav_settings: () => openTechDrawer('settings'),
         toggle_theme: () => quickToggleTheme(),
         run_validators: async () => {
-          activeView = 'proofs';
+          openTechDrawer('proofs');
           try {
             const r = await rpc('validators.run', { golden_only: false });
             notify(`Validateurs : ${r.verdict}`, r.verdict !== 'PASS');
@@ -145,144 +203,167 @@
       offKeys();
     };
   });
-
-  let currentNavLabel = $derived(NAV.find((n) => n.id === activeView)?.label || 'Map Creator');
 </script>
 
-<div class="shell">
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-title">
-        <span>Map Creator</span>
-        <span class="brand-tag">v3 · RUST</span>
-      </div>
-      <div class="brand-sub">Harnais &amp; Studio UEFN</div>
-    </div>
-
-    <div class="nav-group-label">Fabrication</div>
-    {#each NAV.filter((n) => n.group === 'Fabrication') as item}
-      <button
-        id="nav-{item.id}"
-        class="nav-btn"
-        class:active={activeView === item.id}
-        onclick={() => (activeView = item.id)}
-      >
-        <span>{item.label}</span>
-        <span class="nav-kbd">{fullConfig?.app?.shortcuts?.[item.shortcutKey] || ''}</span>
-      </button>
-    {/each}
-
-    <div class="nav-group-label">Connaissance &amp; Preuves</div>
-    {#each NAV.filter((n) => n.group === 'Connaissance') as item}
-      <button
-        id="nav-{item.id}"
-        class="nav-btn"
-        class:active={activeView === item.id}
-        onclick={() => (activeView = item.id)}
-      >
-        <span>{item.label}</span>
-        <span class="nav-kbd">{fullConfig?.app?.shortcuts?.[item.shortcutKey] || ''}</span>
-      </button>
-    {/each}
-
-    <div class="nav-group-label">Cœur &amp; Extensions</div>
-    {#each NAV.filter((n) => n.group === 'Système') as item}
-      <button
-        id="nav-{item.id}"
-        class="nav-btn"
-        class:active={activeView === item.id}
-        onclick={() => (activeView = item.id)}
-      >
-        <span>{item.label}</span>
-        <span class="nav-kbd">{fullConfig?.app?.shortcuts?.[item.shortcutKey] || ''}</span>
-      </button>
-    {/each}
-
-    <div class="sidebar-footer">
-      <label for="sidebar-project-select" style="font-size:11px; text-transform:uppercase; letter-spacing:0.06em;">
-        Projet actif
-      </label>
+<div class="studio-shell">
+  <!-- Unified 56px Topbar -->
+  <header class="studio-topbar">
+    <div class="topbar-brand-group">
+      <span class="brand-mark">MC</span>
+      <span class="brand-name">Map Creator</span>
+      <span class="brand-version">v3</span>
+      <span class="topbar-divider"></span>
       <select
-        id="sidebar-project-select"
-        class="project-select mono"
+        id="topbar-project-select"
+        class="project-picker"
+        aria-label="Projet UEFN actif"
         value={activeProject}
         onchange={(e) => switchProject(e.target.value)}
       >
-        {#each projects as slug}
+        {#each projects.length ? projects : [activeProject] as slug}
           <option value={slug}>{slug}</option>
         {/each}
       </select>
-      <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
-        <span>App Server WS</span>
-        <span class="badge {wsStatus === 'connected' ? 'pass' : 'warn'}">{wsStatus}</span>
-      </div>
     </div>
-  </aside>
 
-  <div class="main-area">
-    <header class="topbar">
-      <div class="topbar-left">
-        <h1>{currentNavLabel}</h1>
-        {#if pipelineData?.state}
-          <span class="badge accent">{pipelineData.state.phase}</span>
+    <!-- Center 2-Mode Switch -->
+    <div class="mode-pill-switch" role="tablist" aria-label="Mode du studio">
+      <button
+        id="mode-overview"
+        role="tab"
+        aria-selected={studioMode === 'overview'}
+        class="mode-pill-btn"
+        class:active={studioMode === 'overview'}
+        onclick={() => (studioMode = 'overview')}
+      >
+        Vue Globale
+      </button>
+      <button
+        id="mode-guided"
+        role="tab"
+        aria-selected={studioMode === 'guided'}
+        class="mode-pill-btn"
+        class:active={studioMode === 'guided'}
+        onclick={() => (studioMode = 'guided')}
+      >
+        Étape par Étape
+      </button>
+    </div>
+
+    <!-- Right Controls: Clair/Sombre + Capot technique -->
+    <div class="topbar-actions">
+      <button
+        id="btn-theme-toggle"
+        class="theme-toggle-pill"
+        onclick={quickToggleTheme}
+        aria-label="Basculer thème clair / sombre"
+      >
+        <span class="theme-opt" class:active={!isDarkTheme}>Clair</span>
+        <span class="theme-opt" class:active={isDarkTheme}>Sombre</span>
+      </button>
+
+      <button
+        id="btn-tech-drawer"
+        class="tech-drawer-trigger"
+        class:active={techDrawerOpen}
+        onclick={() => openTechDrawer('overview')}
+      >
+        <span class="status-dot {wsStatus === 'connected' ? 'online' : ''}"></span>
+        <span>Capot technique</span>
+        {#if pendingApprovals.length > 0}
+          <span class="count-pill">{pendingApprovals.length}</span>
         {/if}
+      </button>
+    </div>
+  </header>
+
+  <!-- Pending Human Approval Alert Strip (always visible if an agent asks permission) -->
+  {#if pendingApprovals.length > 0}
+    <div class="approval-bar" role="alert">
+      <div>
+        <strong>{pendingApprovals.length} permission(s) en attente :</strong>
+        <span class="mono">{pendingApprovals[0].action}</span> sur <span class="mono">{pendingApprovals[0].target}</span>
       </div>
-      <div class="topbar-meta">
-        {#if health}
-          <span class="badge {health.manifest_integrity === 'OK' ? 'pass' : 'fail'}">
-            MANIFEST: {health.manifest_integrity}
-          </span>
-          <span class="badge">UEFN {health.uefn_version}</span>
-          <span class="badge">MCP: {health.mcp_mode}</span>
-          <span class="badge">State: {health.state_bytes} o</span>
-        {/if}
-        <button id="btn-theme-toggle" class="btn btn-sm" onclick={quickToggleTheme}>
-          Thème
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-pass btn-sm" onclick={() => resolveApproval(pendingApprovals[0].approval_id, true)}>
+          Autoriser
+        </button>
+        <button class="btn btn-danger btn-sm" onclick={() => resolveApproval(pendingApprovals[0].approval_id, false)}>
+          Refuser
+        </button>
+        <button class="btn btn-sm" onclick={() => openTechDrawer('overview')}>
+          Détails
         </button>
       </div>
-    </header>
+    </div>
+  {/if}
 
-    {#if pendingApprovals.length > 0}
-      <div class="approval-bar" role="alert">
-        <div>
-          <strong>{pendingApprovals.length} permission(s) en attente d'approbation humaine :</strong>
-          <span class="mono">{pendingApprovals[0].action}</span> sur <span class="mono">{pendingApprovals[0].target}</span>
-        </div>
-        <div style="display:flex; gap:8px;">
-          <button class="btn btn-pass btn-sm" onclick={() => resolveApproval(pendingApprovals[0].approval_id, true)}>
-            Autoriser
-          </button>
-          <button class="btn btn-danger btn-sm" onclick={() => resolveApproval(pendingApprovals[0].approval_id, false)}>
-            Refuser
-          </button>
-        </div>
-      </div>
+  <!-- Main Workspace -->
+  <main class="studio-main">
+    {#if studioMode === 'overview'}
+      <OverviewStudio
+        {pipelineData}
+        {health}
+        {deliverables}
+        {activeProject}
+        onJumpToStep={jumpToStep}
+        onEditDeliverable={(item) => (editingDeliverable = item)}
+        onRefresh={refreshAll}
+        {notify}
+      />
+    {:else}
+      <GuidedStepStudio
+        {pipelineData}
+        {activeProject}
+        {selectedPhaseId}
+        {deliverables}
+        onSelectPhase={(pid) => (selectedPhaseId = pid)}
+        onEditDeliverable={(item) => (editingDeliverable = item)}
+        onQuickValidateDeliverable={handleLockDeliverable}
+        onAddDeliverable={handleAddDeliverable}
+        onOpenTechDrawer={openTechDrawer}
+        onRefresh={refreshAll}
+        {notify}
+      />
     {/if}
+  </main>
 
-    <main class="content">
-      {#if activeView === 'pipeline'}
-        <PipelineView {pipelineData} onRefresh={refreshAll} {notify} />
-      {:else if activeView === 'plan'}
-        <PlanInspector {activeProject} {notify} />
-      {:else if activeView === 'outbox'}
-        <OutboxView {activeProject} {notify} />
-      {:else if activeView === 'memory'}
-        <MemoryLibrary {pipelineData} {notify} />
-      {:else if activeView === 'proofs'}
-        <ProofsCompatView {activeProject} {notify} />
-      {:else if activeView === 'agent'}
-        <AgentConsole
-          appConfig={fullConfig?.app}
-          {pendingApprovals}
-          onResolveApproval={resolveApproval}
-          {notify}
-        />
-      {:else if activeView === 'settings'}
-        <SettingsView {fullConfig} onConfigSaved={refreshAll} {notify} />
+  <footer class="studio-footer">
+    <div>
+      Map Creator v3 · Studio UEFN
+      {#if health}
+        · MANIFEST {health.manifest_integrity} · UEFN {health.uefn_version} · MCP {health.mcp_mode}
       {/if}
-    </main>
-  </div>
+    </div>
+    <div>Unité Grille : 512 uu · Étage : 384 uu</div>
+  </footer>
 </div>
+
+<!-- Deliverable Edit / Replace Modal -->
+<DeliverableModal
+  item={editingDeliverable}
+  onClose={() => (editingDeliverable = null)}
+  onSave={handleSaveDeliverable}
+  onLock={handleLockDeliverable}
+  {notify}
+/>
+
+<!-- Slide-Over Technical Drawer ("Capot technique") -->
+<TechDrawer
+  open={techDrawerOpen}
+  initialTab={techDrawerTab}
+  {activeProject}
+  {wsStatus}
+  {health}
+  {fullConfig}
+  {pipelineData}
+  {pendingApprovals}
+  onResolveApproval={resolveApproval}
+  onConfigSaved={refreshAll}
+  onRefresh={refreshAll}
+  onClose={() => (techDrawerOpen = false)}
+  {notify}
+/>
 
 {#if toast}
   <div class="toast" class:error={toast.isError} role="status">{toast.message}</div>

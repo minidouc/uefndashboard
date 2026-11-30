@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>Map Creator v3 — Studio UEFN</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Public+Sans:wght@400;500;600&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-tertiary-fixed-variant":"#683d00","on-primary":"#ffffff","surface-container-highest":"#e4e2dd","secondary-fixed-dim":"#7ed9a6","on-secondary-fixed":"#002112","tertiary-fixed":"#ffdcbb","secondary":"#006c44","inverse-surface":"#30312e","background":"#fbf9f4","error":"#ba1a1a","on-tertiary":"#ffffff","surface-bright":"#fbf9f4","outline-variant":"#e0bfb7","surface-container-lowest":"#ffffff","inverse-primary":"#ffb5a1","primary-fixed":"#ffdbd1","tertiary-container":"#a76500","surface-tint":"#aa3614","surface-variant":"#e4e2dd","error-container":"#ffdad6","on-secondary-container":"#057349","surface-container-high":"#eae8e3","on-primary-container":"#fffaff","on-secondary-fixed-variant":"#005232","on-background":"#1b1c19","surface-dim":"#dcdad5","primary":"#a63311","outline":"#8c716a","secondary-container":"#9af6c1","on-surface":"#1b1c19","primary-container":"#c84b28","inverse-on-surface":"#f2f1ec","on-secondary":"#ffffff","on-error":"#ffffff","primary-fixed-dim":"#ffb5a1","secondary-fixed":"#9af6c1","surface":"#fbf9f4","on-error-container":"#93000a","tertiary":"#854f00","surface-container":"#f0eee9","on-primary-fixed-variant":"#882000","on-tertiary-container":"#fffbff","tertiary-fixed-dim":"#ffb86a","surface-container-low":"#f5f3ee","on-surface-variant":"#58413b","on-tertiary-fixed":"#2c1700","on-primary-fixed":"#3b0900"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{},"fontFamily":{"headline":["Space Grotesk"],"display":["Space Grotesk"],"body":["Space Grotesk"],"label":["Public Sans"]},"fontSize":{}}}}</script></head><body class="bg-surface-container-low font-body text-on-surface min-h-screen flex flex-col antialiased selection:bg-primary-fixed selection:text-on-primary-fixed"><header class="fixed top-0 left-0 right-0 w-full z-50 bg-surface-container-lowest border-b border-surface-variant/80 shadow-[0_1px_8px_rgba(0,0,0,0.03)]"><div class="h-14 w-full px-6 flex items-center justify-between gap-4"><div class="flex items-center gap-3 shrink-0"><div class="flex items-center gap-2"><span class="flex items-center justify-center w-7 h-7 rounded bg-primary-container text-on-primary text-xs font-bold font-headline tracking-wider">MC</span><span class="font-headline font-semibold text-sm tracking-tight text-on-surface">Map Creator v3</span></div><div class="h-4 w-[1px] bg-surface-variant"></div><button class="flex items-center gap-2 px-2.5 py-1 rounded bg-surface-container-low hover:bg-surface-container text-xs font-label text-on-surface transition-colors" type="button"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span><span class="font-medium truncate max-w-[210px]">Neo-Kyoto — Quartier Esplanade</span><span class="material-symbols-outlined text-[16px] text-on-surface-variant">keyboard_arrow_down</span></button></div><div class="flex items-center justify-center"><nav class="flex items-center bg-surface-container p-1 rounded-lg gap-1 border border-surface-variant/40" data-active-classes="bg-surface-container-lowest text-on-surface font-semibold shadow-sm border border-surface-variant/70"><a class="px-3 py-1 rounded text-xs text-on-surface-variant hover:text-on-surface transition-colors font-label" data-path="vue-globale" href="#">Vue Globale</a><a class="px-3 py-1 rounded text-xs text-on-surface-variant hover:text-on-surface transition-colors font-label" data-path="etape-par-etape" href="#">Étape par Étape</a><a class="px-3 py-1 rounded text-xs text-on-surface-variant hover:text-on-surface transition-colors font-label" data-path="calques-blueprint" href="#">Calques Blueprint</a><a class="px-3 py-1 rounded text-xs text-on-surface-variant hover:text-on-surface transition-colors font-label" data-path="export-uefn" href="#">Export UEFN</a></nav></div><div class="flex items-center gap-3 shrink-0"><div class="flex items-center p-0.5 bg-surface-container rounded border border-surface-variant/50 text-[11px] font-label font-medium"><span class="px-2 py-0.5 rounded bg-surface-container-lowest text-on-surface shadow-xs font-semibold">Clair</span><span class="px-2 py-0.5 rounded text-on-surface-variant cursor-pointer hover:text-on-surface">Sombre</span></div><button class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container hover:bg-surface-container-high transition-colors text-xs font-label text-on-surface" type="button"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span><span>Capot technique</span><span class="px-1.5 py-0.2 rounded text-[10px] font-mono bg-surface-container-high text-on-surface-variant">1</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full flex-1 pt-14 pb-12 bg-surface-container-low"><div class="flex flex-col w-full px-6 py-4 space-y-4">
+<!-- 1. Guided Phase Stepper -->
+<section class="w-full bg-surface-container-lowest rounded-xl shadow-xs p-3">
+<div class="flex items-center justify-between pb-2.5 mb-2.5 bg-surface-container-low/50 px-3 py-2 rounded-lg">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+<span class="font-headline font-semibold text-xs tracking-tight text-on-surface">Étape 3/10 · Phase active de conception spatiale</span>
+<span class="text-[11px] font-mono text-on-surface-variant">| Modèle 2D 4 couches conforme UEFN Verse</span>
+</div>
+<div class="flex items-center gap-3 text-[11px] font-mono text-on-surface-variant">
+<span>Résolution : 24×24 tuiles</span>
+<span>•</span>
+<span>Pas de grille : 512 uu (4m)</span>
+<span>•</span>
+<span class="text-secondary font-medium">Contrôle géométrie : 100% OK</span>
+</div>
+</div>
+<!-- Stepper horizontal items -->
+<div class="grid grid-cols-1 md:grid-cols-10 gap-1.5 items-stretch text-[11px]">
+<!-- SUR PAPIER -->
+<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-secondary-container/30 text-on-secondary-fixed">
+<div class="flex items-center gap-1.5 truncate">
+<span class="font-mono text-[9px] uppercase tracking-wider text-secondary font-semibold">00</span>
+<span class="font-medium truncate">Brief</span>
+</div>
+<span class="material-symbols-outlined text-[14px] text-secondary font-bold">check_circle</span>
+</div>
+<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-secondary-container/30 text-on-secondary-fixed">
+<div class="flex items-center gap-1.5 truncate">
+<span class="font-mono text-[9px] uppercase tracking-wider text-secondary font-semibold">01</span>
+<span class="font-medium truncate">Univ.</span>
+</div>
+<span class="material-symbols-outlined text-[14px] text-secondary font-bold">check_circle</span>
+</div>
+<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-primary-container text-on-primary font-semibold shadow-xs">
+<div class="flex items-center gap-1.5 truncate">
+<span class="font-mono text-[9px] uppercase tracking-wider bg-on-primary/20 px-1 rounded">2A</span>
+<span class="truncate">Plan 2D</span>
+</div>
+<span class="w-1.5 h-1.5 rounded-full bg-on-primary animate-pulse"></span>
+</div>
+<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface-variant">
+<div class="flex items-center gap-1.5 truncate">
+<span class="font-mono text-[9px] uppercase tracking-wider opacity-60">2B</span>
+<span class="truncate">Game</span>
+</div>
+<span class="material-symbols-outlined text-[13px] opacity-40">lock</span>
+</div>
+<!-- EN GRIS -->
+<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface-variant">
+<div class="flex items-center gap-1.5 truncate">
+<span class="font-mono text-[9px] uppercase tracking-wider opacity-60">03</span>
+<span class="truncate">Graybox</span>
+</div>
+<span class="material-symbols-outlined text-[13px] opacity-40">sync_alt</span>
+</div>
+<!-- EN VRAI -->
+<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface-variant">
+<div class="flex items-center gap-1.5 truncate">
+<span class="font-mono text-[9px] uppercase tracking-wider opacity-60">2B+</span>
+<span class="truncate">Feuilles</span>
+</div>
+<span class="material-symbols-outlined text-[13px] opacity-40">lock</span>
+</div>
+<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface-variant">
+<div class="flex items-center gap-1.5 truncate">
+<span class="font-mono text-[9px] uppercase tracking-wider opacity-60">05</span>
+<span class="truncate">Assets</span>
+</div>
+<span class="material-symbols-outlined text-[13px] opacity-40">lock</span>
+</div>
+<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface-variant">
+<div class="flex items-center gap-1.5 truncate">
+<span class="font-mono text-[9px] uppercase tracking-wider opacity-60">06</span>
+<span class="truncate">Assemb.</span>
+</div>
+<span class="material-symbols-outlined text-[13px] opacity-40">lock</span>
+</div>
+<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface-variant">
+<div class="flex items-center gap-1.5 truncate">
+<span class="font-mono text-[9px] uppercase tracking-wider opacity-60">07</span>
+<span class="truncate">Audio</span>
+</div>
+<span class="material-symbols-outlined text-[13px] opacity-40">lock</span>
+</div>
+<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface-variant">
+<div class="flex items-center gap-1.5 truncate">
+<span class="font-mono text-[9px] uppercase tracking-wider opacity-60">08-9</span>
+<span class="truncate">Test &amp; Pub</span>
+</div>
+<span class="material-symbols-outlined text-[13px] opacity-40">lock</span>
+</div>
+</div>
+</section>
+<!-- 2. Compact Guided Step Header -->
+<section class="w-full bg-surface-container-lowest rounded-xl shadow-xs p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+<div class="flex flex-col sm:flex-row sm:items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center text-primary-container shrink-0">
+<span class="material-symbols-outlined text-[22px]">architecture</span>
+</div>
+<div>
+<div class="flex items-center gap-2.5 flex-wrap">
+<h1 class="font-headline font-bold text-base text-on-surface tracking-tight">Phase 2A — Plan 2D architectural : district_plaza</h1>
+<span class="font-mono text-xs px-2 py-0.5 rounded bg-surface-container text-on-surface-variant">24 × 24 tuiles · 512 uu</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-container/40 text-secondary text-xs font-mono font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+            CHECK PLAN : PASS
+          </span>
+</div>
+<p class="text-xs font-label text-on-surface-variant mt-0.5">0 collision détectée · 0 élément flottant · gabarits de passage ≥ 180 uu garantis</p>
+</div>
+</div>
+<div class="flex items-center gap-2.5 shrink-0">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-xs font-label text-on-surface flex items-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">file_download</span>
+<span>Exporter SVG/DXF</span>
+</button>
+<button class="px-4 py-1.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary text-xs font-label font-medium shadow-xs flex items-center gap-2 transition-all transform active:scale-95" type="button">
+<span>Valider cette étape &amp; Continuer</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</section>
+<!-- 3. Main Workspace: 70% Left / 30% Right -->
+<div class="grid grid-cols-1 lg:grid-cols-10 gap-4 items-start">
+<!-- A. LEFT COLUMN (70% Canvas Blueprint & Coupe A-A') -->
+<div class="lg:col-span-7 flex flex-col space-y-4">
+<!-- Blueprint Card -->
+<div class="bg-surface-container-lowest rounded-xl shadow-xs p-4 flex flex-col space-y-3">
+<!-- Canvas Toolbar -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 bg-surface-container-low/40 p-2.5 rounded-lg">
+<div class="flex items-center gap-2 flex-wrap">
+<div class="relative inline-block">
+<button class="flex items-center gap-2 px-2.5 py-1 rounded bg-surface-container-lowest text-xs font-label font-medium text-on-surface shadow-2xs">
+<span class="material-symbols-outlined text-[15px] text-primary-container">near_me</span>
+<span>district_plaza (Actif)</span>
+<span class="material-symbols-outlined text-[15px] text-on-surface-variant">expand_more</span>
+</button>
+</div>
+<!-- Layer Checkboxes -->
+<div class="flex items-center gap-1.5 bg-surface-container-lowest p-1 rounded shadow-2xs text-[11px] font-label">
+<label class="flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-surface-container cursor-pointer select-none">
+<input checked="" class="accent-[#1E6091] w-3 h-3 rounded" type="checkbox"/>
+<span class="w-2 h-2 rounded-full" style="background-color: #1E6091;"></span>
+<span class="font-medium text-on-surface">a · Scène</span>
+</label>
+<label class="flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-surface-container cursor-pointer select-none">
+<input checked="" class="accent-[#6C757D] w-3 h-3 rounded" type="checkbox"/>
+<span class="w-2 h-2 rounded-full" style="background-color: #6C757D;"></span>
+<span class="font-medium text-on-surface">b · Fonds</span>
+</label>
+<label class="flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-surface-container cursor-pointer select-none">
+<input checked="" class="accent-[#D97706] w-3 h-3 rounded" type="checkbox"/>
+<span class="w-2 h-2 rounded-full" style="background-color: #D97706;"></span>
+<span class="font-medium text-on-surface">c · Détails</span>
+</label>
+<label class="flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-surface-container cursor-pointer select-none">
+<input checked="" class="accent-[#0F766E] w-3 h-3 rounded" type="checkbox"/>
+<span class="w-2 h-2 rounded-full" style="background-color: #0F766E;"></span>
+<span class="font-medium text-on-surface">d · Effets</span>
+</label>
+</div>
+</div>
+<!-- Zoom & Display Controls -->
+<div class="flex items-center gap-1.5 self-end md:self-auto text-[11px] font-mono">
+<span class="px-2 py-1 rounded bg-surface-container-lowest text-on-surface shadow-2xs font-semibold">100%</span>
+<button class="flex items-center gap-1 px-2 py-1 rounded bg-surface-container-lowest text-secondary shadow-2xs font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span>Grille 512 uu</span>
+</button>
+<button class="p-1 rounded bg-surface-container-lowest hover:bg-surface-container text-on-surface-variant shadow-2xs" title="Recentrer">
+<span class="material-symbols-outlined text-[16px]">filter_center_focus</span>
+</button>
+<button class="p-1 rounded bg-surface-container-lowest hover:bg-surface-container text-on-surface-variant shadow-2xs" title="Outil Mesure">
+<span class="material-symbols-outlined text-[16px]">straighten</span>
+</button>
+</div>
+</div>
+<!-- 2D Architectural Blueprint Canvas -->
+<div class="relative w-full aspect-[16/10] bg-[#F8F7F4] rounded-lg overflow-hidden shadow-inner flex flex-col justify-between p-3 select-none">
+<!-- Millimeter Coordinate Grid Header & Side -->
+<div class="absolute top-1 left-7 right-3 flex justify-between text-[9px] font-mono text-on-surface-variant/40 pointer-events-none">
+<span>A01</span><span>A04</span><span>A08</span><span>A12</span><span>A16</span><span>A20</span><span>A24</span>
+</div>
+<div class="absolute top-7 bottom-3 left-1 flex flex-col justify-between text-[9px] font-mono text-on-surface-variant/40 pointer-events-none">
+<span>01</span><span>04</span><span>08</span><span>12</span><span>16</span><span>20</span><span>24</span>
+</div>
+<!-- Precision Architectural Vector Plan (SVG) -->
+<svg class="w-full h-full" viewbox="0 0 800 500">
+<defs>
+<!-- Grid pattern 512uu equivalent -->
+<pattern height="33.33" id="grid-pattern" patternunits="userSpaceOnUse" width="33.33">
+<path d="M 33.33 0 L 0 0 0 33.33" fill="none" stroke="#E5E0D5" stroke-width="0.75"></path>
+</pattern>
+<!-- Primary subdivision -->
+<pattern height="100" id="grid-major" patternunits="userSpaceOnUse" width="100">
+<rect fill="url(#grid-pattern)" height="100" width="100"></rect>
+<path d="M 100 0 L 0 0 0 100" fill="none" stroke="#D1CAC0" stroke-width="1.2"></path>
+</pattern>
+</defs>
+<!-- Background Grid Layer -->
+<rect fill="url(#grid-major)" height="500" width="800"></rect>
+<!-- Calque b · Fonds (#6C757D) - Parois & Murs rocheux d'arrière-plan -->
+<g id="layer-b-fonds" opacity="0.85">
+<path d="M 40,40 L 760,40 L 740,90 L 60,90 Z" fill="#6C757D" fill-opacity="0.12" stroke="#6C757D" stroke-dasharray="4 2" stroke-width="1.5"></path>
+<text fill="#6C757D" font-family="Space Grotesk" font-size="10" font-weight="600" x="70" y="65">PAROI ROCHEUSE NORD [H: +1536 uu]</text>
+<path d="M 40,40 L 40,460 L 90,440 L 90,60 Z" fill="#6C757D" fill-opacity="0.08" stroke="#6C757D" stroke-width="1"></path>
+<path d="M 760,40 L 760,460 L 710,440 L 710,60 Z" fill="#6C757D" fill-opacity="0.08" stroke="#6C757D" stroke-width="1"></path>
+</g>
+<!-- Calque a · Scène (#1E6091) - Plateformes, Socles et Escaliers -->
+<g id="layer-a-scene">
+<!-- Esplanade Centrale -->
+<rect fill="#1E6091" fill-opacity="0.08" height="260" rx="4" stroke="#1E6091" stroke-width="2" width="440" x="180" y="140"></rect>
+<text fill="#1E6091" font-family="JetBrains Mono" font-size="10" font-weight="600" x="195" y="160">PLATEFORME ESPLANADE · Z=0 uu</text>
+<!-- Gradins / Escalier monumental sud -->
+<path d="M 260,400 L 540,400 L 540,430 L 260,430 Z" fill="#1E6091" fill-opacity="0.18" stroke="#1E6091" stroke-width="1.5"></path>
+<line stroke="#1E6091" stroke-width="0.8" x1="260" x2="540" y1="410" y2="410"></line>
+<line stroke="#1E6091" stroke-width="0.8" x1="260" x2="540" y1="420" y2="420"></line>
+<text fill="#1E6091" font-family="Space Grotesk" font-size="8" x="350" y="422">ESCALIER MONUMENTAL 3 PALAGES</text>
+<!-- Pavillons latéraux hauts -->
+<rect fill="#1E6091" fill-opacity="0.15" height="120" rx="2" stroke="#1E6091" stroke-width="1.5" width="80" x="120" y="210"></rect>
+<text fill="#1E6091" font-family="JetBrains Mono" font-size="8" x="125" y="275">PAVILLON OUEST</text>
+<rect fill="#1E6091" fill-opacity="0.15" height="120" rx="2" stroke="#1E6091" stroke-width="1.5" width="80" x="600" y="210"></rect>
+<text fill="#1E6091" font-family="JetBrains Mono" font-size="8" x="608" y="275">PAVILLON EST</text>
+</g>
+<!-- Calque c · Détails (#D97706) - Bornes grappin, lanternes, balustrades -->
+<g id="layer-c-details">
+<!-- Balustrades d'esplanade -->
+<line stroke="#D97706" stroke-linecap="round" stroke-width="2" x1="185" x2="350" y1="145" y2="145"></line>
+<line stroke="#D97706" stroke-linecap="round" stroke-width="2" x1="450" x2="615" y1="145" y2="145"></line>
+<!-- Bornes grappin (ancrages dynamiques) -->
+<circle cx="210" cy="170" fill="#D97706" fill-opacity="0.3" r="7" stroke="#D97706" stroke-width="1.8"></circle>
+<circle cx="210" cy="170" fill="#D97706" r="2.5"></circle>
+<text fill="#D97706" font-family="JetBrains Mono" font-size="8" x="222" y="173">GRAPPIN_01</text>
+<circle cx="590" cy="170" fill="#D97706" fill-opacity="0.3" r="7" stroke="#D97706" stroke-width="1.8"></circle>
+<circle cx="590" cy="170" fill="#D97706" r="2.5"></circle>
+<text fill="#D97706" font-family="JetBrains Mono" font-size="8" x="525" y="173">GRAPPIN_02</text>
+<!-- Lanternes suspendues -->
+<rect fill="#D97706" fill-opacity="0.7" height="12" rx="1" width="12" x="300" y="260"></rect>
+<rect fill="#D97706" fill-opacity="0.7" height="12" rx="1" width="12" x="488" y="260"></rect>
+</g>
+<!-- Calque d · Effets (#0F766E) - Volumes de vent ascendant, brume, glisse -->
+<g id="layer-d-effects">
+<!-- Volume vent ascendant -->
+<ellipse cx="400" cy="330" fill="#0F766E" fill-opacity="0.1" rx="70" ry="35" stroke="#0F766E" stroke-dasharray="6 3" stroke-width="1.5"></ellipse>
+<path d="M 370,335 C 385,320 415,320 430,335" fill="none" stroke="#0F766E" stroke-linecap="round" stroke-width="1.5"></path>
+<text fill="#0F766E" font-family="JetBrains Mono" font-size="8" font-weight="500" x="360" y="355">TRIGGER_VENT_ASCENDANT</text>
+</g>
+<!-- OBJET SÉLECTIONNÉ : Torii mécanique nord ("torii_gate_north") -->
+<g class="cursor-pointer" id="selected-torii">
+<!-- Contour de sélection Terracotta avec handles -->
+<rect fill="#C84B28" fill-opacity="0.22" height="34" rx="2" stroke="#C84B28" stroke-width="2" width="100" x="350" y="115"></rect>
+<!-- Piliers du Torii -->
+<rect fill="#C84B28" height="24" stroke="#17191C" stroke-width="1" width="16" x="356" y="120"></rect>
+<rect fill="#C84B28" height="24" stroke="#17191C" stroke-width="1" width="16" x="428" y="120"></rect>
+<!-- Traverse linteau -->
+<rect fill="#C84B28" height="10" rx="1" stroke="#17191C" stroke-width="1" width="110" x="345" y="127"></rect>
+<!-- Selection handles -->
+<rect fill="#FFFFFF" height="6" stroke="#C84B28" stroke-width="1.5" width="6" x="347" y="112"></rect>
+<rect fill="#FFFFFF" height="6" stroke="#C84B28" stroke-width="1.5" width="6" x="447" y="112"></rect>
+<rect fill="#FFFFFF" height="6" stroke="#C84B28" stroke-width="1.5" width="6" x="347" y="146"></rect>
+<rect fill="#FFFFFF" height="6" stroke="#C84B28" stroke-width="1.5" width="6" x="447" y="146"></rect>
+<!-- Dimension tags live -->
+<line stroke="#C84B28" stroke-width="1" x1="350" x2="450" y1="105" y2="105"></line>
+<path d="M 350,102 L 350,108 M 450,102 L 450,108" stroke="#C84B28" stroke-width="1"></path>
+<text fill="#C84B28" font-family="JetBrains Mono" font-size="8" font-weight="600" x="375" y="102">L: 512 cm</text>
+<line stroke="#C84B28" stroke-width="1" x1="458" x2="458" y1="115" y2="149"></line>
+<path d="M 455,115 L 461,115 M 455,149 L 461,149" stroke="#C84B28" stroke-width="1"></path>
+<text fill="#C84B28" font-family="JetBrains Mono" font-size="8" font-weight="600" x="464" y="135">P: 160</text>
+<text fill="#FFFFFF" font-family="JetBrains Mono" font-size="7" font-weight="bold" x="362" y="140">torii_gate_north</text>
+</g>
+<!-- Ligne de coupe architecturale A - A' -->
+<g id="coupe-line" opacity="0.9">
+<line stroke="#17191C" stroke-dasharray="10 4 2 4" stroke-width="1.5" x1="70" x2="730" y1="270" y2="270"></line>
+<circle cx="70" cy="270" fill="#17191C" r="10"></circle>
+<text fill="#FFFFFF" font-family="Space Grotesk" font-size="11" font-weight="700" x="66" y="274">A</text>
+<line stroke="#17191C" stroke-width="2" x1="70" x2="70" y1="260" y2="250"></line>
+<circle cx="730" cy="270" fill="#17191C" r="10"></circle>
+<text fill="#FFFFFF" font-family="Space Grotesk" font-size="11" font-weight="700" x="724" y="274">A'</text>
+<line stroke="#17191C" stroke-width="2" x1="730" x2="730" y1="260" y2="250"></line>
+<rect fill="#FFFFFF" height="16" rx="2" stroke="#17191C" stroke-width="1" width="70" x="365" y="261"></rect>
+<text fill="#17191C" font-family="JetBrains Mono" font-size="9" font-weight="600" x="372" y="273">COUPE A–A'</text>
+</g>
+</svg>
+<!-- Legend Footer inside Canvas -->
+<div class="flex items-center justify-between text-[10px] font-mono text-on-surface-variant pt-2">
+<span>Orientation : Nord (0, 1, 0)</span>
+<div class="flex items-center gap-3">
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded bg-primary-container"></span> Sélection Active</span>
+<span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-on-surface"></span> Trait de Coupe A–A'</span>
+</div>
+<span>Échelle : 1:50</span>
+</div>
+</div>
+<!-- Altimetric Section View A-A' (Coupe) -->
+<div class="bg-surface-container-low rounded-lg p-3 space-y-2">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary-container">polyline</span>
+<h2 class="font-headline font-semibold text-xs text-on-surface">Vue en coupe altimétrique A–A' (Élévation UEFN)</h2>
+</div>
+<div class="flex items-center gap-2 text-[10px] font-mono text-on-surface-variant">
+<span>Z Min: 0 uu</span>
+<span>•</span>
+<span>Z Max: 1024 uu</span>
+<span class="px-1.5 py-0.5 rounded bg-secondary-container/50 text-secondary font-semibold">Verse Height Check: PASS</span>
+</div>
+</div>
+<!-- Section Drawing SVG -->
+<div class="w-full h-32 bg-surface-container-lowest rounded overflow-hidden">
+<svg class="w-full h-full" viewbox="0 0 760 128">
+<!-- Datum lines -->
+<line stroke="#C5BEB0" stroke-width="1" x1="50" x2="710" y1="110" y2="110"></line>
+<text fill="#58413b" font-family="JetBrains Mono" font-size="8" x="6" y="113">Z=0 uu</text>
+<line stroke="#E0BFB7" stroke-dasharray="3 3" stroke-width="0.8" x1="50" x2="710" y1="75" y2="75"></line>
+<text fill="#58413b" font-family="JetBrains Mono" font-size="8" x="6" y="78">Z=384</text>
+<line stroke="#E0BFB7" stroke-dasharray="3 3" stroke-width="0.8" x1="50" x2="710" y1="42" y2="42"></line>
+<text fill="#58413b" font-family="JetBrains Mono" font-size="8" x="6" y="45">Z=640</text>
+<line stroke="#E0BFB7" stroke-dasharray="3 3" stroke-width="0.8" x1="50" x2="710" y1="18" y2="18"></line>
+<text fill="#58413b" font-family="JetBrains Mono" font-size="8" x="6" y="21">Z=768</text>
+<!-- Terrain profile in section -->
+<polygon fill="#E4E2DD" points="50,110 130,110 170,75 250,75 290,110 470,110 510,75 620,75 660,110 710,110 710,128 50,128"></polygon>
+<polyline fill="none" points="50,110 130,110 170,75 250,75 290,110 470,110 510,75 620,75 660,110 710,110" stroke="#1E6091" stroke-width="2"></polyline>
+<!-- Elevation profile of torii_gate_north on section -->
+<rect fill="#C84B28" fill-opacity="0.15" height="68" stroke="#C84B28" stroke-width="1.5" width="60" x="350" y="42"></rect>
+<line stroke="#C84B28" stroke-width="3" x1="340" x2="420" y1="42" y2="42"></line>
+<text fill="#C84B28" font-family="JetBrains Mono" font-size="7" font-weight="600" x="345" y="38">LINTEAU Z=640</text>
+<!-- Grapple clearance parabolic arc -->
+<path d="M 210,75 Q 380,5 570,75" fill="none" stroke="#006C44" stroke-dasharray="4 2" stroke-width="1.5"></path>
+<text fill="#006C44" font-family="JetBrains Mono" font-size="8" font-weight="600" x="325" y="24">Dégagement grappin : 420 uu · OK</text>
+<!-- Player clearance silhouette box (180uu) -->
+<rect fill="#1D7F54" fill-opacity="0.3" height="30" stroke="#1D7F54" stroke-width="1" width="20" x="370" y="80"></rect>
+<text fill="#1D7F54" font-family="JetBrains Mono" font-size="7" x="362" y="75">Gabarit 180 uu</text>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<!-- B. RIGHT COLUMN (30% UEFN Object Inspector) -->
+<div class="lg:col-span-3 flex flex-col space-y-4">
+<!-- Inspector Card -->
+<div class="bg-surface-container-lowest rounded-xl shadow-xs p-4 flex flex-col space-y-4">
+<!-- Header & Identity -->
+<div class="pb-3 border-b border-surface-variant/50">
+<div class="flex items-center justify-between">
+<span class="text-[10px] font-mono uppercase tracking-wider text-on-surface-variant font-semibold">Inspecteur d'Objet UEFN</span>
+<span class="inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded-full bg-secondary-container/40 text-secondary font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+              Ancré au sol ✓
+            </span>
+</div>
+<div class="flex items-baseline justify-between mt-1">
+<h3 class="font-mono font-bold text-sm text-on-surface tracking-tight">torii_gate_north</h3>
+<span class="text-xs font-mono text-on-surface-variant">ID: #TG-04</span>
+</div>
+<div class="mt-2 flex items-center gap-1.5">
+<span class="text-[11px] font-label text-on-surface-variant">Calque assigné :</span>
+<span class="text-[11px] font-mono px-2 py-0.5 rounded text-white font-medium" style="background-color: #1E6091;">
+              a · Scène
+            </span>
+</div>
+</div>
+<!-- Technical Coords & Dimensions Table -->
+<div class="space-y-2">
+<h4 class="text-[11px] font-headline font-semibold text-on-surface tracking-tight uppercase">Données Spatiales Verse</h4>
+<div class="bg-surface-container-low rounded-lg p-2.5 space-y-2 text-xs font-mono">
+<div class="flex justify-between items-center">
+<span class="text-on-surface-variant">Position Grille</span>
+<span class="font-semibold text-on-surface">X: 12 · Y: 04 · Z: 0</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-on-surface-variant">Monde UEFN</span>
+<span class="font-semibold text-on-surface">6144, 2048, 0 uu</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-on-surface-variant">Dimensions (L×P×H)</span>
+<span class="font-semibold text-on-surface">512 × 160 × 640 cm</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-on-surface-variant">Passage Libre</span>
+<span class="font-semibold text-secondary">220 uu (≥ 180 OK)</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-on-surface-variant">Type Collision</span>
+<span class="font-semibold text-on-surface">Prisme rigide Box</span>
+</div>
+</div>
+</div>
+<!-- Author Justification Block (Required for Validation) -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between">
+<label class="text-[11px] font-headline font-semibold text-on-surface tracking-tight">Raison d'auteur (Requis)</label>
+<span class="text-[10px] font-mono text-secondary">GDD Conforme</span>
+</div>
+<div class="relative">
+<textarea class="w-full text-xs font-body p-2.5 rounded-lg bg-surface-container-low text-on-surface focus:outline-none focus:ring-1 focus:ring-primary-container resize-none" readonly="" rows="3">Cadre la ligne de vue dès le point d'apparition et sert de repère visuel majeur vers le Sanctuaire Haut.</textarea>
+<span class="absolute bottom-2 right-2 text-[10px] font-mono text-on-surface-variant">Validé ✓</span>
+</div>
+</div>
+<!-- Verification & Diagnostics -->
+<div class="p-2.5 rounded-lg bg-secondary-container/20 flex items-start gap-2">
+<span class="material-symbols-outlined text-[18px] text-secondary shrink-0 mt-0.5">verified</span>
+<div class="text-[11px] font-label">
+<p class="font-semibold text-on-surface">Géométrie 100% stable</p>
+<p class="text-on-surface-variant">Surface d'appui 100% sur mesh terrain. Aucun polygone orphelin.</p>
+</div>
+</div>
+<!-- Quick Actions -->
+<div class="space-y-2 pt-2 border-t border-surface-variant/40">
+<div class="grid grid-cols-2 gap-2">
+<button class="px-2.5 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-xs font-label text-on-surface transition-colors flex items-center justify-center gap-1" type="button">
+<span class="material-symbols-outlined text-[15px]">edit</span>
+<span>Modifier</span>
+</button>
+<button class="px-2.5 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-xs font-label text-on-surface transition-colors flex items-center justify-center gap-1" type="button">
+<span class="material-symbols-outlined text-[15px]">swap_horiz</span>
+<span>Remplacer</span>
+</button>
+</div>
+<button class="w-full py-2 rounded-lg bg-on-surface hover:bg-black text-surface text-xs font-label font-medium transition-colors flex items-center justify-center gap-1.5 shadow-xs" type="button">
+<span class="material-symbols-outlined text-[16px] text-secondary">lock</span>
+<span>Verrouiller l'élément ✓</span>
+</button>
+</div>
+</div>
+<!-- Additional Mini Card: Layer Stats -->
+<div class="bg-surface-container-lowest rounded-xl shadow-xs p-3.5 space-y-2 text-xs">
+<h4 class="font-headline font-semibold text-on-surface text-xs">Objets du secteur district_plaza</h4>
+<div class="space-y-1.5 font-mono text-[11px]">
+<div class="flex items-center justify-between">
+<span class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full" style="background-color: #1E6091;"></span>
+<span class="text-on-surface-variant">a · Scène</span>
+</span>
+<span class="font-semibold text-on-surface">14 meshes</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full" style="background-color: #6C757D;"></span>
+<span class="text-on-surface-variant">b · Fonds</span>
+</span>
+<span class="font-semibold text-on-surface">6 falaises</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full" style="background-color: #D97706;"></span>
+<span class="text-on-surface-variant">c · Détails</span>
+</span>
+<span class="font-semibold text-on-surface">32 props</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full" style="background-color: #0F766E;"></span>
+<span class="text-on-surface-variant">d · Effets</span>
+</span>
+<span class="font-semibold text-on-surface">4 volumes</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></main><footer class="fixed bottom-0 left-0 right-0 w-full z-40 bg-surface-container-lowest/95 backdrop-blur-md border-t border-surface-variant/80 py-2.5 px-6"><div class="w-full flex items-center justify-between text-[11px] font-mono text-on-surface-variant"><div class="flex items-center gap-4 divide-x divide-surface-variant"><div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span><span class="font-medium text-on-surface">Synchro Moteur Prête</span></div><span class="pl-4">UEFN Studio v3.4.1</span><span class="pl-4">SHA-256: 9b2d8f</span><span class="pl-4">Unité Grille: 512 uu</span></div><div class="text-right text-on-surface-variant font-label text-xs">Atelier Clair 2025 · Studio UEFN</div></div></footer></body></html>

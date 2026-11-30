@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Public+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"outline-variant":"#e0bfb7","surface-container":"#f0eee9","inverse-primary":"#ffb5a1","surface-tint":"#aa3614","surface-container-highest":"#e4e2dd","secondary-fixed-dim":"#7ed9a6","on-tertiary-fixed-variant":"#683d00","inverse-surface":"#30312e","on-tertiary-fixed":"#2c1700","primary-fixed":"#ffdbd1","on-surface":"#1b1c19","surface-dim":"#dcdad5","primary-container":"#c84b28","primary":"#a63311","on-background":"#1b1c19","on-primary-fixed":"#3b0900","on-secondary-container":"#057349","surface-container-high":"#eae8e3","on-secondary-fixed":"#002112","outline":"#8c716a","surface-variant":"#e4e2dd","tertiary-container":"#a76500","on-primary-container":"#fffaff","primary-fixed-dim":"#ffb5a1","surface-container-lowest":"#ffffff","on-tertiary":"#ffffff","error-container":"#ffdad6","tertiary-fixed-dim":"#ffb86a","surface":"#fbf9f4","on-error-container":"#93000a","secondary-fixed":"#9af6c1","on-primary-fixed-variant":"#882000","tertiary-fixed":"#ffdcbb","background":"#fbf9f4","secondary-container":"#9af6c1","surface-bright":"#fbf9f4","on-secondary-fixed-variant":"#005232","tertiary":"#854f00","on-surface-variant":"#58413b","on-primary":"#ffffff","on-secondary":"#ffffff","surface-container-low":"#f5f3ee","secondary":"#006c44","on-tertiary-container":"#fffbff","on-error":"#ffffff","error":"#ba1a1a","inverse-on-surface":"#f2f1ec"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{},fontFamily:{headline:["Space Grotesk"],display:["Space Grotesk"],body:["Space Grotesk"],label:["Public Sans"]},fontSize:{}}}}</script></head><body class="bg-surface-container-low font-body text-on-surface min-h-screen antialiased selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 left-0 w-full h-14 z-50 bg-surface-container-lowest border-b border-surface-container-highest/80 shadow-[0_1px_4px_rgba(0,0,0,0.03)]"><div class="w-full h-14 px-4 sm:px-6 flex items-center justify-between gap-4"><div class="flex items-center gap-3 shrink-0"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded bg-primary-container text-on-primary-container flex items-center justify-center font-headline font-bold text-xs tracking-wider">MC</div><span class="font-headline font-semibold text-sm tracking-tight text-on-surface">Map Creator</span><span class="px-1.5 py-0.5 rounded text-[11px] font-mono font-medium bg-surface-container text-on-surface-variant">v3</span></div><div class="h-4 w-px bg-surface-container-highest"></div><button class="flex items-center gap-2 px-2.5 py-1 rounded hover:bg-surface-container-low text-xs font-medium text-on-surface transition-colors" type="button"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span><span class="font-headline text-xs tracking-tight truncate max-w-[200px]">Neo-Kyoto — Quartier Esplanade</span><span class="material-symbols-outlined text-[16px] text-on-surface-variant">expand_more</span></button></div><nav class="flex items-center p-1 rounded-lg bg-surface-container" data-active-classes="bg-primary-container text-on-primary-container shadow-xs font-semibold"><a class="px-3 py-1 rounded text-xs font-medium text-on-surface-variant hover:text-on-surface transition-all" data-path="vue-globale" href="#">Vue Globale</a><a class="px-3 py-1 rounded text-xs font-medium text-on-surface-variant hover:text-on-surface transition-all" data-path="etape-par-etape" href="#">Étape par Étape</a><a class="px-3 py-1 rounded text-xs font-medium text-on-surface-variant hover:text-on-surface transition-all" data-path="calques-blueprint" href="#">Calques Blueprint</a><a class="px-3 py-1 rounded text-xs font-medium text-on-surface-variant hover:text-on-surface transition-all" data-path="export-uefn" href="#">Export UEFN</a></nav><div class="flex items-center gap-2 shrink-0"><div class="flex items-center p-0.5 rounded bg-surface-container"><button class="px-2 py-0.5 rounded text-[11px] font-medium bg-surface-container-lowest text-on-surface shadow-xs transition-colors" type="button">Clair</button><button class="px-2 py-0.5 rounded text-[11px] font-medium text-on-surface-variant hover:text-on-surface transition-colors" type="button">Sombre</button></div><button class="flex items-center gap-1.5 px-2.5 py-1 rounded border border-surface-container-highest bg-surface-container-lowest hover:bg-surface-container-low text-xs font-mono text-on-surface transition-colors" type="button"><span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span><span class="text-[11px]">Capot technique</span><span class="px-1 rounded bg-surface-container text-[10px] font-mono text-on-surface-variant">1</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-14 bg-surface-container-low min-h-screen"><div class="flex flex-col w-full relative min-h-[calc(100vh-7rem)] overflow-hidden">
+<!-- Background: Dimmed & subtly blurred Phase 2B+ Design Sheets Grid -->
+<div aria-hidden="true" class="w-full max-w-[1440px] mx-auto px-6 py-8 opacity-40 blur-[2px] pointer-events-none select-none">
+<div class="flex items-center justify-between mb-6">
+<div class="flex items-center gap-3">
+<span class="font-mono text-xs px-2 py-1 rounded bg-surface-container text-on-surface-variant">02_etape_2b_plus_feuilles_design</span>
+<h2 class="font-headline text-xl font-semibold text-on-surface">Feuilles de Design — Phase 2B+</h2>
+</div>
+<div class="flex items-center gap-2">
+<span class="px-3 py-1.5 rounded bg-surface-container text-xs font-mono text-on-surface-variant">12 / 14 Validées</span>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- BG Card 1 -->
+<div class="bg-surface-container-lowest rounded-xl p-4 shadow-sm">
+<div class="h-40 rounded-lg bg-surface-container mb-3 flex items-center justify-center">
+<span class="font-mono text-xs text-on-surface-variant">LANTERNE_NÉON_01</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-headline font-medium text-sm text-on-surface">Lanterne Suspendue</span>
+<span class="px-2 py-0.5 rounded text-[11px] font-mono bg-secondary-container text-on-secondary-container">VALIDÉE</span>
+</div>
+</div>
+<!-- BG Card 2 -->
+<div class="bg-surface-container-lowest rounded-xl p-4 shadow-sm">
+<div class="h-40 rounded-lg bg-surface-container mb-3 flex items-center justify-center">
+<span class="font-mono text-xs text-on-surface-variant">TORII_MÉCANIQUE_V1</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-headline font-medium text-sm text-on-surface">Torii Mécanique — Portail</span>
+<span class="px-2 py-0.5 rounded text-[11px] font-mono bg-tertiary-fixed text-on-tertiary-fixed-variant">À VÉRIFIER</span>
+</div>
+</div>
+<!-- BG Card 3 -->
+<div class="bg-surface-container-lowest rounded-xl p-4 shadow-sm">
+<div class="h-40 rounded-lg bg-surface-container mb-3 flex items-center justify-center">
+<span class="font-mono text-xs text-on-surface-variant">KIOSQUE_ESPLANADE_04</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-headline font-medium text-sm text-on-surface">Kiosque Esplanade</span>
+<span class="px-2 py-0.5 rounded text-[11px] font-mono bg-secondary-container text-on-secondary-container">VALIDÉE</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Translucent Dimmed Backdrop -->
+<div class="fixed inset-0 top-14 bg-on-surface/35 backdrop-blur-xs z-30 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+<!-- Foreground Centered Modal Dialog (1040px wide) -->
+<div class="w-full max-w-[1040px] bg-surface-container-lowest rounded-[10px] shadow-2xl flex flex-col overflow-hidden my-auto">
+<!-- Modal Header (56px height) -->
+<div class="h-14 px-6 bg-surface-container-lowest flex items-center justify-between gap-4 shadow-[0_1px_0_0_rgba(221,216,204,0.8)]">
+<div class="flex items-center gap-3 min-w-0">
+<span class="font-mono text-[11px] font-medium px-2 py-0.5 rounded bg-surface-container text-on-surface-variant shrink-0 tracking-tight">2B+ · OBJETS HÉROS 3D</span>
+<h1 class="font-headline font-semibold text-base text-on-surface truncate tracking-tight" id="modal-title-display">Torii Mécanique — Portail Principal</h1>
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-tertiary-fixed/70 text-on-tertiary-fixed-variant shrink-0">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+            CRITIQUE : À VÉRIFIER
+          </span>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<span class="font-mono text-xs px-2.5 py-1 rounded bg-surface-container-low text-on-surface-variant">v1 · 2026-11-30</span>
+<button aria-label="Fermer la fenêtre" class="w-7 h-7 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+</div>
+<!-- Modal Body (2-column layout: 55% left / 45% right, 24px gap) -->
+<div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 bg-surface-container-lowest">
+<!-- Left Column (55% -> 7 cols on 12-col grid approx, using custom lg:col-span-7 / 5 or flex) -->
+<div class="lg:col-span-7 flex flex-col gap-4 min-w-0">
+<!-- Dark Technical Canvas Preview -->
+<div class="relative rounded-lg bg-on-surface p-4 flex flex-col gap-3 overflow-hidden shadow-inner">
+<!-- Top Technical Meta Overlay -->
+<div class="flex items-center justify-between text-[11px] font-mono text-inverse-on-surface/70">
+<span>VUE ORTHOGRAPHIQUE · 4 AXES</span>
+<span>ÉCHELLE 1:50 · UEFN_GRID</span>
+</div>
+<!-- Blueprint Image + Architectural Dimension Lines -->
+<div class="relative w-full aspect-[16/10] rounded bg-inverse-surface overflow-hidden flex items-center justify-center">
+<img class="w-full h-full object-cover opacity-90" data-alt="Technical 4-view orthographic architectural blueprint sheet of a monumental Neo-Kyoto mechanical Torii gate on a dark charcoal #17191C CAD background. Front, side, top, and isometric wireframe-shaded views showing vermilion lacquer pillars (#C84B28), dark basalt stone bases, brushed steel hydraulic joints, and crisp white dimension callout lines. Studio game development concept sheet, clean vector precision, no text clutter." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCpP5I8twYbv2tML__dQAvPPWce0IkUsWAFLBsmAXXRiKufwRxjEQTUaWkmCjWLr7SIzdHZO2mYH8m1JKpBaPjis8Jip7jjAjp6x8aAi4rL3RT2kre9fzOExEFM25oScTPEmuSbSS3p096JMhD7J9lINGifos_UDzQOifPixWfkyuBQadAgzpeLxY4wnvpJMqrtlTFKLvUv4g2UL19wYPQBiP4LWvC8BBnme7FSDFDXTkbtu6VVMR5TXnQlOxChWuw"/>
+<!-- Architectural Dimension Lines Overlay -->
+<div class="absolute inset-0 pointer-events-none p-3 flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-on-surface/85 text-inverse-on-surface backdrop-blur-xs" id="dim-h-badge">H: 640 cm</span>
+<span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-on-surface/85 text-inverse-on-surface backdrop-blur-xs" id="dim-p-badge">P: 160 cm</span>
+</div>
+<div class="flex justify-center">
+<span class="font-mono text-[11px] px-2 py-0.5 rounded bg-on-surface/85 text-inverse-on-surface backdrop-blur-xs" id="dim-l-badge">L: 512 cm (1 tuile UEFN)</span>
+</div>
+</div>
+</div>
+<!-- Color Swatch Strip at Bottom -->
+<div class="flex items-center justify-between pt-1">
+<span class="font-mono text-[10px] text-inverse-on-surface/60 uppercase tracking-wider">Palette Matériaux</span>
+<div class="flex items-center gap-2">
+<div class="flex items-center gap-1.5">
+<span class="w-4 h-4 rounded-sm bg-primary-container shadow-xs" title="Laque Vermillon #C84B28"></span>
+<span class="font-mono text-[10px] text-inverse-on-surface/80">#C84B28</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-4 h-4 rounded-sm bg-inverse-surface shadow-xs" title="Pierre Sombre #2B2D42"></span>
+<span class="font-mono text-[10px] text-inverse-on-surface/80">#2B2D42</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-4 h-4 rounded-sm bg-error shadow-xs" title="Signalétique #D90429"></span>
+<span class="font-mono text-[10px] text-inverse-on-surface/80">#D90429</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-4 h-4 rounded-sm bg-outline shadow-xs" title="Acier Brossé #8D99AE"></span>
+<span class="font-mono text-[10px] text-inverse-on-surface/80">#8D99AE</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-4 h-4 rounded-sm bg-surface-container-lowest shadow-xs" title="Finition Claire #EDF2F4"></span>
+<span class="font-mono text-[10px] text-inverse-on-surface/80">#EDF2F4</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Elevated Human-Control Actions Bar -->
+<div class="bg-surface-container rounded-lg p-3 flex flex-wrap items-center justify-between gap-3">
+<button class="flex-1 min-w-[180px] bg-surface-container-lowest hover:bg-surface-container-low text-on-surface px-3.5 py-2 rounded-md text-xs font-medium flex items-center justify-center gap-2 shadow-xs transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">upload_file</span>
+<span>Importer mon image / fichier</span>
+<span class="font-mono text-[10px] text-on-surface-variant ml-1">PNG, SVG, WEBP</span>
+</button>
+<button class="flex-1 min-w-[180px] bg-surface-container-lowest hover:bg-surface-container-low text-on-surface px-3.5 py-2 rounded-md text-xs font-medium flex items-center justify-center gap-2 shadow-xs transition-colors" id="btn-ai-variant" type="button">
+<span class="w-2 h-2 rounded-full bg-primary-container shrink-0"></span>
+<span>Demander une variante à l'IA</span>
+</button>
+</div>
+<!-- Version History Strip -->
+<div class="flex items-center justify-between px-1 text-xs">
+<div class="flex items-center gap-2 font-mono text-on-surface-variant">
+<span class="material-symbols-outlined text-[15px]">history</span>
+<span class="text-on-surface font-medium">v1 (actuelle)</span>
+<span>·</span>
+<button class="text-primary hover:underline" type="button">Comparer avec le guide DA</button>
+</div>
+<span class="font-mono text-[11px] text-on-surface-variant">SHA: 4f8a1c</span>
+</div>
+</div>
+<!-- Right Column (45% -> 5 cols) -->
+<div class="lg:col-span-5 flex flex-col gap-4 min-w-0">
+<!-- 1. Titre du livrable -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label text-xs font-medium text-on-surface-variant" for="input-title">Titre du livrable</label>
+<input class="w-full px-3 py-2 rounded-md bg-surface-container-low text-sm font-headline font-medium text-on-surface focus:outline-none focus:bg-surface-container transition-colors" id="input-title" type="text" value="Torii Mécanique — Portail Principal"/>
+</div>
+<!-- 2. Cotes & Échelle UEFN -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<label class="font-label text-xs font-medium text-on-surface-variant">Cotes &amp; Échelle UEFN (cm / uu)</label>
+<span class="font-mono text-[11px] text-on-surface-variant">1 tuile = 512 uu</span>
+</div>
+<div class="grid grid-cols-3 gap-2">
+<div class="flex items-center bg-surface-container-low rounded-md px-2.5 py-1.5">
+<span class="font-mono text-xs text-on-surface-variant mr-1.5">L:</span>
+<input class="w-full bg-transparent font-mono text-xs font-medium text-on-surface focus:outline-none" id="input-l" type="number" value="512"/>
+<span class="font-mono text-[10px] text-on-surface-variant ml-1">cm</span>
+</div>
+<div class="flex items-center bg-surface-container-low rounded-md px-2.5 py-1.5">
+<span class="font-mono text-xs text-on-surface-variant mr-1.5">P:</span>
+<input class="w-full bg-transparent font-mono text-xs font-medium text-on-surface focus:outline-none" id="input-p" type="number" value="160"/>
+<span class="font-mono text-[10px] text-on-surface-variant ml-1">cm</span>
+</div>
+<div class="flex items-center bg-surface-container-low rounded-md px-2.5 py-1.5">
+<span class="font-mono text-xs text-on-surface-variant mr-1.5">H:</span>
+<input class="w-full bg-transparent font-mono text-xs font-medium text-on-surface focus:outline-none" id="input-h" type="number" value="640"/>
+<span class="font-mono text-[10px] text-on-surface-variant ml-1">cm</span>
+</div>
+</div>
+</div>
+<!-- 3. Notes d'auteur & contraintes gameplay -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label text-xs font-medium text-on-surface-variant" for="input-notes">Notes d'auteur &amp; contraintes gameplay</label>
+<textarea class="w-full px-3 py-2 rounded-md bg-surface-container-low text-xs leading-relaxed text-on-surface focus:outline-none focus:bg-surface-container transition-colors resize-none" id="input-notes" rows="3">Passage libre central min. 220 cm pour glissade. Point d'ancrage grappin sous la traverse haute.</textarea>
+</div>
+<!-- 4. Prompt utilisé (Concepteur d'images) -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label text-xs font-medium text-on-surface-variant" for="input-prompt">Prompt utilisé (Concepteur d'images)</label>
+<div class="rounded-md bg-surface-container-low overflow-hidden flex flex-col">
+<textarea class="w-full px-3 py-2 bg-transparent font-mono text-[11px] leading-relaxed text-on-surface focus:outline-none resize-none" id="input-prompt" rows="3">Monumental mechanical Torii gate, Neo-Kyoto esplanade, vermilion lacquer pillars with weathered brass hydraulic pistons, dark basalt plinths, dramatic overcast rain lighting.</textarea>
+<div class="px-3 py-1.5 bg-surface-container flex items-center gap-1.5 text-[10px] font-mono text-on-surface-variant">
+<span class="material-symbols-outlined text-[13px]">lock</span>
+<span>Bloc de style &amp; bloc d'interdits verrouillés par la DA</span>
+</div>
+</div>
+</div>
+<!-- Compact Critique Judge Feedback Callout -->
+<div class="rounded-md bg-tertiary-fixed/50 p-3 flex items-start gap-2.5 text-on-tertiary-fixed-variant">
+<span class="material-symbols-outlined text-[18px] text-tertiary shrink-0 mt-0.5">warning</span>
+<p class="text-xs leading-relaxed font-medium">
+<span class="font-semibold">Remarque Critique :</span> Augmenter le contraste entre la laque vermillon et la pierre sombre sous pluie.
+            </p>
+</div>
+</div>
+</div>
+<!-- Modal Footer -->
+<div class="px-6 py-4 bg-surface-container-lowest shadow-[0_-1px_0_0_rgba(221,216,204,0.8)] flex flex-wrap items-center justify-between gap-4">
+<button class="text-xs font-medium text-error hover:underline transition-colors" type="button">
+          Réinitialiser v1
+        </button>
+<div class="flex items-center gap-3">
+<button class="px-4 py-2 rounded-md bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-medium transition-colors" id="btn-save-draft" type="button">
+            Enregistrer brouillon
+          </button>
+<button class="px-4 py-2 rounded-md bg-secondary hover:bg-secondary/90 text-on-secondary text-xs font-medium flex items-center gap-1.5 shadow-xs transition-colors" id="btn-validate" type="button">
+<span>Valider &amp; Verrouiller la feuille</span>
+<span class="material-symbols-outlined text-[16px]">check</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  (function() {
+    const titleInput = document.getElementById('input-title');
+    const titleDisplay = document.getElementById('modal-title-display');
+    if (titleInput && titleDisplay) {
+      titleInput.addEventListener('input', (e) => {
+        titleDisplay.textContent = e.target.value || 'Sans titre';
+      });
+    }
+
+    const lInput = document.getElementById('input-l');
+    const pInput = document.getElementById('input-p');
+    const hInput = document.getElementById('input-h');
+    const lBadge = document.getElementById('dim-l-badge');
+    const pBadge = document.getElementById('dim-p-badge');
+    const hBadge = document.getElementById('dim-h-badge');
+
+    if (lInput && lBadge) {
+      lInput.addEventListener('input', (e) => {
+        lBadge.textContent = `L: ${e.target.value || 0} cm (1 tuile UEFN)`;
+      });
+    }
+    if (pInput && pBadge) {
+      pInput.addEventListener('input', (e) => {
+        pBadge.textContent = `P: ${e.target.value || 0} cm`;
+      });
+    }
+    if (hInput && hBadge) {
+      hInput.addEventListener('input', (e) => {
+        hBadge.textContent = `H: ${e.target.value || 0} cm`;
+      });
+    }
+
+    const aiBtn = document.getElementById('btn-ai-variant');
+    if (aiBtn) {
+      aiBtn.addEventListener('click', () => {
+        const original = aiBtn.innerHTML;
+        aiBtn.innerHTML = '<span class="w-2 h-2 rounded-full bg-primary-container animate-ping shrink-0"></span><span>Génération en cours...</span>';
+        aiBtn.disabled = true;
+        setTimeout(() => {
+          aiBtn.innerHTML = original;
+          aiBtn.disabled = false;
+        }, 1200);
+      });
+    }
+
+    const validateBtn = document.getElementById('btn-validate');
+    if (validateBtn) {
+      validateBtn.addEventListener('click', () => {
+        validateBtn.innerHTML = '<span>Feuille verrouillée</span><span class="material-symbols-outlined text-[16px]">lock</span>';
+      });
+    }
+  })();
+</script></main><footer class="w-full bg-surface-container-lowest border-t border-surface-container-highest/60 py-3"><div class="w-full px-6 flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-on-surface-variant"><div class="flex items-center gap-4"><span>UEFN Studio v3.4.1</span><span class="text-surface-container-highest">•</span><span>SHA-256: 9b2d8f</span><span class="text-surface-container-highest">•</span><span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>Synchro Moteur Prête</span></div><div class="flex items-center gap-4"><span>Unité Grille: 512 uu</span><span>Atelier Clair 2025</span></div></div></footer></body></html>
