@@ -1,7 +1,12 @@
 <script>
   import { onMount } from 'svelte';
   import { rpc } from '../lib/rpc.js';
-  import { STUDIO_STAGES, FALLBACK_PHASES, getPhaseGuide } from '../lib/studioData.js';
+  import {
+    STUDIO_STAGES,
+    FALLBACK_PHASES,
+    getPhaseGuide,
+    formatMetersCompact
+  } from '../lib/studioData.js';
 
   let {
     pipelineData,
@@ -16,10 +21,6 @@
 
   let galleryFilter = $state('all');
   let districts = $state([]);
-  let showCreate = $state(false);
-  let newProjSlug = $state('');
-  let newProjTitle = $state('');
-  let newProjMode = $state('production');
   let busy = $state(false);
 
   let state = $derived(pipelineData?.state);
@@ -28,6 +29,7 @@
     Math.max(0, phases.findIndex((p) => p.id === state?.phase))
   );
   let currentPhaseObj = $derived(phases[currentPhaseIdx] || phases[0]);
+  let currentGuide = $derived(getPhaseGuide(currentPhaseObj));
 
   let filteredDeliverables = $derived(
     galleryFilter === 'all'
@@ -78,31 +80,11 @@
   }
 
   async function toggleMode(mode) {
+    if (state?.mode === mode || busy) return;
     busy = true;
     try {
       await rpc('pipeline.set_mode', { mode });
-      notify(`Mode basculé sur ${mode}.`);
-      await onRefresh();
-    } catch (e) {
-      notify(e.message, true);
-    } finally {
-      busy = false;
-    }
-  }
-
-  async function createProject(e) {
-    e.preventDefault();
-    busy = true;
-    try {
-      await rpc('project.create', {
-        slug: newProjSlug.trim().toLowerCase(),
-        title: newProjTitle.trim() || newProjSlug.trim(),
-        mode: newProjMode
-      });
-      showCreate = false;
-      newProjSlug = '';
-      newProjTitle = '';
-      notify('Nouveau projet créé et activé.');
+      notify(`Mode basculé sur ${mode === 'prototype' ? 'Prototype' : 'Production'}.`);
       await onRefresh();
     } catch (e) {
       notify(e.message, true);
@@ -118,86 +100,57 @@
   });
 </script>
 
-<!-- 1. Project Identity Hero Card -->
-<section class="panel hero-card">
-  <div class="hero-top">
-    <div class="hero-info">
-      <div class="hero-title-row">
-        <h1>{state?.title || 'Neo-Kyoto — Quartier Esplanade'}</h1>
-        {#if health}
-          <span class="badge mono">UEFN {health.uefn_version}</span>
-        {/if}
-        <span class="badge pass">Mode : {state?.mode === 'prototype' ? 'Prototype' : 'Production'}</span>
-        {#if currentPhaseObj}
-          <span class="badge accent">Phase {currentPhaseObj.code} en cours</span>
-        {/if}
-      </div>
-      <p class="hero-pitch">
-        Un quartier esplanade brutaliste et chaleureux où le joueur enchaîne escalade, grappin et activation de balises sous contrainte de rythme.
-      </p>
-    </div>
+<!-- 1. Compact Summary Card -->
+<section class="panel summary-card">
+  <div class="summary-top">
+    <p class="summary-pitch">
+      Un quartier esplanade où le joueur enchaîne escalade, grappin et activation de balises.
+    </p>
 
-    <div class="hero-cta-group">
+    <div class="summary-actions">
+      <div class="mode-toggle" role="group" aria-label="Mode du projet">
+        <button
+          type="button"
+          class="mode-btn"
+          class:active={state?.mode !== 'prototype'}
+          onclick={() => toggleMode('production')}
+          disabled={busy}
+        >
+          Production
+        </button>
+        <button
+          type="button"
+          class="mode-btn"
+          class:active={state?.mode === 'prototype'}
+          onclick={() => toggleMode('prototype')}
+          disabled={busy}
+        >
+          Prototype
+        </button>
+      </div>
+
       <button
+        type="button"
         id="btn-resume-step"
         class="btn btn-primary"
         onclick={() => onJumpToStep(currentPhaseObj?.id)}
       >
-        Reprendre à l'étape {currentPhaseObj?.code || '0'} →
+        Reprendre →
       </button>
-      <div class="hero-secondary-actions">
-        <button
-          class="btn btn-sm"
-          onclick={() => toggleMode(state?.mode === 'production' ? 'prototype' : 'production')}
-          disabled={busy}
-        >
-          Basculer {state?.mode === 'production' ? 'Prototype' : 'Production'}
-        </button>
-        <button class="btn btn-sm" onclick={() => (showCreate = !showCreate)}>
-          {showCreate ? 'Fermer' : '+ Nouveau projet'}
-        </button>
-      </div>
     </div>
   </div>
 
-  {#if showCreate}
-    <form class="create-inline" onsubmit={createProject}>
-      <div class="grid-3">
-        <div class="field">
-          <label for="ov-slug">Slug du projet</label>
-          <input id="ov-slug" class="input mono" bind:value={newProjSlug} placeholder="ex: cyber-market" required />
-        </div>
-        <div class="field">
-          <label for="ov-title">Titre</label>
-          <input id="ov-title" class="input" bind:value={newProjTitle} placeholder="Cyber Market — Studio UEFN" required />
-        </div>
-        <div class="field">
-          <label for="ov-mode">Mode</label>
-          <select id="ov-mode" class="select" bind:value={newProjMode}>
-            <option value="production">Production (0 → 9)</option>
-            <option value="prototype">Prototype / Jam</option>
-          </select>
-        </div>
-      </div>
-      <button type="submit" class="btn btn-primary btn-sm" disabled={busy}>Initialiser en Phase 0</button>
-    </form>
-  {/if}
-
-  <div class="hero-metrics">
+  <div class="summary-metrics">
     <div class="metric-cell">
-      <span class="section-label">Verbe principal</span>
+      <span class="section-label">Action</span>
       <strong>Grappiner &amp; Glisser</strong>
     </div>
     <div class="metric-cell">
-      <span class="section-label">Durée cible</span>
-      <strong class="mono">8–12 min</strong>
+      <span class="section-label">Étape actuelle</span>
+      <strong>{currentGuide.code} · {currentGuide.shortLabel}</strong>
     </div>
     <div class="metric-cell">
-      <span class="section-label">Portes validées</span>
-      <strong class="mono">{Object.keys(state?.gates || {}).length} / 9 signées</strong>
-    </div>
-    <div class="metric-cell">
-      <span class="section-label">Mémoire quartiers</span>
+      <span class="section-label">Mémoire</span>
       <strong class="mono">
         {totalMemoryKb.toLocaleString('fr-FR')} / {totalBudgetKb.toLocaleString('fr-FR')} Ko
         <span class="badge pass" style="margin-left:6px;">{memPct}%</span>
@@ -206,19 +159,8 @@
   </div>
 </section>
 
-<!-- 2. Global Pipeline Strip (0 -> 9 grouped in 3 stages) -->
+<!-- 2. Global Pipeline Strip (3 Stages) -->
 <section class="panel" style="margin-top:16px;">
-  <div class="panel-header" style="margin-bottom:12px;">
-    <div>
-      <span class="section-label">Pipeline architectural · Phases 0 → 9</span>
-    </div>
-    <div class="legend-row">
-      <span class="legend-item"><span class="dot pass"></span> Validé</span>
-      <span class="legend-item"><span class="dot accent"></span> En cours</span>
-      <span class="legend-item"><span class="dot muted"></span> À venir</span>
-    </div>
-  </div>
-
   <div class="stages-strip">
     {#each STUDIO_STAGES as stage}
       {@const stagePhases = phases.filter((p) => p.stage === stage.id)}
@@ -233,17 +175,17 @@
             {@const isDone = idx < currentPhaseIdx}
             {@const guide = getPhaseGuide(ph)}
             <button
+              type="button"
               class="phase-pill"
               class:current={isCurrent}
-              class:done={isDone}
+              class:done={isDone && !isCurrent}
+              aria-current={isCurrent ? 'step' : undefined}
               onclick={() => onJumpToStep(ph.id)}
             >
               <span class="mono phase-pill-code">{ph.code}</span>
               <span class="phase-pill-label">{guide.shortLabel}</span>
-              {#if isDone}
+              {#if isDone && !isCurrent}
                 <span class="phase-check">✓</span>
-              {:else if isCurrent}
-                <span class="phase-live-dot"></span>
               {/if}
             </button>
           {/each}
@@ -253,16 +195,13 @@
   </div>
 </section>
 
-<!-- 3. Lower Two-Column Section: Districts & Unified Gallery -->
+<!-- 3. Lower Two-Column Section: Compact District Memory & Clean Deliverables Grid -->
 <div class="overview-lower">
-  <!-- Left: Districts & Memory -->
+  <!-- Left: Compact District Memory -->
   <section class="panel">
-    <div class="panel-header">
-      <div>
-        <h2 class="panel-title">Quartiers &amp; Budget Mémoire</h2>
-        <p class="panel-subtitle">Données temps réel des plans 4 couches</p>
-      </div>
-      <span class="badge pass">{memPct}% alloué</span>
+    <div class="panel-header" style="margin-bottom:12px;">
+      <h2 class="panel-title">Mémoire quartiers</h2>
+      <span class="badge pass">{memPct}%</span>
     </div>
 
     <div class="district-list">
@@ -270,66 +209,79 @@
         {@const pct = dist.memory_budget_kb > 0 ? Math.min(100, Math.round((dist.estimated_memory_kb / dist.memory_budget_kb) * 100)) : 0}
         <div class="district-card">
           <div class="district-top">
-            <div>
-              <div class="section-label">{dist.id}</div>
-              <strong>{dist.label}</strong>
-            </div>
+            <strong>{dist.label}</strong>
             <span class="badge {dist.verdict === 'PASS' ? 'pass' : 'fail'}">{dist.verdict}</span>
           </div>
           <div class="mem-track">
             <div class="mem-fill" class:warn={pct > 80} style="width:{pct}%;"></div>
           </div>
           <div class="district-meta mono">
-            <span>{dist.estimated_memory_kb} / {dist.memory_budget_kb} Ko</span>
+            <span>{dist.estimated_memory_kb.toLocaleString('fr-FR')} Ko</span>
             <span>{pct}%</span>
           </div>
         </div>
       {:else}
         <div class="district-card">
-          <div class="section-label">Aucun plan trouvé</div>
-          <p class="panel-subtitle">Créez ou sélectionnez un plan dans l'étape 2A.</p>
+          <span class="panel-subtitle" style="margin:0;">Aucun plan enregistré en étape 2A.</span>
         </div>
       {/each}
     </div>
-
-    <div class="hlod-note">
-      Seuil d'alerte mémoire surveillé automatiquement par le script <code class="mono">plan.check</code> avant chaque envoi Outbox.
-    </div>
   </section>
 
-  <!-- Right: Unified Deliverables Gallery -->
+  <!-- Right: Clean Deliverables Grid -->
   <section class="panel">
-    <div class="panel-header">
-      <div>
-        <h2 class="panel-title">Galerie unifiée des livrables</h2>
-        <p class="panel-subtitle">Cliquez sur n'importe quelle fiche IA pour modifier, remplacer ou verrouiller.</p>
-      </div>
-      <div class="gallery-tabs">
-        <button class="tab-pill" class:active={galleryFilter === 'all'} onclick={() => (galleryFilter = 'all')}>
+    <div class="panel-header" style="margin-bottom:14px;">
+      <h2 class="panel-title">Livrables</h2>
+      <div class="gallery-tabs" role="tablist" aria-label="Filtrer les livrables">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={galleryFilter === 'all'}
+          class="tab-pill"
+          class:active={galleryFilter === 'all'}
+          onclick={() => (galleryFilter = 'all')}
+        >
           Tout ({deliverables.length})
         </button>
-        <button class="tab-pill" class:active={galleryFilter === 'textes'} onclick={() => (galleryFilter = 'textes')}>
-          Textes &amp; Brief ({deliverables.filter((d) => d.galleryType === 'textes').length})
+        <button
+          type="button"
+          role="tab"
+          aria-selected={galleryFilter === 'textes'}
+          class="tab-pill"
+          class:active={galleryFilter === 'textes'}
+          onclick={() => (galleryFilter = 'textes')}
+        >
+          Textes ({deliverables.filter((d) => d.galleryType === 'textes').length})
         </button>
-        <button class="tab-pill" class:active={galleryFilter === 'plans'} onclick={() => (galleryFilter = 'plans')}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={galleryFilter === 'plans'}
+          class="tab-pill"
+          class:active={galleryFilter === 'plans'}
+          onclick={() => (galleryFilter = 'plans')}
+        >
           Plans 2D ({deliverables.filter((d) => d.galleryType === 'plans').length})
         </button>
-        <button class="tab-pill" class:active={galleryFilter === 'feuilles'} onclick={() => (galleryFilter = 'feuilles')}>
-          Feuilles &amp; Images ({deliverables.filter((d) => d.galleryType === 'feuilles').length})
+        <button
+          type="button"
+          role="tab"
+          aria-selected={galleryFilter === 'feuilles'}
+          class="tab-pill"
+          class:active={galleryFilter === 'feuilles'}
+          onclick={() => (galleryFilter = 'feuilles')}
+        >
+          Planches ({deliverables.filter((d) => d.galleryType === 'feuilles').length})
         </button>
       </div>
     </div>
 
     <div class="gallery-grid">
       {#each filteredDeliverables as item}
-        <article class="deliverable-card">
+        {@const dimLabel = formatMetersCompact(item.dimensions, item.sheetCategory)}
+        {@const isValid = item.status === 'locked' || item.status === 'validated'}
+        <button type="button" class="deliverable-card" onclick={() => onEditDeliverable(item)}>
           <div class="deliv-thumb">
-            <div class="deliv-thumb-badges">
-              <span class="thumb-phase mono">Phase {item.phaseCode}</span>
-              <span class="badge {item.status === 'locked' || item.status === 'validated' ? 'pass' : item.status === 'review' ? 'warn' : ''}">
-                {item.status === 'locked' ? 'Verrouillé ✓' : item.status === 'validated' ? 'Validé ✓' : item.status === 'review' ? 'À valider' : 'Brouillon'}
-              </span>
-            </div>
             {#if item.customImageUrl}
               <img src={item.customImageUrl} alt={item.title} class="thumb-img" />
             {:else if item.previewKind === 'palette'}
@@ -346,125 +298,96 @@ OnPlayerGrapple(Agent):void=
               <div class="thumb-blueprint">
                 <div class="bp-box a"></div>
                 <div class="bp-box c"></div>
-                <span class="mono">GRILLE 512 uu</span>
+                <span class="mono bp-label">5,12 m</span>
               </div>
             {:else}
               <div class="thumb-ortho mono">
-                <span>{item.version}</span>
-                {#if item.dimensions?.l}
-                  <span>{item.dimensions.l}×{item.dimensions.h} cm</span>
+                <span class="thumb-ver">{item.phaseCode}</span>
+                {#if dimLabel}
+                  <span class="thumb-dims">{dimLabel}</span>
                 {/if}
               </div>
             {/if}
           </div>
 
-          <div class="deliv-body">
-            <h3>{item.title}</h3>
-            <p>{item.subtitle}</p>
+          <div class="deliv-footer">
+            <h3 class="deliv-title">{item.title}</h3>
+            <span class="badge {isValid ? 'pass' : 'warn'}">
+              {isValid ? 'Validé ✓' : 'À vérifier'}
+            </span>
           </div>
-
-          <div class="deliv-actions">
-            <button class="btn btn-ghost btn-sm" onclick={() => onEditDeliverable(item)}>
-              Modifier / Remplacer
-            </button>
-            <button
-              class="btn btn-sm"
-              onclick={() => {
-                const target = phases.find((p) => p.code === item.phaseCode);
-                onJumpToStep(target?.id || currentPhaseObj?.id);
-              }}
-            >
-              Voir étape {item.phaseCode}
-            </button>
-          </div>
-        </article>
+        </button>
       {/each}
     </div>
   </section>
 </div>
 
 <style>
-  .hero-top {
+  .summary-top {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
-    gap: 20px;
+    align-items: center;
+    gap: 16px;
     flex-wrap: wrap;
   }
-  .hero-info {
-    flex: 1;
-    min-width: 280px;
+  .summary-pitch {
+    margin: 0;
+    color: var(--text-primary);
+    max-width: 640px;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
   }
-  .hero-title-row {
+  .summary-actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     flex-wrap: wrap;
   }
-  .hero-title-row h1 {
-    margin: 0;
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+  .mode-toggle {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 9999px;
+    background: var(--bg-elevated, #1E2120);
+    border: 1px solid var(--border-subtle, #262A28);
+    gap: 2px;
   }
-  .hero-pitch {
-    margin: 8px 0 0;
+  .mode-btn {
+    border: none;
+    background: transparent;
     color: var(--text-secondary);
-    max-width: 680px;
-    font-size: 14px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease;
   }
-  .hero-cta-group {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 8px;
+  .mode-btn:hover:not(:disabled) {
+    color: var(--text-primary);
   }
-  .hero-secondary-actions {
-    display: flex;
-    gap: 6px;
+  .mode-btn.active {
+    background: var(--bg-highest, #282C2A);
+    color: var(--accent);
   }
-  .create-inline {
+  .summary-metrics {
     margin-top: 16px;
-    padding: 14px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-sm);
-  }
-  .hero-metrics {
-    margin-top: 18px;
-    padding-top: 16px;
-    border-top: 1px solid var(--border-subtle);
+    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle, #262A28);
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px;
   }
   .metric-cell {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 4px;
   }
   .metric-cell strong {
     font-size: 14px;
+    color: var(--text-primary);
   }
-  .legend-row {
-    display: flex;
-    gap: 14px;
-    font-size: 11px;
-    color: var(--text-secondary);
-  }
-  .legend-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-  }
-  .dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-  }
-  .dot.pass { background: var(--status-pass); }
-  .dot.accent { background: var(--accent); }
-  .dot.muted { background: var(--border-strong); }
 
   .stages-strip {
     display: grid;
@@ -472,13 +395,13 @@ OnPlayerGrapple(Agent):void=
     gap: 12px;
   }
   .stage-box {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-sm);
-    padding: 10px 12px;
+    background: var(--bg-elevated, #1E2120);
+    border: 1px solid var(--border-subtle, #262A28);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
   }
   .stage-box-head {
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
   .stage-chips {
     display: flex;
@@ -489,25 +412,29 @@ OnPlayerGrapple(Agent):void=
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 6px 9px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-surface);
+    padding: 6px 11px;
+    border-radius: 9999px;
+    border: 1px solid var(--border-subtle, #262A28);
+    background: var(--bg-surface, #151716);
     color: var(--text-primary);
+    font-family: var(--font-sans);
     font-size: 12px;
+    font-weight: 500;
     cursor: pointer;
-    transition: border-color 0.14s ease, background 0.14s ease;
+    transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
   }
   .phase-pill:hover {
-    border-color: var(--border-strong);
+    border-color: var(--accent);
   }
   .phase-pill.done {
-    border-color: rgba(29, 127, 84, 0.3);
+    background: var(--status-pass-bg);
+    border-color: rgba(0, 255, 194, 0.28);
+    color: var(--status-pass);
   }
   .phase-pill.current {
     border-color: var(--accent);
-    background: var(--accent-soft);
-    color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-ink);
     font-weight: 700;
   }
   .phase-pill-code {
@@ -518,17 +445,11 @@ OnPlayerGrapple(Agent):void=
     color: var(--status-pass);
     font-weight: 700;
   }
-  .phase-live-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--accent);
-  }
 
   .overview-lower {
     margin-top: 16px;
     display: grid;
-    grid-template-columns: 340px 1fr;
+    grid-template-columns: 300px 1fr;
     gap: 16px;
     align-items: start;
   }
@@ -538,28 +459,30 @@ OnPlayerGrapple(Agent):void=
     gap: 10px;
   }
   .district-card {
-    padding: 12px;
-    border: 1px solid var(--border-subtle);
+    padding: 12px 14px;
+    border: 1px solid var(--border-subtle, #262A28);
     border-radius: var(--radius-sm);
-    background: var(--bg-canvas);
+    background: var(--bg-elevated, #1E2120);
   }
   .district-top {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
     gap: 8px;
     margin-bottom: 8px;
+    font-size: 14px;
+    color: var(--text-primary);
   }
   .mem-track {
     height: 6px;
-    border-radius: 99px;
-    background: var(--border-subtle);
+    border-radius: 9999px;
+    background: var(--border-subtle, #262A28);
     overflow: hidden;
   }
   .mem-fill {
     height: 100%;
     background: var(--status-pass);
-    border-radius: 99px;
+    border-radius: 9999px;
   }
   .mem-fill.warn {
     background: var(--status-warn);
@@ -571,79 +494,68 @@ OnPlayerGrapple(Agent):void=
     font-size: 11px;
     color: var(--text-secondary);
   }
-  .hlod-note {
-    margin-top: 12px;
-    padding: 10px 12px;
-    border-radius: var(--radius-sm);
-    background: var(--bg-elevated);
-    font-size: 12px;
-    color: var(--text-secondary);
-  }
 
   .gallery-tabs {
     display: inline-flex;
     gap: 4px;
     flex-wrap: wrap;
-    background: var(--bg-elevated);
-    padding: 3px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated, #1E2120);
+    padding: 4px;
+    border-radius: 9999px;
+    border: 1px solid var(--border-subtle, #262A28);
   }
   .tab-pill {
     border: none;
     background: transparent;
     color: var(--text-secondary);
+    font-family: var(--font-sans);
     font-size: 12px;
     font-weight: 600;
-    padding: 5px 10px;
-    border-radius: 5px;
+    padding: 5px 12px;
+    border-radius: 9999px;
     cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease;
+  }
+  .tab-pill:hover {
+    color: var(--text-primary);
   }
   .tab-pill.active {
-    background: var(--bg-surface);
-    color: var(--text-primary);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 700;
   }
+
   .gallery-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
+    gap: 12px;
   }
   .deliverable-card {
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-sm);
-    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle, #262A28);
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated, #1E2120);
     overflow: hidden;
     display: flex;
     flex-direction: column;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.14s ease, transform 0.12s ease;
+  }
+  .deliverable-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
   }
   .deliv-thumb {
-    position: relative;
-    height: 112px;
-    background: #17191C;
-    color: #ECEAE4;
+    width: 100%;
+    height: 100px;
+    background: #0D0F0E;
+    color: #F2F5F3;
+    border-bottom: 1px solid var(--border-subtle, #262A28);
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
-  }
-  .deliv-thumb-badges {
-    position: absolute;
-    top: 8px;
-    left: 8px;
-    right: 8px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    z-index: 2;
-  }
-  .thumb-phase {
-    font-size: 10px;
-    padding: 2px 6px;
-    border-radius: 4px;
-    background: rgba(23, 25, 28, 0.85);
-    color: #ECEAE4;
-    border: 1px solid rgba(255, 255, 255, 0.14);
   }
   .thumb-img {
     width: 100%;
@@ -656,11 +568,11 @@ OnPlayerGrapple(Agent):void=
     height: 100%;
   }
   .thumb-code {
-    margin: 26px 0 0;
-    padding: 8px 10px;
+    margin: 0;
+    padding: 10px 12px;
     font-size: 10px;
-    color: #9AF6C1;
-    line-height: 1.4;
+    color: #00FFC2;
+    line-height: 1.45;
     width: 100%;
   }
   .thumb-blueprint {
@@ -671,21 +583,33 @@ OnPlayerGrapple(Agent):void=
     justify-content: center;
     position: relative;
     font-size: 10px;
-    color: #9BA1A8;
+    background-image:
+      linear-gradient(to right, rgba(0, 255, 194, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(0, 255, 194, 0.06) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+  .bp-label {
+    position: relative;
+    z-index: 1;
+    background: rgba(13, 15, 14, 0.88);
+    padding: 2px 8px;
+    border-radius: 9999px;
+    border: 1px solid #262A28;
+    color: #F2F5F3;
   }
   .bp-box {
     position: absolute;
-    border: 1.5px solid var(--layer-a);
-    width: 70px;
+    border: 1.5px solid #00FFC2;
+    width: 72px;
     height: 44px;
-    top: 38px;
-    left: 28%;
+    top: 28px;
+    left: 24%;
   }
   .bp-box.c {
-    border-color: var(--layer-c);
-    width: 36px;
+    border-color: #ECB2FF;
+    width: 38px;
     height: 26px;
-    top: 48px;
+    top: 38px;
     left: 48%;
   }
   .thumb-ortho {
@@ -693,38 +617,37 @@ OnPlayerGrapple(Agent):void=
     flex-direction: column;
     align-items: center;
     gap: 4px;
-    font-size: 11px;
-    color: #9BA1A8;
-    margin-top: 16px;
+    font-size: 12px;
+    padding: 0 10px;
+    text-align: center;
   }
-  .deliv-body {
-    padding: 12px;
-    flex: 1;
-  }
-  .deliv-body h3 {
-    margin: 0;
-    font-size: 13px;
+  .thumb-ver {
+    color: #00FFC2;
     font-weight: 700;
   }
-  .deliv-body p {
-    margin: 4px 0 0;
-    font-size: 12px;
-    color: var(--text-secondary);
+  .thumb-dims {
+    font-size: 11px;
+    color: #E5E2E1;
   }
-  .deliv-actions {
-    padding: 8px 10px;
-    border-top: 1px solid var(--border-subtle);
-    background: var(--bg-canvas);
+  .deliv-footer {
+    width: 100%;
+    padding: 12px 14px;
     display: flex;
+    align-items: flex-start;
     justify-content: space-between;
-    align-items: center;
-    gap: 6px;
+    gap: 8px;
+  }
+  .deliv-title {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text-primary);
   }
 
   @media (max-width: 1120px) {
-    .stages-strip {
-      grid-template-columns: 1fr;
-    }
+    .stages-strip,
     .overview-lower {
       grid-template-columns: 1fr;
     }
@@ -733,11 +656,9 @@ OnPlayerGrapple(Agent):void=
     }
   }
   @media (max-width: 680px) {
-    .hero-metrics, .gallery-grid {
+    .summary-metrics,
+    .gallery-grid {
       grid-template-columns: 1fr;
-    }
-    .hero-cta-group {
-      align-items: flex-start;
     }
   }
 </style>

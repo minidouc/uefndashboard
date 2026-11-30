@@ -5,10 +5,12 @@
   let { pipelineData, notify } = $props();
 
   let tab = $state('library');
+  let showState = $state(false);
   let query = $state('');
   let category = $state('all');
   let entries = $state([]);
   let lessons = $state([]);
+  let loading = $state(false);
 
   // Add library entry
   let showAddLib = $state(false);
@@ -22,16 +24,63 @@
   let libArtifact = $state('');
 
   // Add lesson
+  let showAddLesson = $state(false);
   let newRule = $state('');
   let newIncident = $state('');
   let newLessonProv = $state('human');
 
+  const CATEGORY_FILTERS = [
+    { id: 'all', label: 'Toutes catégories' },
+    { id: '3d_asset', label: 'Modèles 3D' },
+    { id: 'verse_module', label: 'Modules Verse' },
+    { id: 'plan_snippet', label: 'Plans types' },
+    { id: 'image_prompt', label: "Prompts d'images" },
+    { id: 'device_config', label: 'Appareils UEFN' },
+    { id: 'model_benchmark', label: 'Benchmarks' }
+  ];
+
+  const CATEGORY_LABELS = {
+    '3d_asset': 'Modèle 3D',
+    verse_module: 'Module Verse',
+    plan_snippet: 'Plan type',
+    image_prompt: "Prompt d'image",
+    device_config: 'Appareil UEFN',
+    model_benchmark: 'Benchmark'
+  };
+
+  const PROVENANCE_LABELS = {
+    human: 'Validé par vous',
+    validator: 'Vérifié par test',
+    editor_readback: 'Relu dans UEFN'
+  };
+
+  const STATUS_META = {
+    verified: { label: 'Validé ✓', cls: 'pass' },
+    suspect: { label: 'À vérifier', cls: 'warn' },
+    retired: { label: 'Obsolète', cls: 'fail' }
+  };
+
+  function getCategoryLabel(cat) {
+    return CATEGORY_LABELS[cat] || cat;
+  }
+
+  function getProvenanceLabel(prov) {
+    return PROVENANCE_LABELS[prov] || prov;
+  }
+
+  function getStatusMeta(status) {
+    return STATUS_META[status] || { label: 'À vérifier', cls: 'warn' };
+  }
+
   async function searchLibrary() {
+    loading = true;
     try {
       const res = await rpc('memory.library_search', { query, category });
       entries = res.entries || [];
     } catch (e) {
       notify(e.message, true);
+    } finally {
+      loading = false;
     }
   }
 
@@ -47,7 +96,7 @@
   async function checkStaleness() {
     try {
       const res = await rpc('memory.library_check_staleness');
-      notify(`Audit version UEFN ${res.uefn_version} : ${res.flagged_suspect} entrée(s) marquée(s) suspecte(s).`);
+      notify(`Audit version UEFN ${res.uefn_version} : ${res.flagged_suspect} élément(s) à vérifier.`);
       await searchLibrary();
     } catch (e) {
       notify(e.message, true);
@@ -76,7 +125,9 @@
       showAddLib = false;
       libTitle = '';
       libSummary = '';
-      notify('Entrée validée ajoutée à la bibliothèque réutilisable.');
+      libTags = '';
+      libArtifact = '';
+      notify('Élément ajouté au catalogue.');
       await searchLibrary();
     } catch (e) {
       notify(e.message, true);
@@ -91,13 +142,19 @@
         incident: newIncident.trim(),
         provenance: newLessonProv
       });
+      showAddLesson = false;
       newRule = '';
       newIncident = '';
-      notify('Leçon apprise ajoutée (injectée aux prochaines sessions).');
+      notify('Règle ajoutée.');
       await loadLessons();
     } catch (e) {
       notify(e.message, true);
     }
+  }
+
+  function handleAddToggle() {
+    if (tab === 'library') showAddLib = !showAddLib;
+    else showAddLesson = !showAddLesson;
   }
 
   onMount(() => {
@@ -106,178 +163,466 @@
   });
 </script>
 
-<div class="panel">
-  <div class="panel-header">
-    <div>
-      <h2 class="panel-title">Mémoire 3 niveaux</h2>
-      <p class="panel-subtitle">Seul ce qui est prouvé entre (jamais <code class="mono">agent_claim</code>). Avant de produire, on cherche ici à coût zéro.</p>
+<div class="lib-shell">
+  <!-- Single compact top bar -->
+  <div class="lib-topbar">
+    <div class="pill-tabs" role="tablist" aria-label="Sections de la bibliothèque">
+      <button
+        id="tab-mem-lib"
+        type="button"
+        role="tab"
+        aria-selected={tab === 'library'}
+        class="pill-tab"
+        class:active={tab === 'library'}
+        onclick={() => (tab = 'library')}
+      >
+        Catalogue
+      </button>
+      <button
+        id="tab-mem-lessons"
+        type="button"
+        role="tab"
+        aria-selected={tab === 'lessons'}
+        class="pill-tab"
+        class:active={tab === 'lessons'}
+        onclick={() => (tab = 'lessons')}
+      >
+        Règles d'or
+      </button>
     </div>
-    <div style="display:flex; gap:6px;">
-      <button id="tab-mem-lib" class="btn btn-sm {tab === 'library' ? 'btn-primary' : ''}" onclick={() => (tab = 'library')}>
-        3 · Bibliothèque ({entries.length})
+
+    {#if tab === 'library'}
+      <div class="search-wrap">
+        <input
+          id="lib-search-input"
+          class="input search-input"
+          bind:value={query}
+          oninput={searchLibrary}
+          placeholder="Rechercher dans le catalogue..."
+          aria-label="Rechercher dans le catalogue"
+        />
+      </div>
+
+      <select
+        id="lib-cat-select"
+        class="select cat-select"
+        bind:value={category}
+        onchange={searchLibrary}
+        aria-label="Filtrer par catégorie"
+      >
+        {#each CATEGORY_FILTERS as cat}
+          <option value={cat.id}>{cat.label}</option>
+        {/each}
+      </select>
+    {/if}
+
+    <div class="topbar-actions">
+      <button id="btn-lib-add" type="button" class="btn btn-primary btn-sm" onclick={handleAddToggle}>
+        {(tab === 'library' ? showAddLib : showAddLesson) ? 'Fermer' : '+ Ajouter'}
       </button>
-      <button id="tab-mem-lessons" class="btn btn-sm {tab === 'lessons' ? 'btn-primary' : ''}" onclick={() => (tab = 'lessons')}>
-        2 · Leçons apprises ({lessons.length})
-      </button>
-      <button id="tab-mem-state" class="btn btn-sm {tab === 'state' ? 'btn-primary' : ''}" onclick={() => (tab = 'state')}>
-        1 · État projet (&lt; 20 Ko)
+      <button
+        id="tab-mem-state"
+        type="button"
+        class="btn btn-ghost btn-sm"
+        onclick={() => (showState = !showState)}
+      >
+        {showState ? 'Masquer JSON' : 'État JSON'}
       </button>
     </div>
   </div>
 
-  {#if tab === 'library'}
-    <div style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
-      <input
-        id="lib-search-input"
-        class="input"
-        style="flex:1; min-width:220px;"
-        bind:value={query}
-        oninput={searchLibrary}
-        placeholder="Rechercher avant de produire (ex: verse, monolith, skydome, esplanade)..."
-      />
-      <select id="lib-cat-select" class="select" style="width:auto;" bind:value={category} onchange={searchLibrary}>
-        <option value="all">Toutes catégories</option>
-        <option value="3d_asset">Modèles 3D</option>
-        <option value="verse_module">Modules Verse</option>
-        <option value="plan_snippet">Morceaux de plans</option>
-        <option value="image_prompt">Prompts images validés</option>
-        <option value="device_config">Configs appareils</option>
-        <option value="model_benchmark">Tests d'entrée modèles</option>
-      </select>
-      <button id="btn-lib-stale" class="btn btn-sm" onclick={checkStaleness}>Vérifier obsolètes (MAJ UEFN)</button>
-      <button id="btn-lib-add" class="btn btn-primary btn-sm" onclick={() => (showAddLib = !showAddLib)}>
-        {showAddLib ? 'Fermer' : '+ Ajouter entrée prouvée'}
-      </button>
+  {#if showState}
+    <div class="state-box">
+      <div class="state-box-head">
+        <strong>État du projet</strong>
+        <div class="state-box-actions">
+          <button id="btn-lib-stale" type="button" class="btn btn-sm" onclick={checkStaleness}>
+            Audit UEFN
+          </button>
+          {#if pipelineData}
+            <span class="mono state-bytes">{pipelineData.state_bytes} / {pipelineData.max_state_bytes} octets</span>
+          {/if}
+        </div>
+      </div>
+      {#if pipelineData}
+        <details class="details-disclosure">
+          <summary>Contenu brut state.json ({pipelineData.state?.phase || '—'})</summary>
+          <pre class="code-box" style="margin-top:8px;">{JSON.stringify(pipelineData.state, null, 2)}</pre>
+        </details>
+      {:else}
+        <p class="helper-text">Aucun projet actif.</p>
+      {/if}
     </div>
+  {/if}
 
+  {#if tab === 'library'}
     {#if showAddLib}
       <form class="sub-box" onsubmit={addLibEntry}>
         <div class="grid-3">
-          <div class="field"><label for="la-title">Titre</label><input id="la-title" class="input" bind:value={libTitle} required /></div>
+          <div class="field">
+            <label for="la-title">Nom de l'élément</label>
+            <input id="la-title" class="input" bind:value={libTitle} placeholder="Ex : Timer de manche Verse" required />
+          </div>
           <div class="field">
             <label for="la-cat">Catégorie</label>
             <select id="la-cat" class="select" bind:value={libCat}>
-              <option value="verse_module">verse_module</option>
-              <option value="3d_asset">3d_asset</option>
-              <option value="plan_snippet">plan_snippet</option>
-              <option value="image_prompt">image_prompt</option>
-              <option value="device_config">device_config</option>
+              <option value="verse_module">Modules Verse</option>
+              <option value="3d_asset">Modèles 3D</option>
+              <option value="plan_snippet">Plans types</option>
+              <option value="image_prompt">Prompts d'images</option>
+              <option value="device_config">Appareils UEFN</option>
+              <option value="model_benchmark">Benchmarks</option>
             </select>
           </div>
           <div class="field">
-            <label for="la-prov">Provenance (probante uniquement)</label>
+            <label for="la-prov">Confiance</label>
             <select id="la-prov" class="select" bind:value={libProv}>
-              <option value="validator">validator</option>
-              <option value="editor_readback">editor_readback</option>
-              <option value="human">human</option>
+              <option value="validator">Vérifié par test</option>
+              <option value="editor_readback">Relu dans UEFN</option>
+              <option value="human">Validé par vous</option>
             </select>
           </div>
         </div>
-        <div class="grid-3">
-          <div class="field"><label for="la-tags">Tags (virgules)</label><input id="la-tags" class="input" bind:value={libTags} placeholder="verse, timer, hud" /></div>
-          <div class="field"><label for="la-lic">Licence</label><input id="la-lic" class="input" bind:value={libLicense} required /></div>
-          <div class="field"><label for="la-uefn">Version UEFN</label><input id="la-uefn" class="input mono" bind:value={libUefn} required /></div>
-        </div>
         <div class="grid-2">
-          <div class="field"><label for="la-sum">Résumé</label><input id="la-sum" class="input" bind:value={libSummary} required /></div>
-          <div class="field"><label for="la-path">Chemin artefact</label><input id="la-path" class="input mono" bind:value={libArtifact} /></div>
+          <div class="field">
+            <label for="la-sum">Description courte</label>
+            <input id="la-sum" class="input" bind:value={libSummary} placeholder="À quoi sert cet élément..." required />
+          </div>
+          <div class="field">
+            <label for="la-path">Chemin UEFN</label>
+            <input id="la-path" class="input mono" bind:value={libArtifact} placeholder="workspace/library/mon_module.verse" />
+          </div>
         </div>
-        <button type="submit" class="btn btn-primary btn-sm">Enregistrer dans la bibliothèque</button>
+        <details class="details-disclosure" style="margin-bottom:10px;">
+          <summary>Options avancées (mots-clés, licence, version UEFN)</summary>
+          <div class="grid-3" style="margin-top:10px;">
+            <div class="field">
+              <label for="la-tags">Mots-clés</label>
+              <input id="la-tags" class="input" bind:value={libTags} placeholder="verse, timer, hud" />
+            </div>
+            <div class="field">
+              <label for="la-lic">Licence</label>
+              <input id="la-lic" class="input" bind:value={libLicense} required />
+            </div>
+            <div class="field">
+              <label for="la-uefn">Version UEFN</label>
+              <input id="la-uefn" class="input mono" bind:value={libUefn} required />
+            </div>
+          </div>
+        </details>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
+        </div>
       </form>
     {/if}
 
-    <div class="table-wrap">
-      <table class="data-table">
-        <thead>
-          <tr><th>Entrée</th><th>Catégorie</th><th>Provenance</th><th>UEFN</th><th>Licence</th><th>Statut</th></tr>
-        </thead>
-        <tbody>
-          {#each entries as e}
-            <tr>
-              <td>
-                <strong>{e.title}</strong>
-                <div style="font-size:12px; color:var(--text-secondary);">{e.summary}</div>
-                <div style="display:flex; gap:4px; margin-top:4px; flex-wrap:wrap;">
-                  {#each e.tags as t}<span class="badge" style="font-size:10px;">{t}</span>{/each}
-                </div>
-              </td>
-              <td class="mono" style="font-size:12px;">{e.category}</td>
-              <td><span class="badge pass">{e.provenance}</span></td>
-              <td class="mono">{e.uefn_version}</td>
-              <td style="font-size:12px;">{e.license}</td>
-              <td>
-                <span class="badge {e.status === 'verified' ? 'pass' : e.status === 'suspect' ? 'warn' : 'fail'}">
-                  {e.status.toUpperCase()}
-                </span>
-              </td>
-            </tr>
-          {:else}
-            <tr><td colspan="6" style="color:var(--text-secondary);">Aucun résultat dans la bibliothèque.</td></tr>
-          {/each}
-        </tbody>
-      </table>
-    </div>
-  {:else if tab === 'lessons'}
-    <form class="sub-box" onsubmit={addLesson}>
-      <div class="grid-3">
-        <div class="field"><label for="ls-rule">Nouvelle règle (1 ligne)</label><input id="ls-rule" class="input" bind:value={newRule} required /></div>
-        <div class="field"><label for="ls-inc">Incident qui l'a fait naître</label><input id="ls-inc" class="input" bind:value={newIncident} required /></div>
-        <div class="field">
-          <label for="ls-prov">Provenance</label>
-          <select id="ls-prov" class="select" bind:value={newLessonProv}>
-            <option value="human">human</option>
-            <option value="validator">validator</option>
-            <option value="editor_readback">editor_readback</option>
-          </select>
-        </div>
-      </div>
-      <button id="btn-add-lesson" type="submit" class="btn btn-primary btn-sm">Ajouter la leçon</button>
-    </form>
+    {#if entries.length > 0}
+      <div class="cards-grid">
+        {#each entries as entry}
+          {@const stMeta = getStatusMeta(entry.status)}
+          <article class="asset-card">
+            <div class="asset-card-top">
+              <span class="badge accent">{getCategoryLabel(entry.category)}</span>
+              <span class="badge {stMeta.cls}">{stMeta.label}</span>
+            </div>
 
-    <div class="table-wrap">
-      <table class="data-table">
-        <thead><tr><th>ID</th><th>Règle active (injectée au démarrage)</th><th>Incident source</th><th>Provenance</th></tr></thead>
-        <tbody>
-          {#each lessons as l}
-            <tr>
-              <td class="mono">{l.id}</td>
-              <td>{l.rule}</td>
-              <td style="font-size:12px; color:var(--text-secondary);">{l.incident}</td>
-              <td><span class="badge pass">{l.provenance}</span></td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
-    </div>
-  {:else if pipelineData}
-    {@const pct = Math.min(100, Math.round((pipelineData.state_bytes / pipelineData.max_state_bytes) * 100))}
-    <div class="sub-box">
-      <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-        <strong>Taille de state.json (plafond strict 20 Ko)</strong>
-        <span class="mono">{pipelineData.state_bytes} / {pipelineData.max_state_bytes} octets ({pct}%)</span>
+            <h3 class="asset-title">{entry.title}</h3>
+            <p class="asset-summary">{entry.summary}</p>
+
+            <details class="details-disclosure">
+              <summary>Infos techniques</summary>
+              <div class="tech-details-body">
+                <div class="tech-kv">
+                  <span>Source</span>
+                  <strong>{getProvenanceLabel(entry.provenance)}</strong>
+                </div>
+                <div class="tech-kv">
+                  <span>UEFN</span>
+                  <span class="mono">{entry.uefn_version || '—'}</span>
+                </div>
+                {#if entry.memory_kb}
+                  <div class="tech-kv">
+                    <span>Mémoire</span>
+                    <span class="mono">{entry.memory_kb} Ko</span>
+                  </div>
+                {/if}
+                {#if entry.license}
+                  <div class="tech-kv">
+                    <span>Licence</span>
+                    <span>{entry.license}</span>
+                  </div>
+                {/if}
+                {#if entry.artifact_path}
+                  <div class="tech-kv">
+                    <span>Chemin</span>
+                    <span class="mono tech-path" title={entry.artifact_path}>{entry.artifact_path}</span>
+                  </div>
+                {/if}
+                {#if entry.tags && entry.tags.length > 0}
+                  <div class="tech-tags">
+                    {#each entry.tags as tag}
+                      <span class="tag-chip mono">#{tag}</span>
+                    {/each}
+                  </div>
+                {/if}
+              </div>
+            </details>
+          </article>
+        {/each}
       </div>
-      <div class="meter-track"><div class="meter-fill" style="width:{pct}%;"></div></div>
-    </div>
-    <pre class="code-box">{JSON.stringify(pipelineData.state, null, 2)}</pre>
+    {:else}
+      <div class="empty-card">
+        <strong>{loading ? 'Recherche en cours...' : 'Aucun élément trouvé'}</strong>
+        {#if query || category !== 'all'}
+          <button
+            type="button"
+            class="btn btn-sm"
+            onclick={() => {
+              query = '';
+              category = 'all';
+              searchLibrary();
+            }}
+          >
+            Réinitialiser les filtres
+          </button>
+        {/if}
+      </div>
+    {/if}
+  {:else}
+    {#if showAddLesson}
+      <form class="sub-box" onsubmit={addLesson}>
+        <div class="grid-3">
+          <div class="field">
+            <label for="ls-rule">Règle à retenir</label>
+            <input id="ls-rule" class="input" bind:value={newRule} placeholder="Ex : Toujours vérifier le spawn après modification" required />
+          </div>
+          <div class="field">
+            <label for="ls-inc">Incident d'origine</label>
+            <input id="ls-inc" class="input" bind:value={newIncident} placeholder="Ex : Joueur coincé au playtest" required />
+          </div>
+          <div class="field">
+            <label for="ls-prov">Source</label>
+            <select id="ls-prov" class="select" bind:value={newLessonProv}>
+              <option value="human">Validé par vous</option>
+              <option value="validator">Vérifié par test</option>
+              <option value="editor_readback">Relu dans UEFN</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button id="btn-add-lesson" type="submit" class="btn btn-primary btn-sm">Enregistrer la règle</button>
+        </div>
+      </form>
+    {/if}
+
+    {#if lessons.length > 0}
+      <div class="lessons-list">
+        {#each lessons as lesson}
+          <article class="lesson-card">
+            <div class="lesson-head">
+              <span class="badge pass">{getProvenanceLabel(lesson.provenance)}</span>
+              <span class="mono lesson-id">{lesson.id}</span>
+            </div>
+            <p class="lesson-rule">{lesson.rule}</p>
+            <p class="lesson-incident">{lesson.incident}</p>
+          </article>
+        {/each}
+      </div>
+    {:else}
+      <div class="empty-card">
+        <strong>Aucune règle enregistrée</strong>
+      </div>
+    {/if}
   {/if}
 </div>
 
 <style>
-  .sub-box {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-sm);
-    padding: 14px;
-    margin-bottom: 14px;
+  .lib-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
   }
-  .meter-track {
-    height: 8px;
-    background: var(--border-subtle);
-    border-radius: 4px;
+  .lib-topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 10px 14px;
+  }
+  .search-wrap {
+    flex: 1;
+    min-width: 200px;
+  }
+  .search-input {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    border-radius: var(--radius-pill);
+    padding: 7px 14px;
+  }
+  .cat-select {
+    width: auto;
+    border-radius: var(--radius-pill);
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .state-box {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .state-box-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .state-box-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .state-bytes {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .sub-box {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 16px;
+  }
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 4px;
+  }
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 14px;
+  }
+  .asset-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 0.14s ease;
+  }
+  .asset-card:hover {
+    border-color: var(--border-strong);
+  }
+  .asset-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .asset-title {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.35;
+  }
+  .asset-summary {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  .meter-fill {
-    height: 100%;
-    background: var(--status-pass);
+  .tech-details-body {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .tech-kv {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .tech-path {
+    max-width: 65%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tech-tags {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+  }
+  .tag-chip {
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+  }
+  .lessons-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 12px;
+  }
+  .lesson-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .lesson-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .lesson-id {
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+  .lesson-rule {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--text-primary);
+  }
+  .lesson-incident {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    color: var(--text-secondary);
   }
 </style>

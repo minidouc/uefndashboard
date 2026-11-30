@@ -1,5 +1,6 @@
 <script>
   import { rpc } from '../lib/rpc.js';
+  import { formatCmToMeters, formatMetersCompact } from '../lib/studioData.js';
 
   let { item, onClose, onSave, onLock, notify } = $props();
 
@@ -25,6 +26,10 @@
       draftImageUrl = item.customImageUrl || null;
     }
   });
+
+  let liveDimensionsLabel = $derived(
+    formatMetersCompact({ l: draftL, p: draftP, h: draftH }, item?.sheetCategory)
+  );
 
   function buildUpdated(extra = {}) {
     return {
@@ -70,7 +75,7 @@
           critiqueScore: '95/100',
           critiqueNote: session?.bounded_summary
             ? `Variante IA générée : ${session.bounded_summary.split('\n')[0]}`
-            : 'Nouvelle variante générée par le Concepteur d\'images (conforme au bloc de style DA).'
+            : 'Nouvelle variante générée par le Concepteur d\'images (conforme au style du projet).'
         })
       );
       notify(`Variante IA demandée (session ${session?.session_id || 'ok'}).`);
@@ -121,95 +126,84 @@
 
 {#if item}
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-  <div class="modal-backdrop" onclick={onClose}>
+  <div
+    class="modal-backdrop"
+    onclick={(e) => {
+      if (e.target === e.currentTarget) onClose();
+    }}
+  >
     <div
       class="modal-dialog"
       role="dialog"
       aria-modal="true"
-      aria-label="Édition et remplacement du livrable"
+      aria-label="Édition du livrable"
       tabindex="-1"
-      onclick={(e) => e.stopPropagation()}
     >
       <!-- Header -->
       <header class="modal-header">
         <div class="modal-title-group">
-          <span class="badge">{item.phaseCode} · {item.sheetCategory ? item.sheetCategory.replace('_', ' ').toUpperCase() : item.galleryType.toUpperCase()}</span>
+          <span class="badge mono">{item.phaseCode}</span>
           <h2>{draftTitle || item.title}</h2>
           <span class="badge {item.critiqueStatus === 'PASS' ? 'pass' : 'warn'}">
-            CRITIQUE : {item.critiqueScore}
+            {item.critiqueStatus === 'PASS' ? 'Validé ✓' : 'À vérifier'}
           </span>
         </div>
-        <div class="modal-header-right">
-          <span class="badge mono">{item.version} · {item.updatedAt}</span>
-          <button class="btn btn-ghost btn-sm" onclick={onClose} aria-label="Fermer">✕</button>
-        </div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick={onClose} aria-label="Fermer la fenêtre">✕</button>
       </header>
 
       <!-- 2-Column Body -->
       <div class="modal-body">
-        <!-- Left: Preview & Replacement -->
+        <!-- Left: Visual Preview & Replace Actions -->
         <div class="modal-col-visual">
           <div class="sheet-canvas">
-            <div class="sheet-canvas-top mono">
-              <span>VUE ORTHOGRAPHIQUE · 4 AXES</span>
-              <span>ÉCHELLE 1:50 · UEFN_GRID</span>
-            </div>
-
             {#if draftImageUrl}
               <img class="uploaded-preview" src={draftImageUrl} alt={draftTitle} />
             {:else}
-              <svg viewBox="0 0 560 300" class="ortho-svg" aria-label="Aperçu technique">
+              <svg viewBox="0 0 560 280" class="ortho-svg" aria-label="Aperçu visuel">
                 <defs>
                   <pattern id="mgrid" width="20" height="20" patternUnits="userSpaceOnUse">
-                    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+                    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(0, 255, 194, 0.06)" stroke-width="1" />
                   </pattern>
                 </defs>
-                <rect width="560" height="300" fill="url(#mgrid)" />
+                <rect width="560" height="280" fill="#0D0F0E" />
+                <rect width="560" height="280" fill="url(#mgrid)" />
                 {#if item.previewKind === 'ortho_torii'}
-                  <!-- Front Elevation -->
-                  <rect x="85" y="62" width="190" height="14" rx="2" fill="none" stroke="#C84B28" stroke-width="2" />
-                  <rect x="105" y="92" width="150" height="10" fill="none" stroke="#EDF2F4" stroke-width="1.5" />
-                  <rect x="122" y="76" width="18" height="156" fill="none" stroke="#EDF2F4" stroke-width="1.5" />
-                  <rect x="220" y="76" width="18" height="156" fill="none" stroke="#EDF2F4" stroke-width="1.5" />
-                  <rect x="112" y="212" width="38" height="24" fill="none" stroke="#8D99AE" stroke-width="1.5" />
-                  <rect x="210" y="212" width="38" height="24" fill="none" stroke="#8D99AE" stroke-width="1.5" />
-                  <line x1="65" y1="62" x2="65" y2="236" stroke="#C84B28" stroke-dasharray="3 3" />
-                  <text x="20" y="152" fill="#EDF2F4" font-size="10" font-family="monospace">H:{draftH}</text>
-                  <!-- Side & 3/4 -->
-                  <rect x="330" y="64" width="36" height="172" fill="none" stroke="#8D99AE" stroke-width="1.3" />
-                  <polygon points="415,78 505,62 505,76 415,92" fill="none" stroke="#C84B28" stroke-width="1.8" />
-                  <line x1="432" y1="88" x2="432" y2="234" stroke="#EDF2F4" stroke-width="1.5" />
-                  <line x1="488" y1="78" x2="488" y2="224" stroke="#EDF2F4" stroke-width="1.5" />
+                  <rect x="85" y="52" width="190" height="14" rx="2" fill="none" stroke="#00FFC2" stroke-width="2" />
+                  <rect x="105" y="82" width="150" height="10" fill="none" stroke="#E5E2E1" stroke-width="1.5" />
+                  <rect x="122" y="66" width="18" height="156" fill="none" stroke="#E5E2E1" stroke-width="1.5" />
+                  <rect x="220" y="66" width="18" height="156" fill="none" stroke="#E5E2E1" stroke-width="1.5" />
+                  <rect x="112" y="202" width="38" height="24" fill="none" stroke="#98CBFF" stroke-width="1.5" />
+                  <rect x="210" y="202" width="38" height="24" fill="none" stroke="#98CBFF" stroke-width="1.5" />
+                  <line x1="65" y1="52" x2="65" y2="226" stroke="#ECB2FF" stroke-dasharray="3 3" stroke-width="1.3" />
+                  <text x="16" y="142" fill="#ECB2FF" font-size="10" font-family="monospace">{formatCmToMeters(draftH)} m</text>
+                  <rect x="330" y="54" width="36" height="172" fill="none" stroke="#98CBFF" stroke-width="1.3" />
+                  <polygon points="415,68 505,52 505,66 415,82" fill="none" stroke="#00FFC2" stroke-width="1.8" />
+                  <line x1="432" y1="78" x2="432" y2="224" stroke="#E5E2E1" stroke-width="1.5" />
+                  <line x1="488" y1="68" x2="488" y2="214" stroke="#E5E2E1" stroke-width="1.5" />
                 {:else if item.previewKind === 'ortho_character'}
-                  {#each [85, 200, 315, 440] as cx, i}
-                    <circle cx={cx} cy="78" r="14" fill="none" stroke={i === 3 ? '#C84B28' : '#EDF2F4'} stroke-width="1.6" />
-                    <path d={`M ${cx - 18} 102 L ${cx + 18} 102 L ${cx + 14} 172 L ${cx - 14} 172 Z`} fill="none" stroke={i === 3 ? '#C84B28' : '#EDF2F4'} stroke-width="1.6" />
-                    <line x1={cx - 8} y1="172" x2={cx - 10} y2="236" stroke={i === 3 ? '#C84B28' : '#EDF2F4'} stroke-width="1.6" />
-                    <line x1={cx + 8} y1="172" x2={cx + 10} y2="236" stroke={i === 3 ? '#C84B28' : '#EDF2F4'} stroke-width="1.6" />
+                  <line x1="45" y1="228" x2="515" y2="228" stroke="#98CBFF" stroke-width="1" stroke-dasharray="4 3" />
+                  <line x1="48" y1="54" x2="48" y2="226" stroke="#ECB2FF" stroke-width="1.2" stroke-dasharray="3 3" />
+                  <text x="14" y="142" fill="#ECB2FF" font-size="10" font-family="monospace">{formatCmToMeters(draftH)} m</text>
+                  {#each [100, 210, 320, 440] as cx, i}
+                    <circle cx={cx} cy="68" r="14" fill="none" stroke={i === 3 ? '#00FFC2' : '#E5E2E1'} stroke-width="1.6" />
+                    <path d={`M ${cx - 18} 92 L ${cx + 18} 92 L ${cx + 14} 162 L ${cx - 14} 162 Z`} fill="none" stroke={i === 3 ? '#00FFC2' : '#E5E2E1'} stroke-width="1.6" />
+                    <line x1={cx - 8} y1="162" x2={cx - 10} y2="226" stroke={i === 3 ? '#00FFC2' : '#E5E2E1'} stroke-width="1.6" />
+                    <line x1={cx + 8} y1="162" x2={cx + 10} y2="226" stroke={i === 3 ? '#00FFC2' : '#E5E2E1'} stroke-width="1.6" />
                   {/each}
                 {:else}
-                  <rect x="90" y="55" width="380" height="185" rx="6" fill="none" stroke="#8D99AE" stroke-width="1.5" stroke-dasharray="4 4" />
-                  <circle cx="280" cy="148" r="46" fill="none" stroke="#C84B28" stroke-width="2" />
-                  <line x1="210" y1="148" x2="350" y2="148" stroke="#EDF2F4" stroke-width="1" />
-                  <line x1="280" y1="88" x2="280" y2="208" stroke="#EDF2F4" stroke-width="1" />
+                  <rect x="90" y="45" width="380" height="180" rx="6" fill="none" stroke="#98CBFF" stroke-width="1.5" stroke-dasharray="4 4" />
+                  <circle cx="280" cy="136" r="46" fill="none" stroke="#00FFC2" stroke-width="2" />
+                  <circle cx="280" cy="136" r="64" fill="none" stroke="#ECB2FF" stroke-width="1.2" stroke-dasharray="3 3" />
+                  <line x1="210" y1="136" x2="350" y2="136" stroke="#E5E2E1" stroke-width="1" />
+                  <line x1="280" y1="76" x2="280" y2="196" stroke="#E5E2E1" stroke-width="1" />
                 {/if}
-                <text x="280" y="276" text-anchor="middle" fill="#ECEAE4" font-size="11" font-family="monospace">
-                  L: {draftL} cm · P: {draftP} cm · H: {draftH} cm
-                </text>
+                {#if liveDimensionsLabel}
+                  <text x="280" y="262" text-anchor="middle" fill="#F2F5F3" font-size="11" font-family="monospace">
+                    {liveDimensionsLabel}
+                  </text>
+                {/if}
               </svg>
             {/if}
-
-            <div class="swatch-bar">
-              <span class="mono" style="font-size:10px; color:#9BA1A8;">PALETTE MATÉRIAUX</span>
-              <div class="swatch-list">
-                {#each item.swatches || [] as hex}
-                  <span class="swatch-chip mono">
-                    <span class="swatch-sq" style="background:{hex};"></span>
-                    {hex}
-                  </span>
-                {/each}
-              </div>
-            </div>
           </div>
 
           <div class="replace-bar">
@@ -217,88 +211,91 @@
               bind:this={fileInputEl}
               type="file"
               accept="image/*,.svg,.webp,.png,.jpg"
+              aria-label="Importer une image"
+              tabindex="-1"
               style="display:none;"
               onchange={handleFileUpload}
             />
-            <button class="btn btn-sm" onclick={() => fileInputEl?.click()}>
-              Importer mon image / fichier
-              <span class="mono" style="font-size:10px; color:var(--text-secondary);">PNG, SVG, WEBP</span>
+            <button type="button" class="btn btn-sm" onclick={() => fileInputEl?.click()}>
+              Importer image
             </button>
-            <button class="btn btn-sm" onclick={requestAiVariant} disabled={requestingVariant}>
-              <span class="terracotta-dot"></span>
-              {requestingVariant ? 'Génération variante...' : 'Demander une variante à l\'IA'}
+            <button type="button" class="btn btn-sm btn-ai" onclick={requestAiVariant} disabled={requestingVariant}>
+              <span class="ai-dot"></span>
+              {requestingVariant ? 'Génération...' : 'Variante IA'}
             </button>
-          </div>
-
-          <div class="version-strip mono">
-            <span>{item.version} (actuelle) · Chemin : {item.path}</span>
-            <span>{item.status === 'locked' ? 'VERROUILLÉ' : 'ÉDITABLE'}</span>
           </div>
         </div>
 
-        <!-- Right: Editable Form -->
+        <!-- Right: Essential Fields + Progressive Disclosure -->
         <div class="modal-col-form">
           <div class="field">
-            <label for="mod-title">Titre du livrable</label>
+            <label for="mod-title">Titre</label>
             <input id="mod-title" class="input" bind:value={draftTitle} />
           </div>
 
           <div class="field">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <label for="mod-l">Cotes &amp; Échelle UEFN (cm / uu)</label>
-              <span class="mono" style="font-size:11px; color:var(--text-secondary);">1 tuile = 512 uu</span>
+            <div class="dims-header">
+              <span class="dims-group-label">Dimensions (cm)</span>
+              {#if liveDimensionsLabel}
+                <span class="mono" style="font-size:12px; color:var(--tertiary, #98CBFF);">{liveDimensionsLabel}</span>
+              {/if}
             </div>
             <div class="dims-row">
-              <label class="dim-input">
+              <label class="dim-input" for="mod-l">
                 <span class="mono">L</span>
-                <input id="mod-l" type="number" class="mono" bind:value={draftL} />
+                <input id="mod-l" type="number" class="mono" aria-label="Largeur en centimètres" bind:value={draftL} />
                 <span class="mono">cm</span>
               </label>
-              <label class="dim-input">
+              <label class="dim-input" for="mod-p">
                 <span class="mono">P</span>
-                <input type="number" class="mono" bind:value={draftP} />
+                <input id="mod-p" type="number" class="mono" aria-label="Profondeur en centimètres" bind:value={draftP} />
                 <span class="mono">cm</span>
               </label>
-              <label class="dim-input">
+              <label class="dim-input" for="mod-h">
                 <span class="mono">H</span>
-                <input type="number" class="mono" bind:value={draftH} />
+                <input id="mod-h" type="number" class="mono" aria-label="Hauteur en centimètres" bind:value={draftH} />
                 <span class="mono">cm</span>
               </label>
             </div>
           </div>
 
           <div class="field">
-            <label for="mod-notes">Notes d'auteur &amp; contraintes gameplay</label>
+            <label for="mod-notes">Notes</label>
             <textarea id="mod-notes" class="textarea" bind:value={draftNotes}></textarea>
           </div>
 
-          <div class="field">
-            <label for="mod-prompt">Prompt utilisé (Concepteur d'images)</label>
-            <div class="prompt-box">
-              <textarea id="mod-prompt" class="prompt-textarea mono" bind:value={draftPrompt}></textarea>
-              <div class="prompt-lock-note">
-                Bloc de style &amp; bloc d'interdits verrouillés par la DA
+          <!-- Progressive Disclosure (closed by default) -->
+          <details class="details-disclosure">
+            <summary>Détails avancés &amp; Prompt IA</summary>
+            <div class="disclosure-body">
+              <div class="field" style="margin-bottom:10px;">
+                <label for="mod-prompt">Prompt IA technique</label>
+                <textarea id="mod-prompt" class="textarea mono" style="min-height:72px; font-size:12px;" bind:value={draftPrompt}></textarea>
               </div>
-            </div>
-          </div>
 
-          {#if item.critiqueNote}
-            <div class="critique-callout {item.critiqueStatus === 'PASS' ? 'pass' : 'warn'}">
-              <strong>Remarque Critique :</strong> {item.critiqueNote}
+              <div class="meta-path mono">
+                {item.version} · {item.path} · {item.updatedAt}
+              </div>
+
+              {#if item.critiqueNote}
+                <div class="critique-callout {item.critiqueStatus === 'PASS' ? 'pass' : 'warn'}">
+                  <strong>Critique ({item.critiqueScore}) :</strong> {item.critiqueNote}
+                </div>
+              {/if}
             </div>
-          {/if}
+          </details>
         </div>
       </div>
 
       <!-- Footer -->
       <footer class="modal-footer">
-        <button class="btn btn-ghost btn-sm" style="color:var(--status-fail);" onclick={resetFields}>
-          Réinitialiser {item.version}
+        <button type="button" class="btn btn-danger-outline btn-sm" onclick={resetFields}>
+          Réinitialiser
         </button>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-sm" onclick={handleSaveDraft}>Enregistrer brouillon</button>
-          <button class="btn btn-pass btn-sm" onclick={handleValidateAndLock} disabled={locking}>
-            {locking ? 'Verrouillage...' : 'Valider & Verrouiller la feuille ✓'}
+          <button type="button" class="btn btn-sm" onclick={handleSaveDraft}>Enregistrer brouillon</button>
+          <button type="button" class="btn btn-pass btn-sm" onclick={handleValidateAndLock} disabled={locking}>
+            {locking ? 'Verrouillage...' : 'Valider & Verrouiller ✓'}
           </button>
         </div>
       </footer>
@@ -310,8 +307,8 @@
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(23, 25, 28, 0.54);
-    backdrop-filter: blur(3px);
+    background: rgba(10, 12, 11, 0.78);
+    backdrop-filter: blur(4px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -320,60 +317,52 @@
   }
   .modal-dialog {
     width: 100%;
-    max-width: 1040px;
+    max-width: 960px;
     max-height: 92vh;
     overflow-y: auto;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-strong);
+    background: var(--bg-surface, #151716);
+    border: 1px solid var(--border-strong, #3A4641);
     border-radius: var(--radius-md);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
     display: flex;
     flex-direction: column;
   }
+  .modal-dialog:focus {
+    outline: none;
+  }
   .modal-header {
-    padding: 14px 22px;
-    border-bottom: 1px solid var(--border-subtle);
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border-subtle, #262A28);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    flex-wrap: wrap;
   }
   .modal-title-group {
     display: flex;
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
+    min-width: 0;
   }
   .modal-title-group h2 {
     margin: 0;
+    font-family: var(--font-sans);
     font-size: 16px;
     font-weight: 700;
-  }
-  .modal-header-right {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    color: var(--text-primary);
   }
   .modal-body {
-    padding: 20px 22px;
+    padding: 18px 20px;
     display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    gap: 22px;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 20px;
   }
   .sheet-canvas {
-    background: #17191C;
+    background: #0D0F0E;
     border-radius: var(--radius-md);
     overflow: hidden;
-    border: 1px solid var(--border-strong);
-  }
-  .sheet-canvas-top {
-    padding: 9px 14px;
-    display: flex;
-    justify-content: space-between;
-    font-size: 10px;
-    color: #9BA1A8;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border-subtle, #262A28);
   }
   .ortho-svg {
     display: block;
@@ -383,43 +372,12 @@
   .uploaded-preview {
     display: block;
     width: 100%;
-    max-height: 320px;
+    max-height: 300px;
     object-fit: contain;
-    background: #141517;
-  }
-  .swatch-bar {
-    padding: 9px 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-  }
-  .swatch-list {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .swatch-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 10px;
-    color: #ECEAE4;
-  }
-  .swatch-sq {
-    width: 10px;
-    height: 10px;
-    border-radius: 2px;
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: #0D0F0E;
   }
   .replace-bar {
     margin-top: 12px;
-    padding: 10px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-sm);
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
@@ -427,18 +385,31 @@
   .replace-bar .btn {
     flex: 1;
   }
-  .terracotta-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--accent);
+  .btn-ai {
+    border-color: rgba(236, 178, 255, 0.4);
   }
-  .version-strip {
-    margin-top: 10px;
+  .btn-ai:hover:not(:disabled) {
+    border-color: var(--secondary, #ECB2FF);
+    background: var(--secondary-soft);
+  }
+  .ai-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--secondary, #ECB2FF);
+    box-shadow: 0 0 8px rgba(236, 178, 255, 0.6);
+  }
+  .dims-header {
     display: flex;
     justify-content: space-between;
-    font-size: 11px;
-    color: var(--text-secondary);
+    align-items: center;
+    gap: 8px;
+  }
+  .dims-group-label {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
   }
   .dims-row {
     display: grid;
@@ -449,12 +420,16 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 6px 8px;
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-sm);
-    background: var(--bg-canvas);
+    padding: 7px 10px;
+    border: 1px solid var(--border-subtle, #262A28);
+    border-radius: 12px;
+    background: var(--bg-elevated, #1E2120);
     font-size: 12px;
     color: var(--text-secondary);
+  }
+  .dim-input:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
   }
   .dim-input input {
     width: 100%;
@@ -465,49 +440,63 @@
     font-weight: 600;
     outline: none;
   }
-  .prompt-box {
-    border: 1px solid var(--border-subtle);
+
+  .details-disclosure {
+    margin-top: 6px;
+    border: 1px solid var(--border-subtle, #262A28);
     border-radius: var(--radius-sm);
-    background: var(--bg-canvas);
-    overflow: hidden;
+    background: var(--bg-elevated, #1E2120);
+    padding: 10px 12px;
   }
-  .prompt-textarea {
-    width: 100%;
-    min-height: 82px;
-    padding: 9px 10px;
-    border: none;
-    background: transparent;
-    color: var(--text-primary);
-    font-size: 12px;
-    resize: vertical;
-    outline: none;
+  .details-disclosure summary {
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    list-style: none;
   }
-  .prompt-lock-note {
-    padding: 6px 10px;
+  .details-disclosure summary::-webkit-details-marker {
+    display: none;
+  }
+  .details-disclosure summary::before {
+    content: '▸ ';
+    color: var(--accent);
+  }
+  .details-disclosure[open] summary::before {
+    content: '▾ ';
+  }
+  .disclosure-body {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .meta-path {
     font-size: 11px;
     color: var(--text-secondary);
-    background: var(--bg-elevated);
-    border-top: 1px solid var(--border-subtle);
+    word-break: break-all;
   }
   .critique-callout {
     padding: 10px 12px;
     border-radius: var(--radius-sm);
-    font-size: 12px;
+    font-family: var(--font-sans);
+    font-size: 13px;
     line-height: 1.45;
   }
   .critique-callout.warn {
     background: var(--status-warn-bg);
     color: var(--status-warn);
-    border: 1px solid rgba(183, 114, 19, 0.25);
+    border: 1px solid rgba(245, 184, 65, 0.3);
   }
   .critique-callout.pass {
     background: var(--status-pass-bg);
     color: var(--status-pass);
-    border: 1px solid rgba(29, 127, 84, 0.25);
+    border: 1px solid rgba(0, 255, 194, 0.28);
   }
   .modal-footer {
-    padding: 14px 22px;
-    border-top: 1px solid var(--border-subtle);
+    padding: 14px 20px;
+    border-top: 1px solid var(--border-subtle, #262A28);
     display: flex;
     align-items: center;
     justify-content: space-between;

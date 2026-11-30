@@ -2,8 +2,6 @@
   import { rpc } from '../lib/rpc.js';
   import OutboxView from './OutboxView.svelte';
   import ProofsCompatView from './ProofsCompatView.svelte';
-  import MemoryLibrary from './MemoryLibrary.svelte';
-  import AgentConsole from './AgentConsole.svelte';
   import SettingsView from './SettingsView.svelte';
   import PipelineView from './PipelineView.svelte';
 
@@ -15,7 +13,7 @@
     health,
     fullConfig,
     pipelineData,
-    pendingApprovals,
+    pendingApprovals = [],
     onResolveApproval,
     onConfigSaved,
     onRefresh,
@@ -26,46 +24,33 @@
   let activeTab = $state('overview');
   let quickJobs = $state([]);
   let quickVal = $state(null);
-  let quickCompat = $state(null);
   let busyAction = $state(false);
+
+  const DRAWER_TABS = [
+    { id: 'overview', label: 'Résumé' },
+    { id: 'outbox', label: 'Envoi UEFN' },
+    { id: 'proofs', label: 'Qualité' },
+    { id: 'settings', label: 'Réglages' }
+  ];
 
   $effect(() => {
     if (open) {
-      activeTab = initialTab || 'overview';
+      const target = initialTab === 'pipeline' ? 'proofs' : initialTab;
+      activeTab = DRAWER_TABS.some((t) => t.id === target) ? target : 'overview';
       loadSummary();
     }
   });
 
   async function loadSummary() {
     try {
-      const [ob, vs, cm] = await Promise.all([
+      const [ob, vs] = await Promise.all([
         rpc('outbox.list'),
-        rpc('validators.status'),
-        rpc('compat.status')
+        rpc('validators.status')
       ]);
       quickJobs = ob.jobs || [];
       quickVal = vs;
-      quickCompat = cm;
     } catch {
       // summary is best-effort
-    }
-  }
-
-  async function dispatchPending() {
-    const firstPending = quickJobs.find((j) => j.status === 'pending');
-    if (!firstPending) {
-      notify('Aucun lot en attente (pending).');
-      return;
-    }
-    busyAction = true;
-    try {
-      const rep = await rpc('outbox.dispatch', { job_id: firstPending.job_id, mode: health?.mcp_mode || 'simulator' });
-      notify(`Lot '${firstPending.job_id}' → ${rep.job.status}`);
-      await loadSummary();
-    } catch (e) {
-      notify(e.message, true);
-    } finally {
-      busyAction = false;
     }
   }
 
@@ -73,7 +58,7 @@
     busyAction = true;
     try {
       const rep = await rpc('validators.run', { golden_only: false });
-      notify(`Validateurs : ${rep.verdict}`, rep.verdict !== 'PASS');
+      notify(`Contrôles qualité : ${rep.verdict}`, rep.verdict !== 'PASS');
       await loadSummary();
       await onRefresh();
     } catch (e) {
@@ -86,199 +71,154 @@
   function handleKeydown(e) {
     if (open && e.key === 'Escape') onClose();
   }
+
+  let pendingOutboxCount = $derived(quickJobs.filter((j) => j.status === 'pending').length);
+  let goldenPassedCount = $derived(
+    quickVal?.latest_report?.golden_results?.filter((g) => g.passed).length || 0
+  );
+  let goldenTotalCount = $derived(quickVal?.latest_report?.golden_total || 20);
 </script>
 
 <svelte:window onkeydown={handleKeydown} />
 
 {#if open}
-  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-  <div class="drawer-backdrop" onclick={onClose}>
+  <div class="drawer-backdrop">
+    <button
+      type="button"
+      class="drawer-backdrop-close"
+      aria-label="Fermer le panneau Système"
+      onclick={onClose}
+    ></button>
+
     <div
       class="tech-drawer"
       class:wide={activeTab !== 'overview'}
       role="dialog"
       aria-modal="true"
-      aria-label="Capot technique"
+      aria-label="Système"
       tabindex="-1"
-      onclick={(e) => e.stopPropagation()}
     >
-      <!-- Header -->
       <header class="drawer-head">
         <div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <h2>Capot technique</h2>
+          <div class="drawer-title-row">
+            <h2>Système</h2>
             {#if pendingApprovals.length > 0}
-              <span class="badge warn">{pendingApprovals.length} EN ATTENTE</span>
+              <span class="badge warn">{pendingApprovals.length} à valider</span>
             {/if}
           </div>
-          <div class="drawer-sub mono">
+          <div class="drawer-sub">
             <span class="status-dot {wsStatus === 'connected' ? 'online' : ''}"></span>
-            App Server Rust · WS {wsStatus} · {health ? `UEFN ${health.uefn_version} · ${health.mcp_mode}` : '127.0.0.1:4310'}
+            <span>{wsStatus === 'connected' ? 'Connecté' : wsStatus}</span>
+            {#if health}
+              <span class="mono">· UEFN {health.uefn_version} · {health.mcp_mode === 'live' ? 'Live' : 'Simulateur'}</span>
+            {/if}
           </div>
         </div>
-        <button class="btn btn-ghost btn-sm" onclick={onClose} aria-label="Fermer">Esc ✕</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick={onClose} aria-label="Fermer">
+          Fermer
+        </button>
       </header>
 
-      <!-- Tabs -->
-      <nav class="drawer-tabs">
-        <button class="d-tab" class:active={activeTab === 'overview'} onclick={() => (activeTab = 'overview')}>
-          Tout
-        </button>
-        <button class="d-tab" class:active={activeTab === 'outbox'} onclick={() => (activeTab = 'outbox')}>
-          Outbox
-        </button>
-        <button class="d-tab" class:active={activeTab === 'proofs'} onclick={() => (activeTab = 'proofs')}>
-          Validateurs &amp; Compat
-        </button>
-        <button class="d-tab" class:active={activeTab === 'agent'} onclick={() => (activeTab = 'agent')}>
-          Console Agent
-        </button>
-        <button class="d-tab" class:active={activeTab === 'memory'} onclick={() => (activeTab = 'memory')}>
-          Mémoire
-        </button>
-        <button class="d-tab" class:active={activeTab === 'pipeline'} onclick={() => (activeTab = 'pipeline')}>
-          Portes &amp; Verrous
-        </button>
-        <button class="d-tab" class:active={activeTab === 'settings'} onclick={() => (activeTab = 'settings')}>
-          Config TOML
-        </button>
+      <nav class="drawer-tabs" aria-label="Onglets Système">
+        {#each DRAWER_TABS as tabItem}
+          <button
+            type="button"
+            class="pill-tab"
+            class:active={activeTab === tabItem.id}
+            onclick={() => (activeTab = tabItem.id)}
+          >
+            {tabItem.label}
+          </button>
+        {/each}
       </nav>
 
-      <!-- Scrollable Body -->
       <div class="drawer-body">
         {#if activeTab === 'overview'}
-          <!-- 1. Permission Approval Card -->
-          {#if pendingApprovals.length > 0}
-            {#each pendingApprovals as apr}
-              <section class="tech-card approval-card">
-                <div class="tech-card-head">
-                  <strong>Approbation humaine requise</strong>
-                  <span class="badge warn">ASK</span>
-                </div>
-                <p class="tech-desc">
-                  L'agent <strong class="mono">{apr.role}</strong> demande <code class="mono">{apr.action}</code> sur <code class="mono">{apr.target}</code>.
-                </p>
-                <div class="tech-kv-box mono">
-                  <div><span>Motif</span><strong>{apr.reason}</strong></div>
-                  <div><span>Mode MCP</span><strong>{health?.mcp_mode || 'simulator'}</strong></div>
-                </div>
-                <div style="display:flex; gap:8px; margin-top:12px;">
-                  <button class="btn btn-pass btn-sm" style="flex:1;" onclick={() => onResolveApproval(apr.approval_id, true)}>
-                    ✓ Autoriser
+          <!-- 1. Autorisations -->
+          <section class="tech-card" class:approval-card={pendingApprovals.length > 0}>
+            <div class="tech-card-row">
+              <div class="tech-card-info">
+                <strong>Autorisations</strong>
+                <span class="tech-status">
+                  {#if pendingApprovals.length > 0}
+                    {pendingApprovals[0].action} · <span class="mono">{pendingApprovals[0].target}</span>
+                  {:else}
+                    Aucune action sensible en attente.
+                  {/if}
+                </span>
+              </div>
+              {#if pendingApprovals.length > 0}
+                <div class="head-actions">
+                  <button
+                    type="button"
+                    class="btn btn-pass btn-sm"
+                    onclick={() => onResolveApproval(pendingApprovals[0].approval_id, true)}
+                  >
+                    Autoriser
                   </button>
-                  <button class="btn btn-danger-outline btn-sm" style="flex:1;" onclick={() => onResolveApproval(apr.approval_id, false)}>
+                  <button
+                    type="button"
+                    class="btn btn-danger-outline btn-sm"
+                    onclick={() => onResolveApproval(pendingApprovals[0].approval_id, false)}
+                  >
                     Refuser
                   </button>
                 </div>
-              </section>
-            {/each}
-          {:else}
-            <section class="tech-card">
-              <div class="tech-card-head">
-                <strong>Permissions humaines</strong>
-                <span class="badge pass">0 EN ATTENTE</span>
-              </div>
-              <p class="tech-desc" style="margin-bottom:0;">
-                Aucune demande <code class="mono">ASK</code> en suspens. Les chemins protégés restent verrouillés en <code class="mono">DENY</code> dur.
-              </p>
-            </section>
-          {/if}
-
-          <!-- 2. Outbox Summary -->
-          <section class="tech-card">
-            <div class="tech-card-head">
-              <strong class="section-label" style="color:var(--text-primary);">OUTBOX (DOSSIER D'ENVOI)</strong>
-              <div style="display:flex; gap:6px;">
-                <button class="btn btn-sm" onclick={dispatchPending} disabled={busyAction}>Envoyer pending</button>
-                <button class="btn btn-ghost btn-sm" onclick={() => (activeTab = 'outbox')}>Ouvrir →</button>
-              </div>
-            </div>
-            <div class="lot-list">
-              {#each quickJobs.slice(0, 4) as job}
-                <div class="lot-row">
-                  <div>
-                    <strong class="mono" style="font-size:12px;">{job.job_id}</strong>
-                    <span class="mono" style="font-size:11px; color:var(--text-secondary);"> · {job.operations.length} ops</span>
-                  </div>
-                  <span class="badge {job.status === 'validated' ? 'pass' : job.status === 'pending' ? 'warn' : 'fail'}">
-                    {job.status}
-                  </span>
-                </div>
               {:else}
-                <p class="tech-desc" style="margin:0;">Aucun lot dans l'outbox.</p>
-              {/each}
+                <button type="button" class="btn btn-sm" onclick={() => (activeTab = 'settings')}>
+                  Réglages →
+                </button>
+              {/if}
             </div>
           </section>
 
-          <!-- 3. Protected Validators -->
+          <!-- 2. Envoi UEFN -->
           <section class="tech-card">
-            <div class="tech-card-head">
-              <strong class="section-label" style="color:var(--text-primary);">VALIDATEURS PROTÉGÉS</strong>
-              <button class="btn btn-ghost btn-sm" onclick={runQuickValidators} disabled={busyAction}>Relancer</button>
-            </div>
-            <div class="val-rows">
-              <div class="val-pill {quickVal?.manifest_integrity === 'OK' ? 'pass' : 'fail'}">
-                <span class="mono">MANIFEST SHA-256</span>
-                <strong class="mono">{quickVal?.manifest_integrity === 'OK' ? 'CONFORME' : quickVal?.manifest_integrity || '—'}</strong>
+            <div class="tech-card-row">
+              <div class="tech-card-info">
+                <strong>Envoi UEFN</strong>
+                <span class="tech-status">
+                  {pendingOutboxCount} lot(s) en attente · {quickJobs.length} au total
+                </span>
               </div>
-              <div class="val-pill {quickVal?.latest_report?.golden_set_passed !== false ? 'pass' : 'fail'}">
-                <span class="mono">Golden Set (anti-affaiblissement)</span>
-                <strong class="mono">
+              <button type="button" class="btn btn-primary btn-sm" onclick={() => (activeTab = 'outbox')}>
+                Ouvrir →
+              </button>
+            </div>
+          </section>
+
+          <!-- 3. Contrôle Qualité -->
+          <section class="tech-card">
+            <div class="tech-card-row">
+              <div class="tech-card-info">
+                <strong>Contrôle Qualité</strong>
+                <span class="tech-status">
                   {#if quickVal?.latest_report}
-                    {quickVal.latest_report.golden_results?.filter((g) => g.passed).length || 0} / {quickVal.latest_report.golden_total} PASS
+                    Intégrité {quickVal.manifest_integrity} · {goldenPassedCount}/{goldenTotalCount} tests OK
                   {:else}
-                    20 / 20 PRÊT
+                    Intégrité {quickVal?.manifest_integrity || 'OK'} · Batterie 20/20 prête
                   {/if}
-                </strong>
+                </span>
               </div>
+              <button type="button" class="btn btn-sm" onclick={runQuickValidators} disabled={busyAction}>
+                {busyAction ? 'Contrôle...' : 'Lancer →'}
+              </button>
             </div>
-          </section>
-
-          <!-- 4. Agent PC Compatibility -->
-          <section class="tech-card">
-            <div class="tech-card-head">
-              <strong class="section-label" style="color:var(--text-primary);">COMPATIBILITÉ AGENT PC (UEFN)</strong>
-              <button class="btn btn-ghost btn-sm" onclick={() => (activeTab = 'proofs')}>Matrice →</button>
-            </div>
-            {#if quickCompat}
-              <div class="lot-list">
-                {#each (quickCompat.rows || []).slice(0, 3) as row}
-                  <div class="lot-row">
-                    <span class="mono" style="font-size:11px;">{row.tool}</span>
-                    <span class="badge {row.status === 'OK' ? 'pass' : row.status === 'UNTESTED' ? 'warn' : 'fail'}">
-                      {row.status}
-                    </span>
-                  </div>
-                {/each}
-              </div>
-            {:else}
-              <p class="tech-desc" style="margin:0;">Ouvrez l'onglet Validateurs &amp; Compat pour ingérer une fixture PC.</p>
-            {/if}
           </section>
         {:else if activeTab === 'outbox'}
           <OutboxView {activeProject} {notify} />
         {:else if activeTab === 'proofs'}
           <ProofsCompatView {activeProject} {notify} />
-        {:else if activeTab === 'agent'}
-          <AgentConsole
-            appConfig={fullConfig?.app}
-            {pendingApprovals}
-            {onResolveApproval}
-            {notify}
-          />
-        {:else if activeTab === 'memory'}
-          <MemoryLibrary {pipelineData} {notify} />
-        {:else if activeTab === 'pipeline'}
-          <PipelineView {pipelineData} {onRefresh} {notify} />
+          <details class="details-disclosure">
+            <summary>Gestion avancée des verrous &amp; portes</summary>
+            <div class="disclosure-inner">
+              <PipelineView {pipelineData} {onRefresh} {notify} />
+            </div>
+          </details>
         {:else if activeTab === 'settings'}
           <SettingsView {fullConfig} {onConfigSaved} {notify} />
         {/if}
       </div>
-
-      <footer class="drawer-foot mono">
-        <span>State : {health?.state_bytes ?? '—'} o / 20 480 o</span>
-        <button class="btn btn-ghost btn-sm" onclick={() => (activeTab = 'agent')}>Console Agent →</button>
-      </footer>
     </div>
   </div>
 {/if}
@@ -287,163 +227,139 @@
   .drawer-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(23, 25, 28, 0.36);
-    backdrop-filter: blur(2px);
+    background: rgba(8, 10, 9, 0.72);
+    backdrop-filter: blur(4px);
     z-index: 80;
     display: flex;
     justify-content: flex-end;
   }
+  .drawer-backdrop-close {
+    flex: 1;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+  }
   .tech-drawer {
+    position: relative;
     width: 100%;
     max-width: 540px;
     height: 100vh;
-    background: var(--bg-surface);
+    background: var(--bg-surface, #151716);
     border-left: 1px solid var(--border-strong);
-    box-shadow: -12px 0 40px rgba(0, 0, 0, 0.16);
+    box-shadow: -16px 0 48px rgba(0, 0, 0, 0.5);
     display: flex;
     flex-direction: column;
     transition: max-width 0.18s ease;
   }
   .tech-drawer.wide {
-    max-width: 980px;
+    max-width: 960px;
   }
   .drawer-head {
-    padding: 14px 20px;
+    padding: 16px 22px;
     border-bottom: 1px solid var(--border-subtle);
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
+    background: var(--bg-surface, #151716);
+  }
+  .drawer-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
   .drawer-head h2 {
     margin: 0;
-    font-size: 16px;
+    font-family: var(--font-sans);
+    font-size: 18px;
     font-weight: 700;
+    color: var(--text-primary);
   }
   .drawer-sub {
-    margin-top: 3px;
+    margin-top: 4px;
     display: flex;
     align-items: center;
     gap: 7px;
-    font-size: 11px;
+    font-family: var(--font-sans);
+    font-size: 12px;
     color: var(--text-secondary);
+    flex-wrap: wrap;
   }
   .drawer-tabs {
-    padding: 10px 20px;
+    padding: 10px 22px;
     border-bottom: 1px solid var(--border-subtle);
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
-    overflow-x: auto;
     flex-shrink: 0;
     background: var(--bg-canvas);
   }
-  .d-tab {
-    border: 1px solid transparent;
-    background: transparent;
+  .pill-tab {
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated, #1E2120);
     color: var(--text-secondary);
-    font-size: 12px;
+    font-family: var(--font-sans);
+    font-size: 13px;
     font-weight: 600;
-    padding: 5px 10px;
-    border-radius: var(--radius-sm);
+    padding: 6px 14px;
+    border-radius: 9999px;
     cursor: pointer;
     white-space: nowrap;
+    transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
   }
-  .d-tab:hover {
+  .pill-tab:hover {
     color: var(--text-primary);
+    border-color: var(--border-strong);
   }
-  .d-tab.active {
-    background: var(--text-primary);
-    color: var(--bg-surface);
+  .pill-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
   }
   .drawer-body {
     flex: 1;
     overflow-y: auto;
-    padding: 18px 20px;
+    padding: 18px 22px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
+    background: var(--bg-canvas);
   }
   .tech-card {
-    background: var(--bg-surface);
+    background: var(--bg-surface, #151716);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
-    padding: 14px 16px;
+    padding: 16px 18px;
   }
   .approval-card {
     border-color: var(--status-warn);
-    background: var(--status-warn-bg);
+    background: var(--bg-elevated, #1E2120);
   }
-  .tech-card-head {
+  .tech-card-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 10px;
+    gap: 12px;
+    flex-wrap: wrap;
   }
-  .tech-desc {
-    margin: 0 0 10px;
-    font-size: 13px;
+  .tech-card-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-family: var(--font-sans);
+    font-size: 15px;
     color: var(--text-primary);
   }
-  .tech-kv-box {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-sm);
-    padding: 8px 10px;
-    font-size: 11px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .tech-kv-box > div {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .lot-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .lot-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 8px 10px;
-    border-radius: var(--radius-sm);
-    background: var(--bg-canvas);
-    border: 1px solid var(--border-subtle);
-  }
-  .val-rows {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .val-pill {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 9px 12px;
-    border-radius: var(--radius-sm);
-    font-size: 12px;
-  }
-  .val-pill.pass {
-    background: var(--status-pass-bg);
-    color: var(--status-pass);
-  }
-  .val-pill.fail {
-    background: var(--status-fail-bg);
-    color: var(--status-fail);
-  }
-  .drawer-foot {
-    padding: 10px 20px;
-    border-top: 1px solid var(--border-subtle);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 11px;
+  .tech-status {
+    font-size: 13px;
     color: var(--text-secondary);
-    background: var(--bg-canvas);
+  }
+  .head-actions {
+    display: flex;
+    gap: 6px;
+  }
+  .disclosure-inner {
+    margin-top: 12px;
   }
 </style>
