@@ -1,0 +1,18 @@
+{
+  "set_actor_folder": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":null}"
+      }
+    ]
+  },
+  "find_actors_after": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":[{\"guid\":\"E254DB47-4D20-C39F-8B9F-91865F373930\",\"nativeClass\":{\"refPath\":\"/Script/Engine.Actor\"},\"class\":{\"refPath\":\"/Script/Engine.Actor\"},\"name\":\"Actor_UAID_08F97E52BCAA221A03_1243318278\",\"label\":\"SondeCompatCube_4312\",\"bounds\":{\"min\":{\"x\":-150,\"y\":-150,\"z\":350},\"max\":{\"x\":150,\"y\":150,\"z\":650},\"isValid\":true},\"runtimeGrid\":\"None\",\"bIsSpatiallyLoaded\":false,\"bActorIsEditorOnly\":false,\"actorPackage\":\"None\",\"actorPath\":\"/9bc30e65-b978-4ed2-a7be-0b05623e4c58/MyProjectAgyuhy.MyProjectAgyuhy:PersistentLevel.Actor_UAID_08F97E52BCAA221A03_1243318278\",\"folderPath\":\"None\",\"dataLayerAssets\":[]}]}"
+      }
+    ]
+  }
+}

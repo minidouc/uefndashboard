@@ -1,0 +1,19 @@
+{
+  "chosen_asset": "/Armory/Meshes/SM_Core_Pistol.SM_Core_Pistol",
+  "add_to_scene_from_asset": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":{\"refPath\":\"/9bc30e65-b978-4ed2-a7be-0b05623e4c58/MyProjectAgyuhy.MyProjectAgyuhy:PersistentLevel.FortStaticMeshActor_UAID_08F97E52BCAA221A03_1247468279\"}}"
+      }
+    ]
+  },
+  "find_actors_after": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":[{\"guid\":\"AA86F27A-4924-EC4A-DB8E-689427344FCB\",\"nativeClass\":{\"refPath\":\"/Script/FortniteGame.FortStaticMeshActor\"},\"class\":{\"refPath\":\"/Script/FortniteGame.FortStaticMeshActor\"},\"name\":\"FortStaticMeshActor_UAID_08F97E52BCAA221A03_1247468279\",\"label\":\"SondeCompatAsset_4312\",\"bounds\":{\"min\":{\"x\":497.36325883865356,\"y\":-5.8065781593322754,\"z\":490.15700054168701},\"max\":{\"x\":502.63672828674316,\"y\":28.305181503295898,\"z\":513.12575435638428},\"isValid\":true},\"runtimeGrid\":\"None\",\"bIsSpatiallyLoaded\":false,\"bActorIsEditorOnly\":false,\"actorPackage\":\"None\",\"actorPath\":\"/9bc30e65-b978-4ed2-a7be-0b05623e4c58/MyProjectAgyuhy.MyProjectAgyuhy:PersistentLevel.FortStaticMeshActor_UAID_08F97E52BCAA221A03_1247468279\",\"folderPath\":\"None\",\"dataLayerAssets\":[]}]}"
+      }
+    ]
+  }
+}

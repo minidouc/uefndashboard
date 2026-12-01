@@ -1,0 +1,27 @@
+{
+  "spatial_profiler_list_sources": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":[{\"handle\":{\"sessionIndex\":0,\"sourceIndex\":0,\"serialNumber\":3},\"label\":\"Publier\",\"bIsRemote\":false,\"bIsAlive\":false,\"state\":\"Ready\",\"bHasValidSignature\":true,\"bIsReadyForSampling\":true,\"bHasQuantityData\":false,\"bHasLocationData\":false,\"locationCellSize\":0,\"numLocationSamples\":0,\"bHasSampledBounds\":false,\"sampledBoundsMin\":{\"x\":0,\"y\":0,\"z\":0},\"sampledBoundsMax\":{\"x\":0,\"y\":0,\"z\":0},\"numAvailableQuantityMetrics\":11,\"numEnabledQuantityMetrics\":11,\"locationMetric\":{\"refPath\":\"/Script/ValkyrieFortniteEditor.ValkyrieFortniteEditorSampleLocation\"},\"activeProfileName\":\"None\"}]}"
+      }
+    ]
+  },
+  "spatial_profiler_list_clients": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":[]}"
+      }
+    ]
+  },
+  "memory_snapshot_can_snapshot": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Function \"CanSnapshot\", input params are required by the function input schema Json, but incoming function input params Json is empty.\nFunction schema Json -\n{\"type\":\"object\",\"properties\":{\"instanceId\":{\"type\":\"string\",\"pattern\":\"^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$\",\"description\":\"A target from InsightsTargetToolset.ListTargets.\"}},\"required\":[\"instanceId\"]}"
+      }
+    ],
+    "isError": true
+  }
+}

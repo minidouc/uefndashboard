@@ -20,6 +20,7 @@ Options :
 import argparse
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -157,19 +158,37 @@ def extract_toolsets_from_live(probe):
     toolsets = []
     if "list_toolsets" in top_names:
         raw_ts = probe.call_meta("list_toolsets", {})
-        ts_list = raw_ts.get("toolsets") if isinstance(raw_ts, dict) else raw_ts
-        if not isinstance(ts_list, list):
+        if isinstance(raw_ts, dict):
+            ts_list = raw_ts.get("toolsets") or []
+        elif isinstance(raw_ts, list):
+            ts_list = raw_ts
+        elif isinstance(raw_ts, str):
+            # Format texte/markdown UEFN actuel : "- Module.ToolsetName: description..."
+            ts_list = [
+                {"name": m.group(1)}
+                for m in re.finditer(r"^- ([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*):", raw_ts, re.M)
+            ]
+        else:
             ts_list = []
 
         for entry in ts_list:
             ts_name = entry.get("name") if isinstance(entry, dict) else str(entry)
+            ts_desc = ""
+            ts_ver = ""
             tools = []
             if isinstance(entry, dict) and isinstance(entry.get("tools"), list) and entry["tools"]:
                 raw_tools = entry["tools"]
             elif "describe_toolset" in top_names:
                 try:
                     desc = probe.call_meta("describe_toolset", {"toolset_name": ts_name})
-                    raw_tools = desc.get("tools", []) if isinstance(desc, dict) else (desc if isinstance(desc, list) else [])
+                    if isinstance(desc, dict):
+                        ts_desc = (desc.get("description") or "")[:300]
+                        ts_ver = desc.get("version") or ""
+                        raw_tools = desc.get("tools", [])
+                    elif isinstance(desc, list):
+                        raw_tools = desc
+                    else:
+                        raw_tools = []
                 except Exception as e:
                     raw_tools = [{"name": "__describe_error__", "description": str(e)}]
             else:
@@ -178,14 +197,22 @@ def extract_toolsets_from_live(probe):
             for t in raw_tools:
                 if isinstance(t, dict):
                     tname = t.get("name") or t.get("tool_name") or "unknown"
+                    if tname.startswith(ts_name + "."):
+                        tname = tname[len(ts_name) + 1:]
                     tools.append({
                         "name": tname,
                         "description": (t.get("description") or "")[:240],
                         "input_schema": t.get("inputSchema") or t.get("parameters") or {},
+                        "annotations": t.get("annotations") or {},
                     })
                 else:
                     tools.append({"name": str(t), "description": "", "input_schema": {}})
-            toolsets.append({"name": ts_name, "tools": tools})
+            toolsets.append({
+                "name": ts_name,
+                "version": ts_ver,
+                "description": ts_desc,
+                "tools": tools,
+            })
     else:
         # Serveur MCP standard sans meta-toolsets : regroupe par préfixe
         grouped = {}
@@ -230,66 +257,73 @@ def load_baseline_index():
 
 
 def classify_tool(ts_short, tool_name, desc, baseline_entry):
-    full = f"{ts_short}.{tool_name}"
     low_ts = ts_short.lower()
+    # Normalise PascalCase -> snake_case pour matcher anciens et nouveaux noms UEFN
+    snake_t = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", tool_name).lower()
     low_t = tool_name.lower()
-    low_all = f"{low_ts} {low_t} {(desc or '').lower()}"
+    low_all = f"{low_ts} {snake_t} {(desc or '').lower()}"
 
     # 1. Interdits absolus ou destructifs connus
     if tool_name in FORBIDDEN_TOOLS:
         return "10_dangereux_ou_interdits", "Interdit absolu"
     if baseline_entry and baseline_entry.get("statut") == "DANGEREUX_UNTESTE":
         return "10_dangereux_ou_interdits", "Marqué DANGEREUX en octobre"
-    if any(h in low_t for h in DANGEROUS_HINTS) and "remove_from_scene" not in low_t:
+    if any(h in snake_t for h in DANGEROUS_HINTS) and "remove_from_scene" not in snake_t:
         return "10_dangereux_ou_interdits", "Nom destructif/sensible"
 
     # 2. Persistance & Rollback
-    if any(k in low_t for k in ("save_asset", "save_level", "save_current", "is_dirty", "remove_from_scene", "undo", "redo")):
-        return "08_persistance_save_rollback", "Sauvegarde / état dirty / rollback"
+    if any(k in snake_t for k in ("save_asset", "save_actor", "save_level", "save_current", "is_dirty", "remove_from_scene", "undo", "redo")) or "revisioncontrol" in low_ts:
+        return "08_persistance_save_rollback", "Sauvegarde / état dirty / rollback / VCS"
 
     # 3. Mémoire, Perf & Terrain (à guetter sur les MAJ UEFN !)
-    if any(k in low_all for k in ("landscape", "terrain", "foliage", "hlod", "memory", "streaming", "budget", "profil")):
-        return "09_memoire_perf_terrain", "Mémoire / HLOD / Terrain"
+    if any(k in low_ts for k in ("profiler", "memorysnapshot", "timingprofiler", "insightstarget", "materialcost")) or any(
+        k in low_all for k in ("landscape", "terrain", "foliage", "hlod", "memory", "streaming", "budget")
+    ):
+        return "09_memoire_perf_terrain", "Mémoire / Perf / Coût matériaux / Terrain"
 
     # 4. Verse
-    if "verse" in low_ts or "verse" in low_t:
+    if "verse" in low_ts or "verse" in snake_t:
         return "06_verse_code_build", "Toolset Verse"
 
-    # 5. Devices Gameplay
-    if "device" in low_ts or "device" in low_t:
-        return "05_devices_gameplay", "Appareils UEFN"
+    # 5. Devices Gameplay & Joueur / Quêtes
+    if any(k in low_ts for k in ("device", "fortplayer", "gameplaytags", "questeditor")) or "device" in snake_t:
+        return "05_devices_gameplay", "Appareils UEFN / Gameplay / Tags"
 
-    # 6. Matériaux, Lumière, Caméra & Captures
-    if any(k in low_ts for k in ("material", "texture", "light")) or any(
-        k in low_t for k in ("camera", "screenshot", "capture", "viewport", "material", "texture", "light", "exposure")
+    # 6. Matériaux, Lumière, Caméra, Captures & VFX/Audio/UI
+    if any(k in low_ts for k in ("material", "texture", "light", "scenecapture", "rendertoolset", "niagara", "metasound", "soundwave", "curveatlas")) or any(
+        k in snake_t for k in ("camera", "screenshot", "capture", "viewport", "material", "texture", "light", "exposure")
     ):
-        return "07_materiaux_lumiere_captures", "Visuel / Caméra / Matériaux"
+        return "07_materiaux_lumiere_captures", "Visuel / Caméra / Matériaux / VFX / Audio"
 
     # 7. Session & État éditeur
-    if any(k in low_ts for k in ("session", "editorapp", "logs", "python")) or any(
-        k in low_t for k in ("cvar", "current_level", "session", "status", "log")
+    if any(k in low_ts for k in ("session", "editorapp", "logs", "python", "aiassistant", "agentskill", "beacon", "programmatic")) or any(
+        k in snake_t for k in ("cvar", "current_level", "session", "status", "log")
     ):
-        return "01_session_etat_editeur", "Éditeur / Session / Logs"
+        return "01_session_etat_editeur", "Éditeur / Session / Logs / Skills"
 
-    # 8. Pose géométrie / Graybox
-    if "primitive" in low_ts or any(
-        k in low_t for k in ("add_cube", "add_cylinder", "add_sphere", "add_to_scene_from_class", "set_actor_transform", "set_label", "add_tag", "set_actor_folder")
+    # 8. Pose géométrie / Graybox / PCG / Prefabs
+    if any(k in low_ts for k in ("primitive", "geometry", "pcg", "prefab")) or any(
+        k in snake_t for k in (
+            "add_cube", "add_cylinder", "add_sphere", "add_cone",
+            "add_to_scene_from_class", "replace_actors_with_class",
+            "set_actor_transform", "set_label", "add_tag", "set_actor_folder", "set_actor_hidden",
+        )
     ):
-        return "03_pose_geometrie_graybox", "Pose primitive / Transform"
+        return "03_pose_geometrie_graybox", "Pose primitive / Géométrie / PCG / Prefabs"
 
-    # 9. Assets catalogue & Import 3D
-    if any(k in low_ts for k in ("asset", "staticmesh", "skeletal", "playset", "content")) or any(
-        k in low_t for k in ("import_file", "find_assets", "add_to_scene_from_asset", "playset", "mesh")
+    # 9. Assets catalogue, Fab & Import 3D / Données
+    if any(k in low_ts for k in ("asset", "staticmesh", "skeletal", "playset", "content", "fablibrary", "semanticsearch", "datatable", "curvetable")) or any(
+        k in snake_t for k in ("import_file", "find_assets", "add_to_scene_from_asset", "replace_actors_with_asset", "playset", "mesh")
     ):
-        return "04_assets_catalogue_import", "Catalogue / Import 3D"
+        return "04_assets_catalogue_import", "Catalogue / Fab / Import 3D / Tables"
 
-    # 10. Lecture scène / Acteurs / Propriétés
-    if any(k in low_ts for k in ("scene", "actor", "object", "entity")) or any(
-        k in low_t for k in ("find_actors", "get_", "list_", "bounds", "propert")
+    # 10. Lecture scène / Acteurs / Propriétés / Niveau
+    if any(k in low_ts for k in ("scene", "level", "actor", "object", "entity")) or any(
+        k in snake_t for k in ("find_actors", "get_", "list_", "bounds", "propert")
     ):
-        return "02_lecture_scene_relecture", "Lecture scène / Propriétés"
+        return "02_lecture_scene_relecture", "Lecture scène / Niveau / Propriétés"
 
-    return "11_autres_a_trier", "Hors motif standard"
+    return "11_autres_a_trier", "Hors motif standard (Sequencer/UI/Physics...)"
 
 
 def build_repartition(toolsets, baseline_by_key, source_mode, endpoint):

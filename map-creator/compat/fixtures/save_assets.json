@@ -1,10 +1,36 @@
 {
-  "fixture": "AssetTools.save_assets",
-  "captured_at": "2026-10-28T14:24:11Z",
-  "uefn_version": "38.20",
-  "tool": "AssetTools.save_assets",
-  "rc": 0,
-  "payload": {
-    "returnValue": true
+  "level_path": "/9bc30e65-b978-4ed2-a7be-0b05623e4c58/MyProjectAgyuhy",
+  "is_dirty_before": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":false}"
+      }
+    ]
+  },
+  "save_actor": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":null}"
+      }
+    ]
+  },
+  "save_asset": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Asset has no unsaved changes: /9bc30e65-b978-4ed2-a7be-0b05623e4c58/MyProjectAgyuhy"
+      }
+    ],
+    "isError": true
+  },
+  "is_dirty_after": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":false}"
+      }
+    ]
   }
 }
