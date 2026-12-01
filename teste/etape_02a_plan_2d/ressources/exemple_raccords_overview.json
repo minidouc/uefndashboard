@@ -1,0 +1,29 @@
+{
+  "district_id": "district_market",
+  "name": "Allée du Marché",
+  "role": "Couloirs verticaux, étals couverts et passage vers la Tour Relais",
+  "memory_budget_kb": 2200,
+  "grid": {
+    "tile_size_uu": 512.0,
+    "floor_height_uu": 384.0,
+    "tiles_x": 16,
+    "tiles_y": 16,
+    "origin_uu": [0.0, 0.0, 0.0]
+  },
+  "locked_connectors": [
+    {
+      "id": "CONN_SUD_PLAZA",
+      "target_district": "district_plaza",
+      "tile_x": 6.0,
+      "tile_y": 14.0,
+      "width_tiles": 4.0
+    },
+    {
+      "id": "CONN_NORD_RELAY",
+      "target_district": "district_relay",
+      "tile_x": 6.0,
+      "tile_y": 0.0,
+      "width_tiles": 4.0
+    }
+  ]
+}

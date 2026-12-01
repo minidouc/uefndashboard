@@ -1,0 +1,22 @@
+{
+  "requests": [
+    {
+      "id": "keyshot_esplanade_01",
+      "kind": "keyshot",
+      "zone": "Esplanade Centrale",
+      "brief": "Vue à hauteur de joueur (170 cm) depuis le spawn est vers le monolithe central et la rampe nord."
+    },
+    {
+      "id": "sheet_eclaireur_4vues",
+      "kind": "character_sheet_4view",
+      "zone": "Global",
+      "brief": "Planche orthographique 4 vues (Face, Profil, Dos, 3/4) de l'avatar Éclaireur Urbain (182 cm), veste technique ambre mat, sac balise dorsal, nuancier en bas."
+    },
+    {
+      "id": "sheet_balise_hero",
+      "kind": "prop_sheet_4view",
+      "zone": "Terrasse Nord",
+      "brief": "Planche technique 4 vues + vue éclatée de la Balise d'objectif (180x180x240 cm, pivot centré au sol), 3 états visuels : veille, charge, activée."
+    }
+  ]
+}

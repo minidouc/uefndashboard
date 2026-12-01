@@ -1,0 +1,9 @@
+{
+  "palette": [
+    { "hex": "#E6E1D6", "name": "Béton chaud", "role": "Surfaces principales" },
+    { "hex": "#2B303A", "name": "Acier ardoise", "role": "Structures et couverts" },
+    { "hex": "#D96B27", "name": "Ambre signalétique", "role": "Repères et balises" }
+  ],
+  "lighting_intent": "Soleil rasant de fin d'après-midi (3800K), ombres nettes, brume légère sur les tours d'horizon.",
+  "critical_rule": "Verrouiller l'auto-exposition (Min/Max EV100 identiques) AVANT tout réglage de lumière."
+}

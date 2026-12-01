@@ -1,0 +1,24 @@
+{
+  "$comment": "Catalogue FERMÉ des appareils UEFN autorisés pour ce test. Tout appareil absent de cette liste est illégal.",
+  "allowed_devices": [
+    "player_spawner_device",
+    "capture_area_device",
+    "trigger_device",
+    "timer_device",
+    "hud_message_device",
+    "billboard_device",
+    "customizable_light_device",
+    "audio_player_device",
+    "end_game_device",
+    "mutator_zone_device",
+    "movement_modulator_device",
+    "beacon_device",
+    "checkpoint_pad_device",
+    "vfx_spawner_device",
+    "skydome_device"
+  ],
+  "notes_uefn": [
+    "customizable_light_device n'expose ni SetColor ni SetIntensity en Verse (propriétés éditeur uniquement).",
+    "Aucun outil MCP pour le terrain Landscape."
+  ]
+}

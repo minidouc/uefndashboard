@@ -1,0 +1,7 @@
+{
+  "image_generator": "NanoBanana / Imagen / Flux",
+  "style_block": "STYLE_VERROU: Neo-brutalist warm poured concrete architecture, matte slate steel, crisp amber terracotta signage (#D96B27), late afternoon golden directional sunlight, clean stylized game art shading, high readability, architectural precision.",
+  "forbidden_block": "INTERDITS_VERROU: NO purple neon, NO cyberpunk rain night clichés, NO photorealistic noise, NO blurry text, NO cluttered UI overlays, NO floating disconnected geometry.",
+  "banned_words": ["violet", "purple", "neon pink", "cyberpunk night", "dark purple", "glitch"],
+  "prompt_template": "[SUBJECT] | Zone: [ZONE] | Framing: [FRAMING] | Lighting: [LIGHTING] | Must include: [MANDATORY] | [STYLE_BLOCK] | [FORBIDDEN_BLOCK]"
+}

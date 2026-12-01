@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "required": ["district_id", "name", "role", "grid", "memory_budget_kb", "layers", "section_view"],
+  "properties": {
+    "district_id": { "const": "district_market" },
+    "name": { "type": "string" },
+    "role": { "type": "string" },
+    "grid": {
+      "type": "object",
+      "required": ["tile_size_uu", "floor_height_uu", "tiles_x", "tiles_y", "origin_uu"]
+    },
+    "memory_budget_kb": { "type": "integer", "maximum": 2200 },
+    "layers": {
+      "type": "object",
+      "required": ["a_scene", "b_fonds", "c_details", "d_effets"],
+      "description": "Chaque item contient: id, label, kind, pass (reel|jouable|admirable), reason, tile_x, tile_y, floor_z, size_tiles_x, size_tiles_y, height_floors, asset_ref, estimated_memory_kb, floating_exempt"
+    },
+    "section_view": {
+      "type": "object",
+      "required": ["axis", "slice_tile", "elevations"]
+    },
+    "overlap_exceptions": { "type": "array" }
+  }
+}

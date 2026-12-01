@@ -1,0 +1,18 @@
+{
+  "project_slug": "neo-kyoto-slice",
+  "title": "Neo-Kyoto — Quartier Esplanade",
+  "pitch": "Une esplanade brutaliste et chaleureuse où 1 à 8 joueurs enchaînent escalade fluide et activation de 3 balises sous chrono de 6 minutes.",
+  "core_promise": "Lire le terrain en 2 secondes, choisir sa trajectoire verticale et ressentir un flux fluide dès la graybox.",
+  "scope_in": [
+    "Quartier Esplanade 16x16 tuiles (512 uu) sur 2 niveaux reliés par rampe douce",
+    "Activation séquentielle ou libre de 3 balises avec retour visuel & sonore",
+    "Chrono de manche + écran de fin avec score de rapidité",
+    "85 % assets catalogue Fortnite / Fab + 15 % assets héros (Monolithe + Balise)"
+  ],
+  "scope_out": [
+    "Pas de terrain Landscape",
+    "Pas de combat PvP ni armes à feu",
+    "Pas de boutique ni inventaire complexe"
+  ],
+  "visual_direction": "Béton banché chaud, acier ardoise, signalétique ambre (#D96B27), lumière dorée de fin d'après-midi, zéro néon violet."
+}

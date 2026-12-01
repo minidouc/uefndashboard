@@ -1,0 +1,35 @@
+{
+  "district_id": "district_plaza",
+  "name": "Quartier Esplanade (Graybox v1)",
+  "role": "Hub central vers la terrasse nord",
+  "grid": {
+    "tile_size_uu": 512.0,
+    "floor_height_uu": 384.0,
+    "tiles_x": 16,
+    "tiles_y": 16,
+    "origin_uu": [0.0, 0.0, 0.0]
+  },
+  "memory_budget_kb": 2400,
+  "layers": {
+    "a_scene": [
+      { "id": "SOL_PLAZA", "label": "Dalle Esplanade", "kind": "surface", "pass": "reel", "reason": "Sol principal dégagé.", "tile_x": 2.0, "tile_y": 2.0, "floor_z": 0.0, "size_tiles_x": 12.0, "size_tiles_y": 12.0, "height_floors": 0.67, "asset_ref": "GRAYBOX:CUBE", "estimated_memory_kb": 24, "floating_exempt": false },
+      { "id": "TERRASSE_NORD", "label": "Terrasse Balise", "kind": "surface", "pass": "jouable", "reason": "Plateforme nord trop haute sans rampe suffisante.", "tile_x": 5.0, "tile_y": 0.0, "floor_z": 0.5, "size_tiles_x": 6.0, "size_tiles_y": 2.0, "height_floors": 0.67, "asset_ref": "GRAYBOX:CUBE", "estimated_memory_kb": 18, "floating_exempt": false },
+      { "id": "SPAWN_EST", "label": "Spawn Joueur", "kind": "spawn", "pass": "jouable", "reason": "Point d'apparition côté est.", "tile_x": 3.0, "tile_y": 7.0, "floor_z": 0.0, "size_tiles_x": 1.0, "size_tiles_y": 1.0, "height_floors": 0.5, "asset_ref": "DEVICE:PlayerSpawner", "estimated_memory_kb": 12, "floating_exempt": false },
+      { "id": "COUVERT_BLOCANT", "label": "Mur Couvert Géant", "kind": "cover", "pass": "jouable", "reason": "Mur posé devant le spawn mais qui bouche la ligne de vue vers le nord.", "tile_x": 4.0, "tile_y": 5.0, "floor_z": 0.0, "size_tiles_x": 1.0, "size_tiles_y": 5.0, "height_floors": 1.5, "asset_ref": "GRAYBOX:CUBE", "estimated_memory_kb": 14, "floating_exempt": false },
+      { "id": "BALISE_FIN", "label": "Balise Objectif", "kind": "device", "pass": "jouable", "reason": "Balise principale sur la terrasse nord.", "tile_x": 7.5, "tile_y": 0.5, "floor_z": 0.5, "size_tiles_x": 1.0, "size_tiles_y": 1.0, "height_floors": 0.5, "asset_ref": "DEVICE:CaptureArea", "estimated_memory_kb": 16, "floating_exempt": false }
+    ],
+    "b_fonds": [
+      { "id": "TOUR_SW", "label": "Tour Sud-Ouest", "kind": "backdrop", "pass": "admirable", "reason": "Ferme l'horizon sud-ouest.", "tile_x": 0.0, "tile_y": 14.0, "floor_z": 0.0, "size_tiles_x": 4.0, "size_tiles_y": 2.0, "height_floors": 3.5, "asset_ref": "GRAYBOX:CUBE", "estimated_memory_kb": 28, "floating_exempt": false }
+    ],
+    "c_details": [],
+    "d_effets": []
+  },
+  "section_view": {
+    "axis": "X",
+    "slice_tile": 7.5,
+    "elevations": [
+      { "label": "Terrasse Nord (+0.5F)", "start_tile": 5.0, "end_tile": 11.0, "floor_z": 0.0, "height_floors": 0.5 }
+    ]
+  },
+  "overlap_exceptions": []
+}

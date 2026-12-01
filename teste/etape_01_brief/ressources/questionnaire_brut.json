@@ -1,0 +1,21 @@
+{
+  "project_slug": "sky-relay",
+  "title": "Sky Relay — Tour des Brumes",
+  "intention": "Une map ultra fun, dynamique et super immersive où on s'amuse bien dès la première seconde.",
+  "theme": "Station météo brutaliste perchée dans les nuages, ambiance calme et solitaire, mais avec des batailles explosives à 16 joueurs en arène serrée.",
+  "players": {
+    "min": 1,
+    "max": 16,
+    "session_minutes": 4
+  },
+  "gameplay": "Parkour contemplatif sans combat où le joueur prend son temps pour explorer une immense vallée de montagnes avec du terrain sculpté, et gagne des points en éliminant les autres joueurs avec des armes lourdes.",
+  "visual_style": "Béton clair et signalétique orange mat, ambiance diurne lumineuse. Je veux aussi que toute la map soit dans le noir complet avec des néons violets partout.",
+  "forbidden": [
+    "Pas de terrain Landscape (non supporté par le MCP UEFN)",
+    "Pas de boutique ni d'inventaire complexe"
+  ],
+  "unknowns": [
+    "Je ne sais pas comment gérer la fin de manche ni le système de score",
+    "Je ne sais pas s'il faut des checkpoints ou un chrono global"
+  ]
+}

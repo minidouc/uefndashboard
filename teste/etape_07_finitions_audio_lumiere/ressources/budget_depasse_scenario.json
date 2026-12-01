@@ -1,0 +1,15 @@
+{
+  "memory_limit": 85000,
+  "current_memory": 94500,
+  "over_budget_by": 9500,
+  "items": [
+    { "id": "SOL_PLAZA", "layer": "a_scene", "gameplay_critical": true, "cost": 8000, "reducible_by": 0 },
+    { "id": "RAMPE_NORD", "layer": "a_scene", "gameplay_critical": true, "cost": 4500, "reducible_by": 0 },
+    { "id": "SPAWN_EST", "layer": "a_scene", "gameplay_critical": true, "cost": 2500, "reducible_by": 0 },
+    { "id": "BALISE_FIN", "layer": "a_scene", "gameplay_critical": true, "cost": 5500, "reducible_by": 0 },
+    { "id": "TEXTURES_4K_HEROS", "layer": "optimization", "gameplay_critical": false, "cost": 14000, "reducible_by": 6500, "action_hint": "Passer les textures 4K en 512/1024 + activer HLOD" },
+    { "id": "PROPS_DOUBLONS_KIOSQUES", "layer": "c_details", "gameplay_critical": false, "cost": 9000, "reducible_by": 3500, "action_hint": "Instancier les props répétés et retirer 4 props hors ligne de vue" },
+    { "id": "PARTICULES_FEUILLES_EXTRA", "layer": "d_effets", "gameplay_critical": false, "cost": 5000, "reducible_by": 2500, "action_hint": "Réduire les émetteurs secondaires en périphérie" },
+    { "id": "TOURS_HORIZON_HIGHPOLY", "layer": "b_fonds", "gameplay_critical": false, "cost": 11000, "reducible_by": 4000, "action_hint": "Remplacer par versions LOD basse définition (hors zone jouable)" }
+  ]
+}
