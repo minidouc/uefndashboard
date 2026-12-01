@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Arène Aveugle A/B — Map Creator Prompts</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; background:#F5F3EE; color:#17191C; margin:0; padding:24px; }
+  .wrap { max-width:1280px; margin:0 auto; }
+  h1 { margin:0 0 6px; font-size:22px; }
+  .sub { color:#5B6068; margin:0 0 18px; font-size:14px; }
+  .bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:18px; }
+  select, button { font:inherit; padding:8px 14px; border-radius:7px; border:1px solid #C5BEB0; background:#FFF; cursor:pointer; }
+  button.primary { background:#C84B28; color:#FFF; border-color:#C84B28; font-weight:600; }
+  .duel { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .card { background:#FFF; border:1px solid #DDD8CC; border-radius:10px; padding:16px; display:flex; flex-direction:column; gap:12px; }
+  .card h2 { margin:0; font-size:15px; display:flex; justify-content:space-between; }
+  .preview { flex:1; font-size:13px; overflow:auto; }
+  .reveal { background:#FFF; border:1px solid #DDD8CC; border-radius:10px; padding:16px; margin-top:20px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:8px; border-bottom:1px solid #E6E0D4; }
+  @media (max-width:860px) { .duel { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Arène Aveugle A/B — Comparaison des candidats ADMIS</h1>
+  <p class="sub">Vote sans voir quel modèle a produit la sortie (meilleure envie de jouer · moins de retouches). Lève l'anonymat à la fin.</p>
+  <div class="bar">
+    <select id="stepSel"></select>
+    <button id="revealBtn">Lever l'anonymat &amp; voir le classement</button>
+    <span id="status" style="font-size:13px;color:#5B6068;"></span>
+  </div>
+  <div id="stage"></div>
+  <div id="results" class="reveal" style="display:none;"></div>
+</div>
+<script>
+const DATA = {};
+const steps = Object.keys(DATA);
+const sel = document.getElementById('stepSel');
+const stage = document.getElementById('stage');
+const results = document.getElementById('results');
+const statusEl = document.getElementById('status');
+let pairs = [], idx = 0, wins = {}, currentItems = [];
+
+function initStep(step) {
+  currentItems = [...(DATA[step] || [])].sort(() => Math.random() - 0.5);
+  wins = Object.fromEntries(currentItems.map(x => [x.id, 0]));
+  pairs = [];
+  for (let i = 0; i < currentItems.length; i++)
+    for (let j = i + 1; j < currentItems.length; j++)
+      pairs.push(Math.random() < 0.5 ? [currentItems[i], currentItems[j]] : [currentItems[j], currentItems[i]]);
+  idx = 0;
+  results.style.display = 'none';
+  renderDuel();
+}
+
+function renderDuel() {
+  if (currentItems.length < 2) {
+    stage.innerHTML = '<div class="card">Il faut au moins <strong>2 résultats ADMIS</strong> dans cette étape pour lancer un duel aveugle A vs B.</div>';
+    statusEl.textContent = '';
+    return;
+  }
+  if (idx >= pairs.length) {
+    stage.innerHTML = '<div class="card">Tous les duels sont terminés !</div>';
+    showReveal();
+    return;
+  }
+  const [a, b] = pairs[idx];
+  statusEl.textContent = `Duel ${idx + 1} / ${pairs.length}`;
+  stage.innerHTML = `
+    <div class="duel">
+      <div class="card">
+        <h2><span>Candidat A (anonyme)</span><span>Score tech: ${a.score}/100</span></h2>
+        <div class="preview">${a.preview}</div>
+        <button class="primary" onclick="vote(0)">Je préfère le Candidat A</button>
+      </div>
+      <div class="card">
+        <h2><span>Candidat B (anonyme)</span><span>Score tech: ${b.score}/100</span></h2>
+        <div class="preview">${b.preview}</div>
+        <button class="primary" onclick="vote(1)">Je préfère le Candidat B</button>
+      </div>
+    </div>`;
+}
+
+window.vote = (side) => {
+  const winner = pairs[idx][side];
+  wins[winner.id] = (wins[winner.id] || 0) + 1;
+  idx++;
+  renderDuel();
+};
+
+function showReveal() {
+  const ranked = [...currentItems].sort((x, y) => (wins[y.id] || 0) - (wins[x.id] || 0));
+  results.style.display = 'block';
+  results.innerHTML = '<h3>Classement révélé (Tes votes A/B + Métriques)</h3><table><thead><tr><th>Rang</th><th>Version · IDE / Modèle</th><th>Victoires A/B</th><th>Score tech</th><th>Temps</th><th>Tokens sortie</th><th>Coût $</th></tr></thead><tbody>' +
+    ranked.map((x, i) => `<tr><td>#${i+1}</td><td><strong>${x.label}</strong></td><td>${wins[x.id]||0}</td><td>${x.score}/100</td><td>${x.duration_s ?? '—'}s</td><td>${x.tokens_out ?? '—'}</td><td>${x.cost_usd != null ? '$'+x.cost_usd : '—'}</td></tr>`).join('') +
+    '</tbody></table>';
+}
+
+document.getElementById('revealBtn').onclick = showReveal;
+if (!steps.length) {
+  sel.innerHTML = '<option>Aucun résultat ADMIS encore</option>';
+  stage.innerHTML = '<div class="card">Dépose tes sorties dans <code>teste/etape_*/resultats/</code> puis lance <code>python teste/evaluer.py</code>.</div>';
+} else {
+  sel.innerHTML = steps.map(s => `<option value="${s}">${s} (${DATA[s].length} ADMIS)</option>`).join('');
+  sel.onchange = () => initStep(sel.value);
+  initStep(steps[0]);
+}
+</script>
+</body>
+</html>

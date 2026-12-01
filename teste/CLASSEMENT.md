@@ -1,7 +1,9 @@
-# Classement des tests prompts (IDE × Modèles × Étapes)
+# Classement & Diagnostic d'amélioration des prompts (`teste/`)
 
-> Mis à jour automatiquement le **2026-12-01 09:52 UTC** par `python teste/evaluer.py`.
+> Mis à jour automatiquement le **2026-12-01 23:40 UTC** par `python teste/evaluer.py`.
 
-| Étape | IDE | Modèle | Fichier | Score | Verdict | Observations |
-| --- | --- | --- | --- | --- | --- | --- |
-| *(aucun résultat déposé)* | — | — | — | — | — | Dépose tes sorties dans `teste/etape_*/resultats/<ide>__<modele>.<ext>` |
+## 2. Détail par run (Version × IDE × Modèle)
+
+| Étape | Ver. | IDE / API | Modèle | Score | Verdict | Temps | Tokens out | Coût | Observations |
+| --- | --- | --- | --- | ---: | --- | ---: | ---: | ---: | --- |
+| *(aucun résultat déposé)* | — | — | — | — | — | — | — | — | Dépose tes sorties dans `teste/etape_*/resultats/<v1>__<ide>__<modele>.<ext>` |
