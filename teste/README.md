@@ -2,12 +2,6 @@
 
 L'objectif de ce banc n'est pas seulement de comparer des modèles : c'est **d'améliorer chaque `PROMPT.md` itérativement (`v1 → v2 → v3`) jusqu'à ce que la majorité des modèles (y compris petits et ouverts) atteignent ≥ 80 % de réussite `ADMIS`.**
 
-## Lancement rapide — Dashboard Prompt Lab (recommandé, zéro installation)
-```bash
-python teste/dashboard.py
-```
-Ouvre **`http://127.0.0.1:4320`** : tu as dans une seule interface les 8 étapes dans l'ordre, le bouton **Copier Prompt + Ressources en 1 clic**, un **chronomètre**, le dépôt de résultat d'IDE avec **notation instantanée `/100`**, l'éditeur/archivage `v1 → v2`, le **Diagnostic Prompt vs Modèle**, le runner API et l'**Arène Aveugle A/B**.
-
 ---
 
 ## Boucle d'amélioration des prompts (`v1 → v2 → v3`)
