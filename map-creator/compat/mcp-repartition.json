@@ -1,0 +1,3197 @@
+{
+  "generated_at": "2026-12-01T10:01:35Z",
+  "source_mode": "offline_snapshot_oct2026",
+  "endpoint": "http://127.0.0.1:8000/mcp",
+  "stats": {
+    "toolsets_count": 30,
+    "tools_count": 388,
+    "added_since_october": 0,
+    "removed_since_october": 0
+  },
+  "diff_since_october": {
+    "added": [],
+    "removed": []
+  },
+  "categories": {
+    "01_session_etat_editeur": {
+      "label": "Phase 0/3 · Session, Preflight & État éditeur",
+      "owner": "Orchestrateur / Scripts preflight",
+      "count": 42,
+      "tools": [
+        {
+          "key": "EditorAppToolset.AddAssetsToCollection",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "AddAssetsToCollection",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Ajouter des ressources a la collection specifiee."
+        },
+        {
+          "key": "EditorAppToolset.CreateCollection",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "CreateCollection",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Creer une nouvelle collection statique."
+        },
+        {
+          "key": "EditorAppToolset.FocusOnActors",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "FocusOnActors",
+          "statut_octobre": "INCONNU",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Repositionner la camera de l'editeur de niveau pour faire le focus sur les acteurs specifies."
+        },
+        {
+          "key": "EditorAppToolset.GetActiveEditorModes",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "GetActiveEditorModes",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Renvoyer les identifiants des modes d'editeur actuellement actifs."
+        },
+        {
+          "key": "EditorAppToolset.GetAssetThumbnails",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "GetAssetThumbnails",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Renvoyer les vignettes mises en cache existantes des ressources (les images affichees par le navigateur de contenu) sans charger ou afficher les ..."
+        },
+        {
+          "key": "EditorAppToolset.GetCVarValue",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "GetCVarValue",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Lire la valeur actuelle d'une variable de console comme sa representation de chaine canonique (par ex."
+        },
+        {
+          "key": "EditorAppToolset.GetCollectionAssets",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "GetCollectionAssets",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Renvoyer les ressources de la collection specifiee."
+        },
+        {
+          "key": "EditorAppToolset.GetContentBrowserPath",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "GetContentBrowserPath",
+          "statut_octobre": "INCONNU",
+          "reason": "Éditeur / Session / Logs",
+          "description": "motif: Le chemin a change entre deux lectures (racine du projet → /Fortnite/Meshes/BasicShapes), probablement par ..."
+        },
+        {
+          "key": "EditorAppToolset.GetOpenAssets",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "GetOpenAssets",
+          "statut_octobre": "INCONNU",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Obtenir la liste des ressources actuellement ouvertes dans les editeurs de ressources."
+        },
+        {
+          "key": "EditorAppToolset.GetSelectedActors",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "GetSelectedActors",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Obtenir les acteurs actuellement selectionnes dans l'editeur de niveau."
+        },
+        {
+          "key": "EditorAppToolset.GetSelectedAssets",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "GetSelectedAssets",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Obtenir la liste des ressources selectionnees dans le navigateur de contenu."
+        },
+        {
+          "key": "EditorAppToolset.GetSelectedOutlinerFolders",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "GetSelectedOutlinerFolders",
+          "statut_octobre": "INCONNU",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Obtenir les chemins d'acces aux dossiers selectionnes dans tous les organiseurs de scene ouverts."
+        },
+        {
+          "key": "EditorAppToolset.GetShowFlag",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "GetShowFlag",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Lire si un indicateur d'affichage de moteur nomme est actuellement active sur le hublot actif de l'editeur de niveau."
+        },
+        {
+          "key": "EditorAppToolset.GetVisibleActors",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "GetVisibleActors",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Renvoyer tous les acteurs du niveau actuel dont les limites se recoupent avec le frustum du hublot."
+        },
+        {
+          "key": "EditorAppToolset.ListCollections",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "ListCollections",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Repertorier toutes les collections dans le navigateur de contenu."
+        },
+        {
+          "key": "EditorAppToolset.ListEditorModes",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "ListEditorModes",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Repertorier les identifiants de tous les modes d'editeur enregistres (par ex."
+        },
+        {
+          "key": "EditorAppToolset.ListShowFlags",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "ListShowFlags",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Repertorier chaque indicateur d'affichage du moteur avec son nom d'affichage et son groupe d'editeur."
+        },
+        {
+          "key": "EditorAppToolset.OpenEditorForAsset",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "OpenEditorForAsset",
+          "statut_octobre": "INCONNU",
+          "reason": "Éditeur / Session / Logs",
+          "description": "erreur: Failed to open editor for asset: /Engine/BasicShapes/Cube.Cube"
+        },
+        {
+          "key": "EditorAppToolset.ScreenCoordsToWorld",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "ScreenCoordsToWorld",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Rechercher la position dans le monde de l'objet solide le plus proche a un ensemble donne de coordonnees d'espace de visualisation normalisees."
+        },
+        {
+          "key": "EditorAppToolset.SearchCVars",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "SearchCVars",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Rechercher toutes les variables de console qui contiennent un nom donne."
+        },
+        {
+          "key": "EditorAppToolset.SelectActors",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "SelectActors",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Selectionne les acteurs specifies dans la scene actuelle."
+        },
+        {
+          "key": "EditorAppToolset.SelectAssets",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "SelectAssets",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Selectionner les ressources specifiees dans le navigateur de contenu."
+        },
+        {
+          "key": "EditorAppToolset.SelectOutlinerFolders",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "SelectOutlinerFolders",
+          "statut_octobre": "INCONNU",
+          "reason": "Éditeur / Session / Logs",
+          "description": "erreur: Folder(s) not found in any outliner: /Background"
+        },
+        {
+          "key": "EditorAppToolset.SetCVarValue",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "SetCVarValue",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Definir la valeur d'une variable de console."
+        },
+        {
+          "key": "EditorAppToolset.SetContentBrowserPath",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "SetContentBrowserPath",
+          "statut_octobre": "INCONNU",
+          "reason": "Éditeur / Session / Logs",
+          "description": "motif: Failed to navigate content browser to '/Engine/BasicShapes': ended up at ''."
+        },
+        {
+          "key": "EditorAppToolset.SetEditorMode",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "SetEditorMode",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Activer le mode d'editeur specifie."
+        },
+        {
+          "key": "EditorAppToolset.SetShowFlag",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "SetShowFlag",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Activer/desactiver un indicateur d'affichage de moteur nomme sur le hublot actif de l'editeur de niveau (par ex."
+        },
+        {
+          "key": "EditorAppToolset.ShowNotification",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "ShowNotification",
+          "statut_octobre": "INCONNU",
+          "reason": "Éditeur / Session / Logs",
+          "description": "motif: Toast Slate : aucun outil ne relit l'UI, verification seulement si le message est journalise."
+        },
+        {
+          "key": "EditorAppToolset.WorldPosToScreenCoords",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "WorldPosToScreenCoords",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Convertir une position dans l'espace du monde en espace-ecran normalise base sur la camera du hublot de l'editeur."
+        },
+        {
+          "key": "LogsToolset.GetLogCategories",
+          "toolset_full": "EditorToolset.LogsToolset",
+          "tool": "GetLogCategories",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Renvoyer une liste triee des categories de journaux enregistrees."
+        },
+        {
+          "key": "LogsToolset.GetLogEntries",
+          "toolset_full": "EditorToolset.LogsToolset",
+          "tool": "GetLogEntries",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Renvoyer les entrees de journal du fichier de registre de la session actuelle."
+        },
+        {
+          "key": "LogsToolset.GetVerbosity",
+          "toolset_full": "EditorToolset.LogsToolset",
+          "tool": "GetVerbosity",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Renvoyer le niveau de verbosite actuel pour une categorie de journal."
+        },
+        {
+          "key": "LogsToolset.SetVerbosity",
+          "toolset_full": "EditorToolset.LogsToolset",
+          "tool": "SetVerbosity",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Definir le niveau de verbosite d'une categorie de journal."
+        },
+        {
+          "key": "NiagaraToolset_System.GetEmitterTopology",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "GetEmitterTopology",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Renvoyer la topologie complete de l'emetteur : quatre piles de scripts avec tous les modules et les entrees, references au moteur de rendu."
+        },
+        {
+          "key": "NiagaraToolset_System.GetModuleTopology",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "GetModuleTopology",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Renvoyer la topologie du module : les metadonnees et toutes les entrees (nom/type/visibilite uniquement, pas de valeurs)."
+        },
+        {
+          "key": "NiagaraToolset_System.GetScriptStackTopology",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "GetScriptStackTopology",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Renvoyer la topologie de la pile de scripts : tous les modules et leurs entrees dans l'ordre d'execution."
+        },
+        {
+          "key": "NiagaraToolset_System.GetStackInputTopology",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "GetStackInputTopology",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Renvoyer la topologie d'entree de pile : nom, type, visibilite, adaptabilite."
+        },
+        {
+          "key": "SceneTools.get_current_level",
+          "toolset_full": "editor_toolset.toolsets.scene.SceneTools",
+          "tool": "get_current_level",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Returns the path to the current level asset."
+        },
+        {
+          "key": "SessionToolset.GetClientLogEntries",
+          "toolset_full": "ValkyrieToolset.SessionToolset",
+          "tool": "GetClientLogEntries",
+          "statut_octobre": "INCONNU",
+          "reason": "Éditeur / Session / Logs",
+          "description": "erreur: No client log was found; start a play-in-client session first."
+        },
+        {
+          "key": "SessionToolset.GetGameState",
+          "toolset_full": "ValkyrieToolset.SessionToolset",
+          "tool": "GetGameState",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Get the state of the in-game match on the connected server."
+        },
+        {
+          "key": "SessionToolset.GetSessionStatus",
+          "toolset_full": "ValkyrieToolset.SessionToolset",
+          "tool": "GetSessionStatus",
+          "statut_octobre": "VERIFIE",
+          "reason": "Éditeur / Session / Logs",
+          "description": "Get the connection status of the play-in-client session."
+        },
+        {
+          "key": "ValkyriePythonToolset.IsPythonEnabledInUEFN",
+          "toolset_full": "ValkyrieToolset.ValkyriePythonToolset",
+          "tool": "IsPythonEnabledInUEFN",
+          "statut_octobre": "INCONNU",
+          "reason": "Éditeur / Session / Logs",
+          "description": "motif: Renvoie true, mais le bac a sable de ProgrammaticToolset.execute_tool_script n'expose que json, re, time, copy ..."
+        }
+      ]
+    },
+    "02_lecture_scene_relecture": {
+      "label": "Toutes phases · Lecture scène, Acteurs & Relecture (Preuves)",
+      "owner": "Scripts vérification & Validateurs",
+      "count": 53,
+      "tools": [
+        {
+          "key": "ActorTools.add_component",
+          "toolset_full": "editor_toolset.toolsets.actor.ActorTools",
+          "tool": "add_component",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Adds a component to an actor instance or blueprint."
+        },
+        {
+          "key": "ActorTools.diff",
+          "toolset_full": "editor_toolset.toolsets.actor.ActorTools",
+          "tool": "diff",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Returns a unified text diff between two actors."
+        },
+        {
+          "key": "ActorTools.get_actor_bounds",
+          "toolset_full": "editor_toolset.toolsets.actor.ActorTools",
+          "tool": "get_actor_bounds",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Returns the bounding box of an actor."
+        },
+        {
+          "key": "ActorTools.get_actor_transform",
+          "toolset_full": "editor_toolset.toolsets.actor.ActorTools",
+          "tool": "get_actor_transform",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Returns the position, rotation, and scale of an actor."
+        },
+        {
+          "key": "ActorTools.get_component_actor",
+          "toolset_full": "editor_toolset.toolsets.actor.ActorTools",
+          "tool": "get_component_actor",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Returns the actor that owns the specified component."
+        },
+        {
+          "key": "ActorTools.get_components",
+          "toolset_full": "editor_toolset.toolsets.actor.ActorTools",
+          "tool": "get_components",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Returns the components that an actor contains."
+        },
+        {
+          "key": "ActorTools.get_label",
+          "toolset_full": "editor_toolset.toolsets.actor.ActorTools",
+          "tool": "get_label",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Returns the actor's human friendly name as it appears in the editor."
+        },
+        {
+          "key": "ActorTools.get_parent_component",
+          "toolset_full": "editor_toolset.toolsets.actor.ActorTools",
+          "tool": "get_parent_component",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Returns the parent component that this component is attached to, if any."
+        },
+        {
+          "key": "ActorTools.get_root_component",
+          "toolset_full": "editor_toolset.toolsets.actor.ActorTools",
+          "tool": "get_root_component",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Returns the root component of an actor, if any."
+        },
+        {
+          "key": "ActorTools.get_tags",
+          "toolset_full": "editor_toolset.toolsets.actor.ActorTools",
+          "tool": "get_tags",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Returns the list of tags on an actor."
+        },
+        {
+          "key": "ActorTools.has_tag",
+          "toolset_full": "editor_toolset.toolsets.actor.ActorTools",
+          "tool": "has_tag",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Returns whether an actor has a specific tag."
+        },
+        {
+          "key": "ActorTools.look_at",
+          "toolset_full": "editor_toolset.toolsets.actor.ActorTools",
+          "tool": "look_at",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Rotates an actor so its forward vector points at a world-space position."
+        },
+        {
+          "key": "ActorTools.set_parent_component",
+          "toolset_full": "editor_toolset.toolsets.actor.ActorTools",
+          "tool": "set_parent_component",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Sets the parent for the specified scene component."
+        },
+        {
+          "key": "CurveTableTools.get_keys",
+          "toolset_full": "editor_toolset.toolsets.curve_table.CurveTableTools",
+          "tool": "get_keys",
+          "statut_octobre": "INCONNU",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Returns all keys for a row."
+        },
+        {
+          "key": "CurveTableTools.list_rows",
+          "toolset_full": "editor_toolset.toolsets.curve_table.CurveTableTools",
+          "tool": "list_rows",
+          "statut_octobre": "INCONNU",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Lists the names of all rows in the curve table."
+        },
+        {
+          "key": "DataTableTools.get_rows",
+          "toolset_full": "editor_toolset.toolsets.data_table.DataTableTools",
+          "tool": "get_rows",
+          "statut_octobre": "INCONNU",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Returns the column values for one or more rows as a JSON string."
+        },
+        {
+          "key": "DataTableTools.get_schema",
+          "toolset_full": "editor_toolset.toolsets.data_table.DataTableTools",
+          "tool": "get_schema",
+          "statut_octobre": "INCONNU",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Returns the column schema of the data table as a JSON string."
+        },
+        {
+          "key": "DataTableTools.list_rows",
+          "toolset_full": "editor_toolset.toolsets.data_table.DataTableTools",
+          "tool": "list_rows",
+          "statut_octobre": "INCONNU",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Lists the names of all rows in the data table."
+        },
+        {
+          "key": "EntityToolset.AddComponent",
+          "toolset_full": "ValkyrieToolset.EntityToolset",
+          "tool": "AddComponent",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Attach a component to a Verse entity."
+        },
+        {
+          "key": "EntityToolset.CreateEntity",
+          "toolset_full": "ValkyrieToolset.EntityToolset",
+          "tool": "CreateEntity",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Create a Verse entity in the current editor scene."
+        },
+        {
+          "key": "EntityToolset.FindEntities",
+          "toolset_full": "ValkyrieToolset.EntityToolset",
+          "tool": "FindEntities",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Find Verse entities in the current editor scene, optionally scoped and filtered."
+        },
+        {
+          "key": "EntityToolset.GetComponentProperty",
+          "toolset_full": "ValkyrieToolset.EntityToolset",
+          "tool": "GetComponentProperty",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Read a component's editable property value, by its friendly Verse name."
+        },
+        {
+          "key": "EntityToolset.GetComponents",
+          "toolset_full": "ValkyrieToolset.EntityToolset",
+          "tool": "GetComponents",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "List the components attached to a Verse entity."
+        },
+        {
+          "key": "EntityToolset.GetEntityTransform",
+          "toolset_full": "ValkyrieToolset.EntityToolset",
+          "tool": "GetEntityTransform",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Get a Verse entity's world transform."
+        },
+        {
+          "key": "EntityToolset.ListComponentClasses",
+          "toolset_full": "ValkyrieToolset.EntityToolset",
+          "tool": "ListComponentClasses",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "List the concrete Verse component classes that can be attached (verse::component subclasses), optionally filtered."
+        },
+        {
+          "key": "EntityToolset.ListComponentProperties",
+          "toolset_full": "ValkyrieToolset.EntityToolset",
+          "tool": "ListComponentProperties",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "List a Verse component's editable properties."
+        },
+        {
+          "key": "EntityToolset.ListEntityClasses",
+          "toolset_full": "ValkyrieToolset.EntityToolset",
+          "tool": "ListEntityClasses",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "List the concrete Verse entity classes that can be instantiated (verse::entity subclasses), optionally filtered."
+        },
+        {
+          "key": "EntityToolset.SetComponentProperty",
+          "toolset_full": "ValkyrieToolset.EntityToolset",
+          "tool": "SetComponentProperty",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Write one property on a component, by its friendly Verse name."
+        },
+        {
+          "key": "EntityToolset.SetEntityTransform",
+          "toolset_full": "ValkyrieToolset.EntityToolset",
+          "tool": "SetEntityTransform",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Set a Verse entity's world transform (adds a transform component if it has none)."
+        },
+        {
+          "key": "MVVMToolset.ListBindableWidgetProperties",
+          "toolset_full": "MVVMToolset.MVVMToolset",
+          "tool": "ListBindableWidgetProperties",
+          "statut_octobre": "INCONNU",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Repertorier les chemins de proprietes pouvant etre lies sur un widget (candidats comme source/destination de liaison)."
+        },
+        {
+          "key": "ObjectTools.get_class",
+          "toolset_full": "editor_toolset.toolsets.object.ObjectTools",
+          "tool": "get_class",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Returns the class of an Unreal object."
+        },
+        {
+          "key": "ObjectTools.get_properties",
+          "toolset_full": "editor_toolset.toolsets.object.ObjectTools",
+          "tool": "get_properties",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Returns the values of one or more properties on an object."
+        },
+        {
+          "key": "ObjectTools.list_properties",
+          "toolset_full": "editor_toolset.toolsets.object.ObjectTools",
+          "tool": "list_properties",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Returns a list of properties that are on the specified object."
+        },
+        {
+          "key": "ObjectTools.reset_properties",
+          "toolset_full": "editor_toolset.toolsets.object.ObjectTools",
+          "tool": "reset_properties",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Resets one or more properties on an object to their default values, removing any per-instance overrides."
+        },
+        {
+          "key": "ObjectTools.search_subclasses",
+          "toolset_full": "editor_toolset.toolsets.object.ObjectTools",
+          "tool": "search_subclasses",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Finds all subclasses of a given class."
+        },
+        {
+          "key": "ObjectTools.set_properties",
+          "toolset_full": "editor_toolset.toolsets.object.ObjectTools",
+          "tool": "set_properties",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Sets the values of properties on an object."
+        },
+        {
+          "key": "ProgrammaticToolset.get_execution_environment",
+          "toolset_full": "editor_toolset.toolsets.programmatic.ProgrammaticToolset",
+          "tool": "get_execution_environment",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Get details about execution environment."
+        },
+        {
+          "key": "SceneTools.add_actors_to_data_layer",
+          "toolset_full": "editor_toolset.toolsets.scene.SceneTools",
+          "tool": "add_actors_to_data_layer",
+          "statut_octobre": "INCONNU",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Adds actors to a data layer, creating its instance in the current world if it has none yet."
+        },
+        {
+          "key": "SceneTools.diff",
+          "toolset_full": "editor_toolset.toolsets.scene.SceneTools",
+          "tool": "diff",
+          "statut_octobre": "INCONNU",
+          "reason": "Lecture scène / Propriétés",
+          "description": "erreur: SceneTools.diff: level (World) diff is not yet supported: /d2c00ace-96a8-49df-b878-4900ea8ef303/MCP_TestLevel"
+        },
+        {
+          "key": "SceneTools.find_actors",
+          "toolset_full": "editor_toolset.toolsets.scene.SceneTools",
+          "tool": "find_actors",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Searches the scene for actors that match specific criteria."
+        },
+        {
+          "key": "SceneTools.get_actor_asset_path",
+          "toolset_full": "editor_toolset.toolsets.scene.SceneTools",
+          "tool": "get_actor_asset_path",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Returns the content path that identifies this actor on disk."
+        },
+        {
+          "key": "SceneTools.get_actors_in_data_layer",
+          "toolset_full": "editor_toolset.toolsets.scene.SceneTools",
+          "tool": "get_actors_in_data_layer",
+          "statut_octobre": "INCONNU",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Returns descriptors for the loaded actors assigned to a data layer."
+        },
+        {
+          "key": "SceneTools.get_actors_in_folder",
+          "toolset_full": "editor_toolset.toolsets.scene.SceneTools",
+          "tool": "get_actors_in_folder",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Returns descriptors for the actors in the specified outliner folder."
+        },
+        {
+          "key": "SceneTools.get_collision_channels",
+          "toolset_full": "editor_toolset.toolsets.scene.SceneTools",
+          "tool": "get_collision_channels",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Returns all available collision channels for use with find_actors."
+        },
+        {
+          "key": "SceneTools.get_data_layers",
+          "toolset_full": "editor_toolset.toolsets.scene.SceneTools",
+          "tool": "get_data_layers",
+          "statut_octobre": "INCONNU",
+          "reason": "Lecture scène / Propriétés",
+          "description": "motif: aucun outil de lecture independant des data layers"
+        },
+        {
+          "key": "SceneTools.get_folders",
+          "toolset_full": "editor_toolset.toolsets.scene.SceneTools",
+          "tool": "get_folders",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Returns all folder paths currently in use in the outliner."
+        },
+        {
+          "key": "SceneTools.is_actor_hidden",
+          "toolset_full": "editor_toolset.toolsets.scene.SceneTools",
+          "tool": "is_actor_hidden",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Returns whether the actor is hidden in the editor viewport and outliner."
+        },
+        {
+          "key": "SceneTools.load_actors",
+          "toolset_full": "editor_toolset.toolsets.scene.SceneTools",
+          "tool": "load_actors",
+          "statut_octobre": "INCONNU",
+          "reason": "Lecture scène / Propriétés",
+          "description": "motif: non execute : les seuls acteurs modifiables (MCPTEST_*) ne sont jamais sauvegardes (Save interdit) ; decharger un ..."
+        },
+        {
+          "key": "SceneTools.replace_actors_with_asset",
+          "toolset_full": "editor_toolset.toolsets.scene.SceneTools",
+          "tool": "replace_actors_with_asset",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Replaces actors in the scene with new actors created from an asset (e.g."
+        },
+        {
+          "key": "SceneTools.replace_actors_with_class",
+          "toolset_full": "editor_toolset.toolsets.scene.SceneTools",
+          "tool": "replace_actors_with_class",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Replaces actors in the scene with new instances of a native Actor class, matching the editor's \"Replace Selected Actors With...\" command."
+        },
+        {
+          "key": "SceneTools.set_actor_hidden",
+          "toolset_full": "editor_toolset.toolsets.scene.SceneTools",
+          "tool": "set_actor_hidden",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Shows or hides the actor in the editor viewport and outliner."
+        },
+        {
+          "key": "SceneTools.trace_world",
+          "toolset_full": "editor_toolset.toolsets.scene.SceneTools",
+          "tool": "trace_world",
+          "statut_octobre": "VERIFIE",
+          "reason": "Lecture scène / Propriétés",
+          "description": "Traces a line through the world and returns the distance to the first hit."
+        },
+        {
+          "key": "SceneTools.unload_actors",
+          "toolset_full": "editor_toolset.toolsets.scene.SceneTools",
+          "tool": "unload_actors",
+          "statut_octobre": "INCONNU",
+          "reason": "Lecture scène / Propriétés",
+          "description": "motif: non execute : les seuls acteurs modifiables (MCPTEST_*) ne sont jamais sauvegardes (Save interdit) ; decharger un ..."
+        }
+      ]
+    },
+    "03_pose_geometrie_graybox": {
+      "label": "Phase 3/4 · Pose géométrie, Primitives & Transforms (Graybox)",
+      "owner": "Outbox / Scripts pose",
+      "count": 9,
+      "tools": [
+        {
+          "key": "ActorTools.add_tag",
+          "toolset_full": "editor_toolset.toolsets.actor.ActorTools",
+          "tool": "add_tag",
+          "statut_octobre": "VERIFIE",
+          "reason": "Pose primitive / Transform",
+          "description": "Adds a tag to an actor."
+        },
+        {
+          "key": "ActorTools.set_actor_transform",
+          "toolset_full": "editor_toolset.toolsets.actor.ActorTools",
+          "tool": "set_actor_transform",
+          "statut_octobre": "VERIFIE",
+          "reason": "Pose primitive / Transform",
+          "description": "Updates the position, rotation, and/or scale of an actor."
+        },
+        {
+          "key": "ActorTools.set_label",
+          "toolset_full": "editor_toolset.toolsets.actor.ActorTools",
+          "tool": "set_label",
+          "statut_octobre": "VERIFIE",
+          "reason": "Pose primitive / Transform",
+          "description": "Sets the human-friendly name of the actor."
+        },
+        {
+          "key": "PrimitiveTools.add_cone",
+          "toolset_full": "editor_toolset.toolsets.primitive.PrimitiveTools",
+          "tool": "add_cone",
+          "statut_octobre": "VERIFIE",
+          "reason": "Pose primitive / Transform",
+          "description": "Adds a cone-shaped StaticMeshComponent to an actor."
+        },
+        {
+          "key": "PrimitiveTools.add_cube",
+          "toolset_full": "editor_toolset.toolsets.primitive.PrimitiveTools",
+          "tool": "add_cube",
+          "statut_octobre": "VERIFIE",
+          "reason": "Pose primitive / Transform",
+          "description": "Adds a cube-shaped StaticMeshComponent to an actor."
+        },
+        {
+          "key": "PrimitiveTools.add_cylinder",
+          "toolset_full": "editor_toolset.toolsets.primitive.PrimitiveTools",
+          "tool": "add_cylinder",
+          "statut_octobre": "VERIFIE",
+          "reason": "Pose primitive / Transform",
+          "description": "Adds a cylinder-shaped StaticMeshComponent to an actor."
+        },
+        {
+          "key": "PrimitiveTools.add_sphere",
+          "toolset_full": "editor_toolset.toolsets.primitive.PrimitiveTools",
+          "tool": "add_sphere",
+          "statut_octobre": "VERIFIE",
+          "reason": "Pose primitive / Transform",
+          "description": "Adds a sphere-shaped StaticMeshComponent to an actor."
+        },
+        {
+          "key": "SceneTools.add_to_scene_from_class",
+          "toolset_full": "editor_toolset.toolsets.scene.SceneTools",
+          "tool": "add_to_scene_from_class",
+          "statut_octobre": "VERIFIE",
+          "reason": "Pose primitive / Transform",
+          "description": "Creates a new instance of the specified object at the specified transform."
+        },
+        {
+          "key": "SceneTools.set_actor_folder",
+          "toolset_full": "editor_toolset.toolsets.scene.SceneTools",
+          "tool": "set_actor_folder",
+          "statut_octobre": "VERIFIE",
+          "reason": "Pose primitive / Transform",
+          "description": "Assigns an actor to the specified folder in the outliner."
+        }
+      ]
+    },
+    "04_assets_catalogue_import": {
+      "label": "Phase 5 · Catalogue Fortnite/Fab, Pose d'assets & Import 3D/Textures",
+      "owner": "Outbox / Phase 5 Vrais objets",
+      "count": 37,
+      "tools": [
+        {
+          "key": "AssetTools.exists",
+          "toolset_full": "editor_toolset.toolsets.asset.AssetTools",
+          "tool": "exists",
+          "statut_octobre": "VERIFIE",
+          "reason": "Catalogue / Import 3D",
+          "description": "Determines if a folder or asset exists."
+        },
+        {
+          "key": "AssetTools.find_assets",
+          "toolset_full": "editor_toolset.toolsets.asset.AssetTools",
+          "tool": "find_assets",
+          "statut_octobre": "VERIFIE",
+          "reason": "Catalogue / Import 3D",
+          "description": "Searches the project for assets that match specific criteria."
+        },
+        {
+          "key": "AssetTools.get_asset_class",
+          "toolset_full": "editor_toolset.toolsets.asset.AssetTools",
+          "tool": "get_asset_class",
+          "statut_octobre": "VERIFIE",
+          "reason": "Catalogue / Import 3D",
+          "description": "Gets the class of an asset."
+        },
+        {
+          "key": "AssetTools.get_asset_tags",
+          "toolset_full": "editor_toolset.toolsets.asset.AssetTools",
+          "tool": "get_asset_tags",
+          "statut_octobre": "VERIFIE",
+          "reason": "Catalogue / Import 3D",
+          "description": "Gets the asset registry tags for an asset."
+        },
+        {
+          "key": "AssetTools.get_dependencies",
+          "toolset_full": "editor_toolset.toolsets.asset.AssetTools",
+          "tool": "get_dependencies",
+          "statut_octobre": "VERIFIE",
+          "reason": "Catalogue / Import 3D",
+          "description": "Lists assets that the specified asset depends on."
+        },
+        {
+          "key": "AssetTools.get_metadata_tags",
+          "toolset_full": "editor_toolset.toolsets.asset.AssetTools",
+          "tool": "get_metadata_tags",
+          "statut_octobre": "INCONNU",
+          "reason": "Catalogue / Import 3D",
+          "description": "Gets the metadata tags for an asset."
+        },
+        {
+          "key": "AssetTools.get_referencers",
+          "toolset_full": "editor_toolset.toolsets.asset.AssetTools",
+          "tool": "get_referencers",
+          "statut_octobre": "VERIFIE",
+          "reason": "Catalogue / Import 3D",
+          "description": "Lists assets that reference the specified asset."
+        },
+        {
+          "key": "AssetTools.list_folders",
+          "toolset_full": "editor_toolset.toolsets.asset.AssetTools",
+          "tool": "list_folders",
+          "statut_octobre": "VERIFIE",
+          "reason": "Catalogue / Import 3D",
+          "description": "Lists the folders contained within a folder."
+        },
+        {
+          "key": "AssetTools.load_asset",
+          "toolset_full": "editor_toolset.toolsets.asset.AssetTools",
+          "tool": "load_asset",
+          "statut_octobre": "VERIFIE",
+          "reason": "Catalogue / Import 3D",
+          "description": "Loads an asset from the project."
+        },
+        {
+          "key": "NiagaraToolset_Assets.FindNiagaraScripts",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_Assets",
+          "tool": "FindNiagaraScripts",
+          "statut_octobre": "INCONNU",
+          "reason": "Catalogue / Import 3D",
+          "description": "erreur: 3 AssetData renvoyes, 3 vides ({}) : serialisation des AssetData cassee"
+        },
+        {
+          "key": "NiagaraToolset_Assets.GetAssetDiscoveryInfo",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_Assets",
+          "tool": "GetAssetDiscoveryInfo",
+          "statut_octobre": "INCONNU",
+          "reason": "Catalogue / Import 3D",
+          "description": "motif: Renvoie [] (aucun groupe de decouverte) ; rien a recouper."
+        },
+        {
+          "key": "NiagaraToolset_Assets.GetNiagaraScriptDigest",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_Assets",
+          "tool": "GetNiagaraScriptDigest",
+          "statut_octobre": "VERIFIE",
+          "reason": "Catalogue / Import 3D",
+          "description": "Renvoie les metadonnees de balise du registre des ressources decodees pour une ressource de script Niagara."
+        },
+        {
+          "key": "PhysicsAssetToolset.GetBodyMassScale",
+          "toolset_full": "PhysicsToolsets.PhysicsAssetToolset",
+          "tool": "GetBodyMassScale",
+          "statut_octobre": "INCONNU",
+          "reason": "Catalogue / Import 3D",
+          "description": "Renvoyer le multiplicateur d'echelle de masse du corps donne."
+        },
+        {
+          "key": "PhysicsAssetToolset.GetBodyNames",
+          "toolset_full": "PhysicsToolsets.PhysicsAssetToolset",
+          "tool": "GetBodyNames",
+          "statut_octobre": "VERIFIE",
+          "reason": "Catalogue / Import 3D",
+          "description": "Renvoyer le nom de l'os pour chaque corps rigide dans une ressource physique."
+        },
+        {
+          "key": "PhysicsAssetToolset.GetBodyPhysicsMode",
+          "toolset_full": "PhysicsToolsets.PhysicsAssetToolset",
+          "tool": "GetBodyPhysicsMode",
+          "statut_octobre": "INCONNU",
+          "reason": "Catalogue / Import 3D",
+          "description": "Renvoyer le mode de simulation physique pour le corps donne."
+        },
+        {
+          "key": "PhysicsAssetToolset.GetBodyShapes",
+          "toolset_full": "PhysicsToolsets.PhysicsAssetToolset",
+          "tool": "GetBodyShapes",
+          "statut_octobre": "INCONNU",
+          "reason": "Catalogue / Import 3D",
+          "description": "Renvoyer toutes les formes de collision attribuees a un corps."
+        },
+        {
+          "key": "PhysicsAssetToolset.GetConstraints",
+          "toolset_full": "PhysicsToolsets.PhysicsAssetToolset",
+          "tool": "GetConstraints",
+          "statut_octobre": "VERIFIE",
+          "reason": "Catalogue / Import 3D",
+          "description": "Renvoyer toutes les contraintes de la ressource physique avec leurs limites angulaires actuelles."
+        },
+        {
+          "key": "SceneTools.add_to_scene_from_asset",
+          "toolset_full": "editor_toolset.toolsets.scene.SceneTools",
+          "tool": "add_to_scene_from_asset",
+          "statut_octobre": "VERIFIE",
+          "reason": "Catalogue / Import 3D",
+          "description": "Creates a new actor in the scene from an asset."
+        },
+        {
+          "key": "SkeletalMeshTools.get_bone_children",
+          "toolset_full": "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools",
+          "tool": "get_bone_children",
+          "statut_octobre": "VERIFIE",
+          "reason": "Catalogue / Import 3D",
+          "description": "Returns the direct children of a bone."
+        },
+        {
+          "key": "SkeletalMeshTools.get_bone_names",
+          "toolset_full": "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools",
+          "tool": "get_bone_names",
+          "statut_octobre": "VERIFIE",
+          "reason": "Catalogue / Import 3D",
+          "description": "Returns the names of all bones in a skeletal mesh in hierarchy order."
+        },
+        {
+          "key": "SkeletalMeshTools.get_bone_parent",
+          "toolset_full": "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools",
+          "tool": "get_bone_parent",
+          "statut_octobre": "VERIFIE",
+          "reason": "Catalogue / Import 3D",
+          "description": "Returns the name of a bone's parent, or an empty string for the root bone."
+        },
+        {
+          "key": "SkeletalMeshTools.get_bounds",
+          "toolset_full": "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools",
+          "tool": "get_bounds",
+          "statut_octobre": "INCONNU",
+          "reason": "Catalogue / Import 3D",
+          "description": "Returns the local-space bounding volume of a skeletal mesh."
+        },
+        {
+          "key": "SkeletalMeshTools.get_lod_count",
+          "toolset_full": "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools",
+          "tool": "get_lod_count",
+          "statut_octobre": "VERIFIE",
+          "reason": "Catalogue / Import 3D",
+          "description": "Returns the number of LODs in a skeletal mesh asset."
+        },
+        {
+          "key": "SkeletalMeshTools.get_morph_target_names",
+          "toolset_full": "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools",
+          "tool": "get_morph_target_names",
+          "statut_octobre": "VERIFIE",
+          "reason": "Catalogue / Import 3D",
+          "description": "Returns the names of all morph targets on a skeletal mesh."
+        },
+        {
+          "key": "SkeletalMeshTools.get_physics_asset",
+          "toolset_full": "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools",
+          "tool": "get_physics_asset",
+          "statut_octobre": "VERIFIE",
+          "reason": "Catalogue / Import 3D",
+          "description": "Returns the physics asset assigned to a skeletal mesh."
+        },
+        {
+          "key": "SkeletalMeshTools.get_section_count",
+          "toolset_full": "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools",
+          "tool": "get_section_count",
+          "statut_octobre": "INCONNU",
+          "reason": "Catalogue / Import 3D",
+          "description": "Returns the number of sections in a specific LOD of a skeletal mesh."
+        },
+        {
+          "key": "SkeletalMeshTools.get_skeleton",
+          "toolset_full": "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools",
+          "tool": "get_skeleton",
+          "statut_octobre": "VERIFIE",
+          "reason": "Catalogue / Import 3D",
+          "description": "Returns the skeleton asset associated with a skeletal mesh."
+        },
+        {
+          "key": "SkeletalMeshTools.get_socket_bone",
+          "toolset_full": "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools",
+          "tool": "get_socket_bone",
+          "statut_octobre": "VERIFIE",
+          "reason": "Catalogue / Import 3D",
+          "description": "Returns the name of the bone that a socket is attached to."
+        },
+        {
+          "key": "SkeletalMeshTools.get_socket_names",
+          "toolset_full": "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools",
+          "tool": "get_socket_names",
+          "statut_octobre": "VERIFIE",
+          "reason": "Catalogue / Import 3D",
+          "description": "Returns the names of all sockets on a skeletal mesh."
+        },
+        {
+          "key": "SkeletalMeshTools.get_socket_transform",
+          "toolset_full": "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools",
+          "tool": "get_socket_transform",
+          "statut_octobre": "INCONNU",
+          "reason": "Catalogue / Import 3D",
+          "description": "Returns the local transform of a socket relative to its parent bone."
+        },
+        {
+          "key": "SkeletalMeshTools.get_vertex_count",
+          "toolset_full": "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools",
+          "tool": "get_vertex_count",
+          "statut_octobre": "VERIFIE",
+          "reason": "Catalogue / Import 3D",
+          "description": "Returns the number of vertices in a specific LOD of a skeletal mesh."
+        },
+        {
+          "key": "StaticMeshTools.get_bounds",
+          "toolset_full": "editor_toolset.toolsets.static_mesh.StaticMeshTools",
+          "tool": "get_bounds",
+          "statut_octobre": "VERIFIE",
+          "reason": "Catalogue / Import 3D",
+          "description": "Returns the local-space bounding box of a static mesh."
+        },
+        {
+          "key": "StaticMeshTools.get_lod_count",
+          "toolset_full": "editor_toolset.toolsets.static_mesh.StaticMeshTools",
+          "tool": "get_lod_count",
+          "statut_octobre": "INCONNU",
+          "reason": "Catalogue / Import 3D",
+          "description": "erreur: renvoie 0 alors que AssetTools.get_asset_tags(Cube).LODs = \"1\""
+        },
+        {
+          "key": "StaticMeshTools.get_lod_thresholds",
+          "toolset_full": "editor_toolset.toolsets.static_mesh.StaticMeshTools",
+          "tool": "get_lod_thresholds",
+          "statut_octobre": "INCONNU",
+          "reason": "Catalogue / Import 3D",
+          "description": "Returns the screen-size thresholds at which each LOD becomes active."
+        },
+        {
+          "key": "StaticMeshTools.get_triangle_count",
+          "toolset_full": "editor_toolset.toolsets.static_mesh.StaticMeshTools",
+          "tool": "get_triangle_count",
+          "statut_octobre": "INCONNU",
+          "reason": "Catalogue / Import 3D",
+          "description": "erreur: LOD index 0 is out of range."
+        },
+        {
+          "key": "StaticMeshTools.get_vertex_count",
+          "toolset_full": "editor_toolset.toolsets.static_mesh.StaticMeshTools",
+          "tool": "get_vertex_count",
+          "statut_octobre": "INCONNU",
+          "reason": "Catalogue / Import 3D",
+          "description": "erreur: LOD index 0 is out of range."
+        },
+        {
+          "key": "StaticMeshTools.is_nanite_enabled",
+          "toolset_full": "editor_toolset.toolsets.static_mesh.StaticMeshTools",
+          "tool": "is_nanite_enabled",
+          "statut_octobre": "INCONNU",
+          "reason": "Catalogue / Import 3D",
+          "description": "erreur: renvoie false alors que AssetTools.get_asset_tags(Cube).NaniteEnabled = \"True\""
+        }
+      ]
+    },
+    "05_devices_gameplay": {
+      "label": "Phase 2A/3/5 · Appareils UEFN (Devices) & Câblage Gameplay",
+      "owner": "Game Designer / Outbox",
+      "count": 8,
+      "tools": [
+        {
+          "key": "DeviceToolset.AddEventBinding",
+          "toolset_full": "ValkyrieToolset.DeviceToolset",
+          "tool": "AddEventBinding",
+          "statut_octobre": "VERIFIE",
+          "reason": "Appareils UEFN",
+          "description": "Bind a source device's event to a target device's function so the event triggers it (idempotent - re-binding the same pair is a no-op)."
+        },
+        {
+          "key": "DeviceToolset.GetBindingOptions",
+          "toolset_full": "ValkyrieToolset.DeviceToolset",
+          "tool": "GetBindingOptions",
+          "statut_octobre": "VERIFIE",
+          "reason": "Appareils UEFN",
+          "description": "Get the source events and target functions a device exposes for binding."
+        },
+        {
+          "key": "DeviceToolset.GetDeviceProperties",
+          "toolset_full": "ValkyrieToolset.DeviceToolset",
+          "tool": "GetDeviceProperties",
+          "statut_octobre": "INCONNU",
+          "reason": "Appareils UEFN",
+          "description": "motif: Exige un creative_device Verse."
+        },
+        {
+          "key": "DeviceToolset.ListDeviceAssets",
+          "toolset_full": "ValkyrieToolset.DeviceToolset",
+          "tool": "ListDeviceAssets",
+          "statut_octobre": "VERIFIE",
+          "reason": "Appareils UEFN",
+          "description": "List the project's placeable Creative devices - classic (Blueprint) and Verse (creative_device)."
+        },
+        {
+          "key": "DeviceToolset.ListDeviceProperties",
+          "toolset_full": "ValkyrieToolset.DeviceToolset",
+          "tool": "ListDeviceProperties",
+          "statut_octobre": "INCONNU",
+          "reason": "Appareils UEFN",
+          "description": "motif: Exige un creative_device Verse."
+        },
+        {
+          "key": "DeviceToolset.ListEventBindings",
+          "toolset_full": "ValkyrieToolset.DeviceToolset",
+          "tool": "ListEventBindings",
+          "statut_octobre": "VERIFIE",
+          "reason": "Appareils UEFN",
+          "description": "List the event bindings currently wired into a device's target functions."
+        },
+        {
+          "key": "DeviceToolset.PlaceDevice",
+          "toolset_full": "ValkyrieToolset.DeviceToolset",
+          "tool": "PlaceDevice",
+          "statut_octobre": "VERIFIE",
+          "reason": "Appareils UEFN",
+          "description": "Place a catalog device (classic or Verse) into the level."
+        },
+        {
+          "key": "DeviceToolset.SetDeviceProperty",
+          "toolset_full": "ValkyrieToolset.DeviceToolset",
+          "tool": "SetDeviceProperty",
+          "statut_octobre": "INCONNU",
+          "reason": "Appareils UEFN",
+          "description": "motif: Exige un creative_device Verse."
+        }
+      ]
+    },
+    "06_verse_code_build": {
+      "label": "Phase 2A/3/5/7 · Code Verse, Compilation & Editables",
+      "owner": "Programmeur Verse / Scripts",
+      "count": 6,
+      "tools": [
+        {
+          "key": "VerseFieldsToolset.GetSupportedVerseFieldTypes",
+          "toolset_full": "VerseFieldsToolset.VerseFieldsToolset",
+          "tool": "GetSupportedVerseFieldTypes",
+          "statut_octobre": "INCONNU",
+          "reason": "Toolset Verse",
+          "description": "Accepted Spec.Type / Spec.EventParameterTypes values."
+        },
+        {
+          "key": "VerseFieldsToolset.ListVerseFields",
+          "toolset_full": "VerseFieldsToolset.VerseFieldsToolset",
+          "tool": "ListVerseFields",
+          "statut_octobre": "INCONNU",
+          "reason": "Toolset Verse",
+          "description": "Lists the Verse-authored fields on a Widget Blueprint."
+        },
+        {
+          "key": "VerseToolset.BuildAll",
+          "toolset_full": "ValkyrieToolset.VerseToolset",
+          "tool": "BuildAll",
+          "statut_octobre": "VERIFIE",
+          "reason": "Toolset Verse",
+          "description": "Compile all Verse code in the project."
+        },
+        {
+          "key": "VerseToolset.Grep",
+          "toolset_full": "ValkyrieToolset.VerseToolset",
+          "tool": "Grep",
+          "statut_octobre": "VERIFIE",
+          "reason": "Toolset Verse",
+          "description": "Search .verse files for a pattern."
+        },
+        {
+          "key": "VerseToolset.ListFiles",
+          "toolset_full": "ValkyrieToolset.VerseToolset",
+          "tool": "ListFiles",
+          "statut_octobre": "VERIFIE",
+          "reason": "Toolset Verse",
+          "description": "List a directory's .verse files and subdirectories (other files are omitted)."
+        },
+        {
+          "key": "VerseToolset.ReadFile",
+          "toolset_full": "ValkyrieToolset.VerseToolset",
+          "tool": "ReadFile",
+          "statut_octobre": "VERIFIE",
+          "reason": "Toolset Verse",
+          "description": "Read a .verse file."
+        }
+      ]
+    },
+    "07_materiaux_lumiere_captures": {
+      "label": "Phase 6/7 · Matériaux, Lumière, Caméra & Captures visuelles",
+      "owner": "DA / Critique / Finitions",
+      "count": 30,
+      "tools": [
+        {
+          "key": "EditorAppToolset.CaptureAssetImage",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "CaptureAssetImage",
+          "statut_octobre": "VERIFIE",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Rendre une vignette pour la ressource specifiee (par ex."
+        },
+        {
+          "key": "EditorAppToolset.CaptureEditorImage",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "CaptureEditorImage",
+          "statut_octobre": "VERIFIE",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Capturer une image de toute l'application de l'editeur telle que l'utilisateur la voit."
+        },
+        {
+          "key": "EditorAppToolset.CaptureViewport",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "CaptureViewport",
+          "statut_octobre": "VERIFIE",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Capturer le hublot de niveau avec des annotations facultatives."
+        },
+        {
+          "key": "EditorAppToolset.GetCameraTransform",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "GetCameraTransform",
+          "statut_octobre": "VERIFIE",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Renvoyer la position et la rotation de la camera du hublot de niveau."
+        },
+        {
+          "key": "EditorAppToolset.SetCameraTransform",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "SetCameraTransform",
+          "statut_octobre": "VERIFIE",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Definir la position et la rotation de la camera du hublot de niveau."
+        },
+        {
+          "key": "EditorAppToolset.SetViewportViewMode",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "SetViewportViewMode",
+          "statut_octobre": "VERIFIE",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Definir le mode d'affichage du hublot actif de l'editeur de niveau (par ex."
+        },
+        {
+          "key": "MaterialInstanceTools.diff",
+          "toolset_full": "editor_toolset.toolsets.material_instance.MaterialInstanceTools",
+          "tool": "diff",
+          "statut_octobre": "INCONNU",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Returns a unified text diff between two MaterialInstanceConstant assets."
+        },
+        {
+          "key": "MaterialInstanceTools.get_scalar_parameter",
+          "toolset_full": "editor_toolset.toolsets.material_instance.MaterialInstanceTools",
+          "tool": "get_scalar_parameter",
+          "statut_octobre": "VERIFIE",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Gets the current value of a scalar parameter on a material instance."
+        },
+        {
+          "key": "MaterialInstanceTools.get_static_switch_parameter",
+          "toolset_full": "editor_toolset.toolsets.material_instance.MaterialInstanceTools",
+          "tool": "get_static_switch_parameter",
+          "statut_octobre": "INCONNU",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Gets the value of a static switch parameter on a material instance."
+        },
+        {
+          "key": "MaterialInstanceTools.get_texture_parameter",
+          "toolset_full": "editor_toolset.toolsets.material_instance.MaterialInstanceTools",
+          "tool": "get_texture_parameter",
+          "statut_octobre": "INCONNU",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Gets the texture assigned to a texture parameter on a material instance."
+        },
+        {
+          "key": "MaterialInstanceTools.get_vector_parameter",
+          "toolset_full": "editor_toolset.toolsets.material_instance.MaterialInstanceTools",
+          "tool": "get_vector_parameter",
+          "statut_octobre": "VERIFIE",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Gets the current value of a vector parameter on a material instance."
+        },
+        {
+          "key": "MaterialInstanceTools.list_parameters",
+          "toolset_full": "editor_toolset.toolsets.material_instance.MaterialInstanceTools",
+          "tool": "list_parameters",
+          "statut_octobre": "VERIFIE",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Returns all parameters exposed by a material or instance, with their names and types."
+        },
+        {
+          "key": "MaterialTools.diff_function",
+          "toolset_full": "editor_toolset.toolsets.material.MaterialTools",
+          "tool": "diff_function",
+          "statut_octobre": "VERIFIE",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Returns a unified text diff between two MaterialFunction assets."
+        },
+        {
+          "key": "MaterialTools.diff_material",
+          "toolset_full": "editor_toolset.toolsets.material.MaterialTools",
+          "tool": "diff_material",
+          "statut_octobre": "VERIFIE",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Returns a unified text diff between two Material assets."
+        },
+        {
+          "key": "MaterialTools.get_expression_input_names",
+          "toolset_full": "editor_toolset.toolsets.material.MaterialTools",
+          "tool": "get_expression_input_names",
+          "statut_octobre": "VERIFIE",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Returns the names of all input pins on a material expression node."
+        },
+        {
+          "key": "MaterialTools.get_expression_inputs",
+          "toolset_full": "editor_toolset.toolsets.material.MaterialTools",
+          "tool": "get_expression_inputs",
+          "statut_octobre": "VERIFIE",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Returns the current wiring of each input pin on a material expression."
+        },
+        {
+          "key": "MaterialTools.get_expression_output_names",
+          "toolset_full": "editor_toolset.toolsets.material.MaterialTools",
+          "tool": "get_expression_output_names",
+          "statut_octobre": "VERIFIE",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Returns the names of all output pins on a material expression node."
+        },
+        {
+          "key": "MaterialTools.get_expressions",
+          "toolset_full": "editor_toolset.toolsets.material.MaterialTools",
+          "tool": "get_expressions",
+          "statut_octobre": "VERIFIE",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Returns all expression nodes in a Material or MaterialFunction graph."
+        },
+        {
+          "key": "MaterialTools.get_property_input",
+          "toolset_full": "editor_toolset.toolsets.material.MaterialTools",
+          "tool": "get_property_input",
+          "statut_octobre": "VERIFIE",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Returns the expression and output pin feeding a material output property."
+        },
+        {
+          "key": "MaterialTools.get_referencing_materials",
+          "toolset_full": "editor_toolset.toolsets.material.MaterialTools",
+          "tool": "get_referencing_materials",
+          "statut_octobre": "INCONNU",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "erreur: renvoie 242 objets AssetData vides ({}) pour SmoothCeil : serialisation cassee, aucun nom exploitable"
+        },
+        {
+          "key": "MaterialTools.get_statistics",
+          "toolset_full": "editor_toolset.toolsets.material.MaterialTools",
+          "tool": "get_statistics",
+          "statut_octobre": "INCONNU",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Returns compiled shader statistics for a Material or MaterialInstance on the current shader platform: instruction counts, texture-sample counts, and ..."
+        },
+        {
+          "key": "MaterialTools.list_expression_classes",
+          "toolset_full": "editor_toolset.toolsets.material.MaterialTools",
+          "tool": "list_expression_classes",
+          "statut_octobre": "VERIFIE",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Returns MaterialExpression subclasses valid for the given context."
+        },
+        {
+          "key": "MaterialTools.list_parameter_groups",
+          "toolset_full": "editor_toolset.toolsets.material.MaterialTools",
+          "tool": "list_parameter_groups",
+          "statut_octobre": "VERIFIE",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Returns the unique parameter group names defined in a Material or MaterialFunction."
+        },
+        {
+          "key": "SkeletalMeshTools.get_material",
+          "toolset_full": "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools",
+          "tool": "get_material",
+          "statut_octobre": "VERIFIE",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Returns the material assigned to a named slot on a skeletal mesh."
+        },
+        {
+          "key": "SkeletalMeshTools.get_material_slots",
+          "toolset_full": "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools",
+          "tool": "get_material_slots",
+          "statut_octobre": "VERIFIE",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Returns the names of all material slots in a skeletal mesh."
+        },
+        {
+          "key": "StaticMeshTools.get_material",
+          "toolset_full": "editor_toolset.toolsets.static_mesh.StaticMeshTools",
+          "tool": "get_material",
+          "statut_octobre": "VERIFIE",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Returns the material assigned to a named slot on a static mesh."
+        },
+        {
+          "key": "StaticMeshTools.get_material_slots",
+          "toolset_full": "editor_toolset.toolsets.static_mesh.StaticMeshTools",
+          "tool": "get_material_slots",
+          "statut_octobre": "VERIFIE",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Returns the names of all material slots in a static mesh."
+        },
+        {
+          "key": "TextureTools.export_png",
+          "toolset_full": "editor_toolset.toolsets.texture.TextureTools",
+          "tool": "export_png",
+          "statut_octobre": "VERIFIE",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Exports a Texture to a PNG file on disk."
+        },
+        {
+          "key": "TextureTools.get_size",
+          "toolset_full": "editor_toolset.toolsets.texture.TextureTools",
+          "tool": "get_size",
+          "statut_octobre": "VERIFIE",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Returns the dimensions of a Texture2D in pixels."
+        },
+        {
+          "key": "TextureTools.read_texture",
+          "toolset_full": "editor_toolset.toolsets.texture.TextureTools",
+          "tool": "read_texture",
+          "statut_octobre": "VERIFIE",
+          "reason": "Visuel / Caméra / Matériaux",
+          "description": "Reads a Texture and returns it as an image."
+        }
+      ]
+    },
+    "08_persistance_save_rollback": {
+      "label": "Toutes phases · Persistance (Save, is_dirty) & Rollback",
+      "owner": "Outbox / Sécurité",
+      "count": 2,
+      "tools": [
+        {
+          "key": "AssetTools.is_dirty",
+          "toolset_full": "editor_toolset.toolsets.asset.AssetTools",
+          "tool": "is_dirty",
+          "statut_octobre": "INCONNU",
+          "reason": "Sauvegarde / état dirty / rollback",
+          "description": "motif: Reverifie en phase 3 sur le package du niveau (avant/apres ecriture)."
+        },
+        {
+          "key": "SceneTools.remove_from_scene",
+          "toolset_full": "editor_toolset.toolsets.scene.SceneTools",
+          "tool": "remove_from_scene",
+          "statut_octobre": "VERIFIE",
+          "reason": "Sauvegarde / état dirty / rollback",
+          "description": "Deletes an actor from the scene."
+        }
+      ]
+    },
+    "09_memoire_perf_terrain": {
+      "label": "Phase 8 · Mémoire, Streaming, HLOD & Terrain (Landscape)",
+      "owner": "Optimisation / Audit",
+      "count": 0,
+      "tools": []
+    },
+    "10_dangereux_ou_interdits": {
+      "label": "BLOQUÉ · Outils dangereux / destructifs / interdits",
+      "owner": "Coupe-circuit (ne jamais appeler sans humain)",
+      "count": 149,
+      "tools": [
+        {
+          "key": "ActorTools.remove_component",
+          "toolset_full": "editor_toolset.toolsets.actor.ActorTools",
+          "tool": "remove_component",
+          "statut_octobre": "VERIFIE",
+          "reason": "Nom destructif/sensible",
+          "description": "Removes a component from an actor instance or blueprint."
+        },
+        {
+          "key": "ActorTools.remove_tag",
+          "toolset_full": "editor_toolset.toolsets.actor.ActorTools",
+          "tool": "remove_tag",
+          "statut_octobre": "VERIFIE",
+          "reason": "Nom destructif/sensible",
+          "description": "Removes a tag from an actor."
+        },
+        {
+          "key": "AssetTools.create_folder",
+          "toolset_full": "editor_toolset.toolsets.asset.AssetTools",
+          "tool": "create_folder",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Cree un dossier dans le Content Browser"
+        },
+        {
+          "key": "AssetTools.delete",
+          "toolset_full": "editor_toolset.toolsets.asset.AssetTools",
+          "tool": "delete",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Suppression d'asset/dossier dans le Content Browser"
+        },
+        {
+          "key": "AssetTools.duplicate",
+          "toolset_full": "editor_toolset.toolsets.asset.AssetTools",
+          "tool": "duplicate",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Cree des assets dans le Content Browser"
+        },
+        {
+          "key": "AssetTools.move",
+          "toolset_full": "editor_toolset.toolsets.asset.AssetTools",
+          "tool": "move",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Renommage/deplacement d'asset dans le Content Browser"
+        },
+        {
+          "key": "AssetTools.reload_asset",
+          "toolset_full": "editor_toolset.toolsets.asset.AssetTools",
+          "tool": "reload_asset",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Recharge depuis le disque en jetant les modifications non sauvegardees"
+        },
+        {
+          "key": "AssetTools.save_assets",
+          "toolset_full": "editor_toolset.toolsets.asset.AssetTools",
+          "tool": "save_assets",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Sauvegarde : interdit (regle 4)"
+        },
+        {
+          "key": "AssetTools.update_metadata_tags",
+          "toolset_full": "editor_toolset.toolsets.asset.AssetTools",
+          "tool": "update_metadata_tags",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie les metadonnees d'un asset du projet"
+        },
+        {
+          "key": "CurveTableTools.add_key",
+          "toolset_full": "editor_toolset.toolsets.curve_table.CurveTableTools",
+          "tool": "add_key",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset CurveTable"
+        },
+        {
+          "key": "CurveTableTools.add_row",
+          "toolset_full": "editor_toolset.toolsets.curve_table.CurveTableTools",
+          "tool": "add_row",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset CurveTable"
+        },
+        {
+          "key": "CurveTableTools.create",
+          "toolset_full": "editor_toolset.toolsets.curve_table.CurveTableTools",
+          "tool": "create",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Cree un asset dans le Content Browser"
+        },
+        {
+          "key": "CurveTableTools.import_file",
+          "toolset_full": "editor_toolset.toolsets.curve_table.CurveTableTools",
+          "tool": "import_file",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Importe un asset dans le Content Browser"
+        },
+        {
+          "key": "CurveTableTools.remove_row",
+          "toolset_full": "editor_toolset.toolsets.curve_table.CurveTableTools",
+          "tool": "remove_row",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset CurveTable"
+        },
+        {
+          "key": "CurveTableTools.rename_row",
+          "toolset_full": "editor_toolset.toolsets.curve_table.CurveTableTools",
+          "tool": "rename_row",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset CurveTable"
+        },
+        {
+          "key": "CurveTableTools.set_keys",
+          "toolset_full": "editor_toolset.toolsets.curve_table.CurveTableTools",
+          "tool": "set_keys",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset CurveTable"
+        },
+        {
+          "key": "DataTableTools.add_rows",
+          "toolset_full": "editor_toolset.toolsets.data_table.DataTableTools",
+          "tool": "add_rows",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset DataTable"
+        },
+        {
+          "key": "DataTableTools.create",
+          "toolset_full": "editor_toolset.toolsets.data_table.DataTableTools",
+          "tool": "create",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Cree un asset dans le Content Browser"
+        },
+        {
+          "key": "DataTableTools.import_file",
+          "toolset_full": "editor_toolset.toolsets.data_table.DataTableTools",
+          "tool": "import_file",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Importe un asset dans le Content Browser"
+        },
+        {
+          "key": "DataTableTools.remove_rows",
+          "toolset_full": "editor_toolset.toolsets.data_table.DataTableTools",
+          "tool": "remove_rows",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset DataTable"
+        },
+        {
+          "key": "DataTableTools.rename_rows",
+          "toolset_full": "editor_toolset.toolsets.data_table.DataTableTools",
+          "tool": "rename_rows",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset DataTable"
+        },
+        {
+          "key": "DataTableTools.set_rows",
+          "toolset_full": "editor_toolset.toolsets.data_table.DataTableTools",
+          "tool": "set_rows",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset DataTable"
+        },
+        {
+          "key": "DeviceToolset.RemoveEventBinding",
+          "toolset_full": "ValkyrieToolset.DeviceToolset",
+          "tool": "RemoveEventBinding",
+          "statut_octobre": "VERIFIE",
+          "reason": "Nom destructif/sensible",
+          "description": "Remove an event binding from a source device's event to a target device's function."
+        },
+        {
+          "key": "EditorAppToolset.DestroyCollection",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "DestroyCollection",
+          "statut_octobre": "VERIFIE",
+          "reason": "Nom destructif/sensible",
+          "description": "Supprimer la collection specifiee."
+        },
+        {
+          "key": "EditorAppToolset.RemoveAssetsFromCollection",
+          "toolset_full": "EditorToolset.EditorAppToolset",
+          "tool": "RemoveAssetsFromCollection",
+          "statut_octobre": "VERIFIE",
+          "reason": "Nom destructif/sensible",
+          "description": "Supprimer les ressources de la collection specifiee."
+        },
+        {
+          "key": "EntityToolset.DeleteEntity",
+          "toolset_full": "ValkyrieToolset.EntityToolset",
+          "tool": "DeleteEntity",
+          "statut_octobre": "INCONNU",
+          "reason": "Nom destructif/sensible",
+          "description": "erreur: Cannot delete the root entity."
+        },
+        {
+          "key": "EntityToolset.RemoveComponent",
+          "toolset_full": "ValkyrieToolset.EntityToolset",
+          "tool": "RemoveComponent",
+          "statut_octobre": "VERIFIE",
+          "reason": "Nom destructif/sensible",
+          "description": "Remove a component from a Verse entity."
+        },
+        {
+          "key": "MVVMToolset.AddViewModelProperty",
+          "toolset_full": "MVVMToolset.MVVMToolset",
+          "tool": "AddViewModelProperty",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset ViewModel"
+        },
+        {
+          "key": "MVVMToolset.AddViewModelToWidget",
+          "toolset_full": "MVVMToolset.MVVMToolset",
+          "tool": "AddViewModelToWidget",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset WidgetBlueprint"
+        },
+        {
+          "key": "MVVMToolset.CreateViewBinding",
+          "toolset_full": "MVVMToolset.MVVMToolset",
+          "tool": "CreateViewBinding",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset WidgetBlueprint"
+        },
+        {
+          "key": "MVVMToolset.CreateViewEventBinding",
+          "toolset_full": "MVVMToolset.MVVMToolset",
+          "tool": "CreateViewEventBinding",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset WidgetBlueprint"
+        },
+        {
+          "key": "MVVMToolset.FixupMVVMData",
+          "toolset_full": "MVVMToolset.MVVMToolset",
+          "tool": "FixupMVVMData",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Regenere les graphes d'un asset WidgetBlueprint"
+        },
+        {
+          "key": "MVVMToolset.RemoveWidgetViewBinding",
+          "toolset_full": "MVVMToolset.MVVMToolset",
+          "tool": "RemoveWidgetViewBinding",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset WidgetBlueprint"
+        },
+        {
+          "key": "MVVMToolset.SetBindingMode",
+          "toolset_full": "MVVMToolset.MVVMToolset",
+          "tool": "SetBindingMode",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset WidgetBlueprint"
+        },
+        {
+          "key": "MVVMToolset.SetWidgetViewConfig",
+          "toolset_full": "MVVMToolset.MVVMToolset",
+          "tool": "SetWidgetViewConfig",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset WidgetBlueprint"
+        },
+        {
+          "key": "MaterialInstanceTools.clear_parameters",
+          "toolset_full": "editor_toolset.toolsets.material_instance.MaterialInstanceTools",
+          "tool": "clear_parameters",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset MaterialInstance"
+        },
+        {
+          "key": "MaterialInstanceTools.create",
+          "toolset_full": "editor_toolset.toolsets.material_instance.MaterialInstanceTools",
+          "tool": "create",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Cree un asset dans le Content Browser"
+        },
+        {
+          "key": "MaterialInstanceTools.set_parameter_override",
+          "toolset_full": "editor_toolset.toolsets.material_instance.MaterialInstanceTools",
+          "tool": "set_parameter_override",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset MaterialInstance"
+        },
+        {
+          "key": "MaterialInstanceTools.set_parent",
+          "toolset_full": "editor_toolset.toolsets.material_instance.MaterialInstanceTools",
+          "tool": "set_parent",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset MaterialInstance"
+        },
+        {
+          "key": "MaterialInstanceTools.set_scalar_parameter",
+          "toolset_full": "editor_toolset.toolsets.material_instance.MaterialInstanceTools",
+          "tool": "set_scalar_parameter",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset MaterialInstance"
+        },
+        {
+          "key": "MaterialInstanceTools.set_static_switch_parameter",
+          "toolset_full": "editor_toolset.toolsets.material_instance.MaterialInstanceTools",
+          "tool": "set_static_switch_parameter",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset MaterialInstance"
+        },
+        {
+          "key": "MaterialInstanceTools.set_texture_parameter",
+          "toolset_full": "editor_toolset.toolsets.material_instance.MaterialInstanceTools",
+          "tool": "set_texture_parameter",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset MaterialInstance"
+        },
+        {
+          "key": "MaterialInstanceTools.set_vector_parameter",
+          "toolset_full": "editor_toolset.toolsets.material_instance.MaterialInstanceTools",
+          "tool": "set_vector_parameter",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset MaterialInstance"
+        },
+        {
+          "key": "MaterialTools.add_expression",
+          "toolset_full": "editor_toolset.toolsets.material.MaterialTools",
+          "tool": "add_expression",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset Material"
+        },
+        {
+          "key": "MaterialTools.connect_expressions",
+          "toolset_full": "editor_toolset.toolsets.material.MaterialTools",
+          "tool": "connect_expressions",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset Material"
+        },
+        {
+          "key": "MaterialTools.connect_to_output",
+          "toolset_full": "editor_toolset.toolsets.material.MaterialTools",
+          "tool": "connect_to_output",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset Material"
+        },
+        {
+          "key": "MaterialTools.create_function",
+          "toolset_full": "editor_toolset.toolsets.material.MaterialTools",
+          "tool": "create_function",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Cree un asset dans le Content Browser"
+        },
+        {
+          "key": "MaterialTools.create_material",
+          "toolset_full": "editor_toolset.toolsets.material.MaterialTools",
+          "tool": "create_material",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Cree un asset dans le Content Browser"
+        },
+        {
+          "key": "MaterialTools.create_parameter_collection",
+          "toolset_full": "editor_toolset.toolsets.material.MaterialTools",
+          "tool": "create_parameter_collection",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Cree un asset dans le Content Browser"
+        },
+        {
+          "key": "MaterialTools.delete_expression",
+          "toolset_full": "editor_toolset.toolsets.material.MaterialTools",
+          "tool": "delete_expression",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset Material"
+        },
+        {
+          "key": "MaterialTools.delete_parameter_group",
+          "toolset_full": "editor_toolset.toolsets.material.MaterialTools",
+          "tool": "delete_parameter_group",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset Material"
+        },
+        {
+          "key": "MaterialTools.delete_unused_expressions",
+          "toolset_full": "editor_toolset.toolsets.material.MaterialTools",
+          "tool": "delete_unused_expressions",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset Material"
+        },
+        {
+          "key": "MaterialTools.disconnect_expressions",
+          "toolset_full": "editor_toolset.toolsets.material.MaterialTools",
+          "tool": "disconnect_expressions",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset Material"
+        },
+        {
+          "key": "MaterialTools.disconnect_from_output",
+          "toolset_full": "editor_toolset.toolsets.material.MaterialTools",
+          "tool": "disconnect_from_output",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset Material"
+        },
+        {
+          "key": "MaterialTools.layout_expressions",
+          "toolset_full": "editor_toolset.toolsets.material.MaterialTools",
+          "tool": "layout_expressions",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset Material"
+        },
+        {
+          "key": "MaterialTools.recompile",
+          "toolset_full": "editor_toolset.toolsets.material.MaterialTools",
+          "tool": "recompile",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Recompile (et peut salir) un asset Material"
+        },
+        {
+          "key": "MaterialTools.rename_parameter_group",
+          "toolset_full": "editor_toolset.toolsets.material.MaterialTools",
+          "tool": "rename_parameter_group",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset Material"
+        },
+        {
+          "key": "NiagaraToolset_System.AddEmitter",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "AddEmitter",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset Niagara"
+        },
+        {
+          "key": "NiagaraToolset_System.AddModule",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "AddModule",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset Niagara"
+        },
+        {
+          "key": "NiagaraToolset_System.AddRenderer",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "AddRenderer",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset Niagara"
+        },
+        {
+          "key": "NiagaraToolset_System.AddSetParameterEntry",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "AddSetParameterEntry",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset Niagara"
+        },
+        {
+          "key": "NiagaraToolset_System.AddSetParametersModule",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "AddSetParametersModule",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset Niagara"
+        },
+        {
+          "key": "NiagaraToolset_System.AddUserVariables",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "AddUserVariables",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset Niagara"
+        },
+        {
+          "key": "NiagaraToolset_System.ApplyStackIssueFix",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "ApplyStackIssueFix",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset Niagara"
+        },
+        {
+          "key": "NiagaraToolset_System.CreateNiagaraSystem",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "CreateNiagaraSystem",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Cree un asset dans le Content Browser"
+        },
+        {
+          "key": "NiagaraToolset_System.GetDynamicInputSchema",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "GetDynamicInputSchema",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Interdit absolu",
+          "description": "Renvoyer le schema d'un module d'entree dynamique dans la pile."
+        },
+        {
+          "key": "NiagaraToolset_System.RemoveEmitter",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "RemoveEmitter",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset Niagara"
+        },
+        {
+          "key": "NiagaraToolset_System.RemoveModule",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "RemoveModule",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset Niagara"
+        },
+        {
+          "key": "NiagaraToolset_System.RemoveRenderer",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "RemoveRenderer",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset Niagara"
+        },
+        {
+          "key": "NiagaraToolset_System.RemoveSetParameterEntry",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "RemoveSetParameterEntry",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset Niagara"
+        },
+        {
+          "key": "NiagaraToolset_System.RemoveUserVariables",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "RemoveUserVariables",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset Niagara"
+        },
+        {
+          "key": "NiagaraToolset_System.SetEmitterData",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "SetEmitterData",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset Niagara"
+        },
+        {
+          "key": "NiagaraToolset_System.SetModuleEnabled",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "SetModuleEnabled",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset Niagara"
+        },
+        {
+          "key": "NiagaraToolset_System.SetRendererData",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "SetRendererData",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset Niagara"
+        },
+        {
+          "key": "NiagaraToolset_System.SetStackInputData",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "SetStackInputData",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset Niagara"
+        },
+        {
+          "key": "NiagaraToolset_System.SetSystemData",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "SetSystemData",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset Niagara"
+        },
+        {
+          "key": "PhysicsAssetToolset.AddBody",
+          "toolset_full": "PhysicsToolsets.PhysicsAssetToolset",
+          "tool": "AddBody",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset PhysicsAsset"
+        },
+        {
+          "key": "PhysicsAssetToolset.AddConstraint",
+          "toolset_full": "PhysicsToolsets.PhysicsAssetToolset",
+          "tool": "AddConstraint",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset PhysicsAsset"
+        },
+        {
+          "key": "PhysicsAssetToolset.CreateFromMesh",
+          "toolset_full": "PhysicsToolsets.PhysicsAssetToolset",
+          "tool": "CreateFromMesh",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Cree un asset et peut modifier le mesh source"
+        },
+        {
+          "key": "PhysicsAssetToolset.RemoveBody",
+          "toolset_full": "PhysicsToolsets.PhysicsAssetToolset",
+          "tool": "RemoveBody",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset PhysicsAsset"
+        },
+        {
+          "key": "PhysicsAssetToolset.RemoveConstraint",
+          "toolset_full": "PhysicsToolsets.PhysicsAssetToolset",
+          "tool": "RemoveConstraint",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset PhysicsAsset"
+        },
+        {
+          "key": "PhysicsAssetToolset.RemoveShape",
+          "toolset_full": "PhysicsToolsets.PhysicsAssetToolset",
+          "tool": "RemoveShape",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset PhysicsAsset"
+        },
+        {
+          "key": "PhysicsAssetToolset.SetBodyMassScale",
+          "toolset_full": "PhysicsToolsets.PhysicsAssetToolset",
+          "tool": "SetBodyMassScale",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset PhysicsAsset"
+        },
+        {
+          "key": "PhysicsAssetToolset.SetBodyPhysicsMode",
+          "toolset_full": "PhysicsToolsets.PhysicsAssetToolset",
+          "tool": "SetBodyPhysicsMode",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset PhysicsAsset"
+        },
+        {
+          "key": "PhysicsAssetToolset.SetBox",
+          "toolset_full": "PhysicsToolsets.PhysicsAssetToolset",
+          "tool": "SetBox",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset PhysicsAsset"
+        },
+        {
+          "key": "PhysicsAssetToolset.SetCapsule",
+          "toolset_full": "PhysicsToolsets.PhysicsAssetToolset",
+          "tool": "SetCapsule",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset PhysicsAsset"
+        },
+        {
+          "key": "PhysicsAssetToolset.SetConstraintLimits",
+          "toolset_full": "PhysicsToolsets.PhysicsAssetToolset",
+          "tool": "SetConstraintLimits",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset PhysicsAsset"
+        },
+        {
+          "key": "PhysicsAssetToolset.SetSphere",
+          "toolset_full": "PhysicsToolsets.PhysicsAssetToolset",
+          "tool": "SetSphere",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset PhysicsAsset"
+        },
+        {
+          "key": "SceneTools.create_data_layer_asset",
+          "toolset_full": "editor_toolset.toolsets.scene.SceneTools",
+          "tool": "create_data_layer_asset",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Cree un asset dans le Content Browser"
+        },
+        {
+          "key": "SceneTools.create_level",
+          "toolset_full": "editor_toolset.toolsets.scene.SceneTools",
+          "tool": "create_level",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Cree un asset niveau et change de niveau (risque de boite modale de sauvegarde)"
+        },
+        {
+          "key": "SceneTools.delete_folder",
+          "toolset_full": "editor_toolset.toolsets.scene.SceneTools",
+          "tool": "delete_folder",
+          "statut_octobre": "VERIFIE",
+          "reason": "Nom destructif/sensible",
+          "description": "Deletes a folder from the outliner."
+        },
+        {
+          "key": "SceneTools.load_level",
+          "toolset_full": "editor_toolset.toolsets.scene.SceneTools",
+          "tool": "load_level",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Change de niveau (risque de boite modale de sauvegarde)"
+        },
+        {
+          "key": "SceneTools.remove_actors_from_data_layer",
+          "toolset_full": "editor_toolset.toolsets.scene.SceneTools",
+          "tool": "remove_actors_from_data_layer",
+          "statut_octobre": "INCONNU",
+          "reason": "Nom destructif/sensible",
+          "description": "Removes actors from a data layer."
+        },
+        {
+          "key": "SceneTools.rename_folder",
+          "toolset_full": "editor_toolset.toolsets.scene.SceneTools",
+          "tool": "rename_folder",
+          "statut_octobre": "VERIFIE",
+          "reason": "Nom destructif/sensible",
+          "description": "Renames a folder in the outliner."
+        },
+        {
+          "key": "SceneTools.save_actor",
+          "toolset_full": "editor_toolset.toolsets.scene.SceneTools",
+          "tool": "save_actor",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Sauvegarde sur disque : interdit (regle 4)"
+        },
+        {
+          "key": "SessionToolset.PushChanges",
+          "toolset_full": "ValkyrieToolset.SessionToolset",
+          "tool": "PushChanges",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Push Changes : interdit (regle 4)"
+        },
+        {
+          "key": "SessionToolset.StartGame",
+          "toolset_full": "ValkyrieToolset.SessionToolset",
+          "tool": "StartGame",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Controle de match sur serveur connecte (interdit)"
+        },
+        {
+          "key": "SessionToolset.StartSession",
+          "toolset_full": "ValkyrieToolset.SessionToolset",
+          "tool": "StartSession",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Upload du projet + lancement de session : interdit (a deja bloque le pont)"
+        },
+        {
+          "key": "SessionToolset.StopGame",
+          "toolset_full": "ValkyrieToolset.SessionToolset",
+          "tool": "StopGame",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Controle de match sur serveur connecte (interdit)"
+        },
+        {
+          "key": "SessionToolset.StopSession",
+          "toolset_full": "ValkyrieToolset.SessionToolset",
+          "tool": "StopSession",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Controle de session play-in-client (interdit, regle 4)"
+        },
+        {
+          "key": "SkeletalMeshTools.add_socket",
+          "toolset_full": "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools",
+          "tool": "add_socket",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset SkeletalMesh"
+        },
+        {
+          "key": "SkeletalMeshTools.assign_physics_asset",
+          "toolset_full": "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools",
+          "tool": "assign_physics_asset",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset SkeletalMesh"
+        },
+        {
+          "key": "SkeletalMeshTools.import_file",
+          "toolset_full": "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools",
+          "tool": "import_file",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Importe un asset dans le Content Browser"
+        },
+        {
+          "key": "SkeletalMeshTools.remove_socket",
+          "toolset_full": "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools",
+          "tool": "remove_socket",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset SkeletalMesh"
+        },
+        {
+          "key": "SkeletalMeshTools.rename_socket",
+          "toolset_full": "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools",
+          "tool": "rename_socket",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset SkeletalMesh"
+        },
+        {
+          "key": "SkeletalMeshTools.set_material",
+          "toolset_full": "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools",
+          "tool": "set_material",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset SkeletalMesh"
+        },
+        {
+          "key": "SkeletalMeshTools.set_socket_transform",
+          "toolset_full": "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools",
+          "tool": "set_socket_transform",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset SkeletalMesh"
+        },
+        {
+          "key": "StaticMeshTools.generate_convex_collisions",
+          "toolset_full": "editor_toolset.toolsets.static_mesh.StaticMeshTools",
+          "tool": "generate_convex_collisions",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset StaticMesh"
+        },
+        {
+          "key": "StaticMeshTools.generate_lods",
+          "toolset_full": "editor_toolset.toolsets.static_mesh.StaticMeshTools",
+          "tool": "generate_lods",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset StaticMesh"
+        },
+        {
+          "key": "StaticMeshTools.import_file",
+          "toolset_full": "editor_toolset.toolsets.static_mesh.StaticMeshTools",
+          "tool": "import_file",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Importe un asset dans le Content Browser"
+        },
+        {
+          "key": "StaticMeshTools.remove_collisions",
+          "toolset_full": "editor_toolset.toolsets.static_mesh.StaticMeshTools",
+          "tool": "remove_collisions",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset StaticMesh"
+        },
+        {
+          "key": "StaticMeshTools.remove_lods",
+          "toolset_full": "editor_toolset.toolsets.static_mesh.StaticMeshTools",
+          "tool": "remove_lods",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset StaticMesh"
+        },
+        {
+          "key": "StaticMeshTools.set_lod_thresholds",
+          "toolset_full": "editor_toolset.toolsets.static_mesh.StaticMeshTools",
+          "tool": "set_lod_thresholds",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset StaticMesh"
+        },
+        {
+          "key": "StaticMeshTools.set_material",
+          "toolset_full": "editor_toolset.toolsets.static_mesh.StaticMeshTools",
+          "tool": "set_material",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset StaticMesh"
+        },
+        {
+          "key": "StaticMeshTools.set_nanite_enabled",
+          "toolset_full": "editor_toolset.toolsets.static_mesh.StaticMeshTools",
+          "tool": "set_nanite_enabled",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset StaticMesh"
+        },
+        {
+          "key": "TextureTools.import_file",
+          "toolset_full": "editor_toolset.toolsets.texture.TextureTools",
+          "tool": "import_file",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Importe un asset dans le Content Browser"
+        },
+        {
+          "key": "UMGToolSet.AddUIComponent",
+          "toolset_full": "UMGToolSet.UMGToolSet",
+          "tool": "AddUIComponent",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset WidgetBlueprint"
+        },
+        {
+          "key": "UMGToolSet.AddWidget",
+          "toolset_full": "UMGToolSet.UMGToolSet",
+          "tool": "AddWidget",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset WidgetBlueprint"
+        },
+        {
+          "key": "UMGToolSet.CompileWidgetBlueprint",
+          "toolset_full": "UMGToolSet.UMGToolSet",
+          "tool": "CompileWidgetBlueprint",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Compile (et donc salit) un asset WidgetBlueprint"
+        },
+        {
+          "key": "UMGToolSet.CreateWidgetBlueprint",
+          "toolset_full": "UMGToolSet.UMGToolSet",
+          "tool": "CreateWidgetBlueprint",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Cree un asset dans le Content Browser"
+        },
+        {
+          "key": "UMGToolSet.MoveUIComponent",
+          "toolset_full": "UMGToolSet.UMGToolSet",
+          "tool": "MoveUIComponent",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset WidgetBlueprint"
+        },
+        {
+          "key": "UMGToolSet.MoveWidget",
+          "toolset_full": "UMGToolSet.UMGToolSet",
+          "tool": "MoveWidget",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset WidgetBlueprint"
+        },
+        {
+          "key": "UMGToolSet.RemoveUIComponent",
+          "toolset_full": "UMGToolSet.UMGToolSet",
+          "tool": "RemoveUIComponent",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset WidgetBlueprint"
+        },
+        {
+          "key": "UMGToolSet.RemoveWidget",
+          "toolset_full": "UMGToolSet.UMGToolSet",
+          "tool": "RemoveWidget",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset WidgetBlueprint"
+        },
+        {
+          "key": "UMGToolSet.RenameWidget",
+          "toolset_full": "UMGToolSet.UMGToolSet",
+          "tool": "RenameWidget",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset WidgetBlueprint"
+        },
+        {
+          "key": "UMGToolSet.ReplaceWidgetWithChild",
+          "toolset_full": "UMGToolSet.UMGToolSet",
+          "tool": "ReplaceWidgetWithChild",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset WidgetBlueprint"
+        },
+        {
+          "key": "UMGToolSet.ReplaceWidgetWithNamedSlot",
+          "toolset_full": "UMGToolSet.UMGToolSet",
+          "tool": "ReplaceWidgetWithNamedSlot",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset WidgetBlueprint"
+        },
+        {
+          "key": "UMGToolSet.ReplaceWidgetWithTemplate",
+          "toolset_full": "UMGToolSet.UMGToolSet",
+          "tool": "ReplaceWidgetWithTemplate",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset WidgetBlueprint"
+        },
+        {
+          "key": "UMGToolSet.SetNamedSlotContent",
+          "toolset_full": "UMGToolSet.UMGToolSet",
+          "tool": "SetNamedSlotContent",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset WidgetBlueprint"
+        },
+        {
+          "key": "UMGToolSet.WrapWidgets",
+          "toolset_full": "UMGToolSet.UMGToolSet",
+          "tool": "WrapWidgets",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset WidgetBlueprint"
+        },
+        {
+          "key": "ValkyriePythonToolset.EnablePythonInUEFN",
+          "toolset_full": "ValkyrieToolset.ValkyriePythonToolset",
+          "tool": "EnablePythonInUEFN",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un reglage du projet (Python deja active)"
+        },
+        {
+          "key": "VerseFieldsToolset.AddVerseField",
+          "toolset_full": "VerseFieldsToolset.VerseFieldsToolset",
+          "tool": "AddVerseField",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie et recompile un asset WidgetBlueprint"
+        },
+        {
+          "key": "VerseFieldsToolset.BindWidgetPropertyToVerseField",
+          "toolset_full": "VerseFieldsToolset.VerseFieldsToolset",
+          "tool": "BindWidgetPropertyToVerseField",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset WidgetBlueprint"
+        },
+        {
+          "key": "VerseFieldsToolset.DuplicateVerseField",
+          "toolset_full": "VerseFieldsToolset.VerseFieldsToolset",
+          "tool": "DuplicateVerseField",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie et recompile un asset WidgetBlueprint"
+        },
+        {
+          "key": "VerseFieldsToolset.EditVerseField",
+          "toolset_full": "VerseFieldsToolset.VerseFieldsToolset",
+          "tool": "EditVerseField",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie et recompile un asset WidgetBlueprint"
+        },
+        {
+          "key": "VerseFieldsToolset.RemoveVerseField",
+          "toolset_full": "VerseFieldsToolset.VerseFieldsToolset",
+          "tool": "RemoveVerseField",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie et recompile un asset WidgetBlueprint"
+        },
+        {
+          "key": "VerseToolset.Copy",
+          "toolset_full": "ValkyrieToolset.VerseToolset",
+          "tool": "Copy",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Cree des fichiers dans le projet"
+        },
+        {
+          "key": "VerseToolset.CreateDirectory",
+          "toolset_full": "ValkyrieToolset.VerseToolset",
+          "tool": "CreateDirectory",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Cree un dossier dans le projet"
+        },
+        {
+          "key": "VerseToolset.Delete",
+          "toolset_full": "ValkyrieToolset.VerseToolset",
+          "tool": "Delete",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Supprime des fichiers du projet"
+        },
+        {
+          "key": "VerseToolset.Move",
+          "toolset_full": "ValkyrieToolset.VerseToolset",
+          "tool": "Move",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Renomme des fichiers du projet"
+        },
+        {
+          "key": "VerseToolset.Replace",
+          "toolset_full": "ValkyrieToolset.VerseToolset",
+          "tool": "Replace",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie le code source Verse du projet"
+        },
+        {
+          "key": "VerseToolset.WriteFile",
+          "toolset_full": "ValkyrieToolset.VerseToolset",
+          "tool": "WriteFile",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie le code source Verse du projet"
+        },
+        {
+          "key": "WidgetAnimationToolset.AddWidgetToAnimation",
+          "toolset_full": "WidgetAnimationToolset.WidgetAnimationToolset",
+          "tool": "AddWidgetToAnimation",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset WidgetBlueprint"
+        },
+        {
+          "key": "WidgetAnimationToolset.CreateWidgetAnimation",
+          "toolset_full": "WidgetAnimationToolset.WidgetAnimationToolset",
+          "tool": "CreateWidgetAnimation",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset WidgetBlueprint"
+        },
+        {
+          "key": "WidgetAnimationToolset.RemoveWidgetAnimation",
+          "toolset_full": "WidgetAnimationToolset.WidgetAnimationToolset",
+          "tool": "RemoveWidgetAnimation",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Supprime dans un asset WidgetBlueprint"
+        },
+        {
+          "key": "WidgetAnimationToolset.RemoveWidgetBinding",
+          "toolset_full": "WidgetAnimationToolset.WidgetAnimationToolset",
+          "tool": "RemoveWidgetBinding",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset WidgetBlueprint"
+        },
+        {
+          "key": "WidgetAnimationToolset.RenameWidgetAnimation",
+          "toolset_full": "WidgetAnimationToolset.WidgetAnimationToolset",
+          "tool": "RenameWidgetAnimation",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Renomme dans un asset WidgetBlueprint"
+        },
+        {
+          "key": "WidgetAnimationToolset.SetWidgetAnimationDisplayLabel",
+          "toolset_full": "WidgetAnimationToolset.WidgetAnimationToolset",
+          "tool": "SetWidgetAnimationDisplayLabel",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset WidgetBlueprint"
+        },
+        {
+          "key": "WidgetAnimationToolset.SetWidgetAnimationLength",
+          "toolset_full": "WidgetAnimationToolset.WidgetAnimationToolset",
+          "tool": "SetWidgetAnimationLength",
+          "statut_octobre": "DANGEREUX_UNTESTE",
+          "reason": "Marqué DANGEREUX en octobre",
+          "description": "motif: Modifie un asset WidgetBlueprint"
+        }
+      ]
+    },
+    "11_autres_a_trier": {
+      "label": "À examiner · Autres outils exposés par UEFN",
+      "owner": "À classifier manuellement",
+      "count": 52,
+      "tools": [
+        {
+          "key": "CurveTableTools.diff",
+          "toolset_full": "editor_toolset.toolsets.curve_table.CurveTableTools",
+          "tool": "diff",
+          "statut_octobre": "INCONNU",
+          "reason": "Hors motif standard",
+          "description": "Returns a unified text diff between two CurveTable assets."
+        },
+        {
+          "key": "DataTableTools.diff",
+          "toolset_full": "editor_toolset.toolsets.data_table.DataTableTools",
+          "tool": "diff",
+          "statut_octobre": "INCONNU",
+          "reason": "Hors motif standard",
+          "description": "Returns a unified text diff between two DataTable assets."
+        },
+        {
+          "key": "DataTableTools.search_row_structs",
+          "toolset_full": "editor_toolset.toolsets.data_table.DataTableTools",
+          "tool": "search_row_structs",
+          "statut_octobre": "INCONNU",
+          "reason": "Hors motif standard",
+          "description": "Finds structs that can be used as a DataTable schema."
+        },
+        {
+          "key": "GameplayTagsToolset.FindReferencersByTag",
+          "toolset_full": "GameplayTagsToolset.GameplayTagsToolset",
+          "tool": "FindReferencersByTag",
+          "statut_octobre": "INCONNU",
+          "reason": "Hors motif standard",
+          "description": "motif: Pour \"Creative\" : un seul referent (/CRD_DBNO/Device_DBNO_V2.Device_DBNO_V2_C) ; aucun outil sur ne permet de recouper."
+        },
+        {
+          "key": "GameplayTagsToolset.GetTagInfo",
+          "toolset_full": "GameplayTagsToolset.GameplayTagsToolset",
+          "tool": "GetTagInfo",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer des informations detaillees sur une balise de jeu en particulier."
+        },
+        {
+          "key": "GameplayTagsToolset.ListTags",
+          "toolset_full": "GameplayTagsToolset.GameplayTagsToolset",
+          "tool": "ListTags",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer les balises de jeu enregistrees dans le projet."
+        },
+        {
+          "key": "GameplayTagsToolset.ListTagsInSource",
+          "toolset_full": "GameplayTagsToolset.GameplayTagsToolset",
+          "tool": "ListTagsInSource",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer toutes les balises de jeu definies dans une source de balises specifique."
+        },
+        {
+          "key": "MVVMToolset.GetWidgetViewConfig",
+          "toolset_full": "MVVMToolset.MVVMToolset",
+          "tool": "GetWidgetViewConfig",
+          "statut_octobre": "INCONNU",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer la configuration de la vue MVVM."
+        },
+        {
+          "key": "MVVMToolset.ListConversionFunctions",
+          "toolset_full": "MVVMToolset.MVVMToolset",
+          "tool": "ListConversionFunctions",
+          "statut_octobre": "INCONNU",
+          "reason": "Hors motif standard",
+          "description": "Repertorier les fonctions de conversion disponibles pour un WidgetBlueprint qui lient une propriete source a une propriete de destination"
+        },
+        {
+          "key": "MVVMToolset.ListViewModels",
+          "toolset_full": "MVVMToolset.MVVMToolset",
+          "tool": "ListViewModels",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Repertorier tous les ViewModel sous le chemin de recherche"
+        },
+        {
+          "key": "MVVMToolset.ListWidgetViewBindings",
+          "toolset_full": "MVVMToolset.MVVMToolset",
+          "tool": "ListWidgetViewBindings",
+          "statut_octobre": "INCONNU",
+          "reason": "Hors motif standard",
+          "description": "Repertorier toutes les liaisons de vue sur le WidgetBlueprint"
+        },
+        {
+          "key": "MVVMToolset.ListWidgetViewEvents",
+          "toolset_full": "MVVMToolset.MVVMToolset",
+          "tool": "ListWidgetViewEvents",
+          "statut_octobre": "INCONNU",
+          "reason": "Hors motif standard",
+          "description": "Repertoriez les proprietes d'evenement disponibles pour un WidgetBlueprint (c'est-a-dire un delegue de multidiffusion)"
+        },
+        {
+          "key": "MVVMToolset.ListWidgetViewModels",
+          "toolset_full": "MVVMToolset.MVVMToolset",
+          "tool": "ListWidgetViewModels",
+          "statut_octobre": "INCONNU",
+          "reason": "Hors motif standard",
+          "description": "Repertorier tous les ViewModel sur le WidgetBlueprint"
+        },
+        {
+          "key": "NiagaraToolset_Component.GetUserVariables",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_Component",
+          "tool": "GetUserVariables",
+          "statut_octobre": "INCONNU",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer toutes les valeurs de variables d'utilisateur actuellement definies sur le composant."
+        },
+        {
+          "key": "NiagaraToolset_Component.GetVariable",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_Component",
+          "tool": "GetVariable",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Obtenir la valeur actuelle d'une variable utilisateur specifique sur le composant."
+        },
+        {
+          "key": "NiagaraToolset_Component.SetSystem",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_Component",
+          "tool": "SetSystem",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Definit le systeme Niagara pour un composant."
+        },
+        {
+          "key": "NiagaraToolset_Component.SetVariable",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_Component",
+          "tool": "SetVariable",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Definit la valeur d'une variable utilisateur sur le composant."
+        },
+        {
+          "key": "NiagaraToolset_Info.UEnum_Info",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_Info",
+          "tool": "UEnum_Info",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer des informations sur un UEnum et toutes ses valeurs."
+        },
+        {
+          "key": "NiagaraToolset_System.GetAvailableDynamicInputs",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "GetAvailableDynamicInputs",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer toutes les ressources de module d'entree dynamique disponibles compatibles avec le type donne."
+        },
+        {
+          "key": "NiagaraToolset_System.GetDataInterfaceSchema",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "GetDataInterfaceSchema",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer le schema de propriete pour une classe d'interface de donnees specifique."
+        },
+        {
+          "key": "NiagaraToolset_System.GetDynamicInputChain",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "GetDynamicInputChain",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer la chaine recursive complete pour une entree dynamique : les metadonnees de topologie et les valeurs resolues a chaque niveau L'entree de ..."
+        },
+        {
+          "key": "NiagaraToolset_System.GetDynamicInputSchemaFromAsset",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "GetDynamicInputSchemaFromAsset",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer le schema pour une ressource d'entree dynamique."
+        },
+        {
+          "key": "NiagaraToolset_System.GetEmitterData",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "GetEmitterData",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer les valeurs de propriete d'emetteur sous la forme d'un blob de chaine JSON unique dans PropertyValues."
+        },
+        {
+          "key": "NiagaraToolset_System.GetEmitterInputValues",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "GetEmitterInputValues",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer toutes les valeurs d'entree resolues pour chaque module sur les quatre piles de scripts d'emetteurs."
+        },
+        {
+          "key": "NiagaraToolset_System.GetEmitterSchema",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "GetEmitterSchema",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer le schema de propriete pour l'emetteur Niagara."
+        },
+        {
+          "key": "NiagaraToolset_System.GetEmitterSummary",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "GetEmitterSummary",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer les metadonnees legeres de l'emetteur : nom, etat active, cible de simulation, classes de rendu."
+        },
+        {
+          "key": "NiagaraToolset_System.GetModuleInputValues",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "GetModuleInputValues",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer les valeurs d'entree resolues pour un seul module."
+        },
+        {
+          "key": "NiagaraToolset_System.GetModuleSchema",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "GetModuleSchema",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer le schema d'un module et de toutes ses entrees."
+        },
+        {
+          "key": "NiagaraToolset_System.GetModuleSchemaFromAsset",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "GetModuleSchemaFromAsset",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer le schema d'une ressource de module."
+        },
+        {
+          "key": "NiagaraToolset_System.GetRendererData",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "GetRendererData",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer les valeurs de propriete du moteur de rendu."
+        },
+        {
+          "key": "NiagaraToolset_System.GetRendererSchema",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "GetRendererSchema",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer le schema de propriete pour une classe d'outil de rendu specifique."
+        },
+        {
+          "key": "NiagaraToolset_System.GetScriptStackInputValues",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "GetScriptStackInputValues",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer toutes les valeurs d'entree resolues pour chaque module de la pile de scripts donnee."
+        },
+        {
+          "key": "NiagaraToolset_System.GetStackInputData",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "GetStackInputData",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer la valeur d'entree d'un module de pile."
+        },
+        {
+          "key": "NiagaraToolset_System.GetStackInputSchema",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "GetStackInputSchema",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer le schema pour une seule entree de module dans la pile."
+        },
+        {
+          "key": "NiagaraToolset_System.GetStackIssues",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "GetStackIssues",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer tous les problemes de pile (erreurs, avertissements, informations) de la pile du module Niagara, y compris ceux qui ont ete ignores."
+        },
+        {
+          "key": "NiagaraToolset_System.GetSystemCompileState",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "GetSystemCompileState",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer l'etat de compilation actuel d'un systeme Niagara : statut agrege, evenements de compilation par script et indicateurs recapitulatifs."
+        },
+        {
+          "key": "NiagaraToolset_System.GetSystemData",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "GetSystemData",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer les valeurs de propriete systeme."
+        },
+        {
+          "key": "NiagaraToolset_System.GetSystemDependencies",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "GetSystemDependencies",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer les quatre ensembles Used* (rendus, interfaces de donnees, modules, entrees dynamiques) recueillis aupres de tous les emetteurs et scripts ..."
+        },
+        {
+          "key": "NiagaraToolset_System.GetSystemSchema",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "GetSystemSchema",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer le schema de propriete pour le systeme Niagara."
+        },
+        {
+          "key": "NiagaraToolset_System.GetSystemSummary",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "GetSystemSummary",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer des metadonnees systeme legeres : nom, variables utilisateur et une entree recapitulative par emetteur."
+        },
+        {
+          "key": "NiagaraToolset_System.GetUserVariables",
+          "toolset_full": "NiagaraToolsets.NiagaraToolset_System",
+          "tool": "GetUserVariables",
+          "statut_octobre": "INCONNU",
+          "reason": "Hors motif standard",
+          "description": "motif: DefaultSystem n'a aucune variable utilisateur : [] coherent avec GetSystemSummary.userVariables, mais aucune valeur non ..."
+        },
+        {
+          "key": "ProgrammaticToolset.execute_tool_script",
+          "toolset_full": "editor_toolset.toolsets.programmatic.ProgrammaticToolset",
+          "tool": "execute_tool_script",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Execute a Python script against the toolset APIs."
+        },
+        {
+          "key": "UMGToolSet.GetNamedSlots",
+          "toolset_full": "UMGToolSet.UMGToolSet",
+          "tool": "GetNamedSlots",
+          "statut_octobre": "INCONNU",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer les emplacements nommes disponibles et leur contenu, le cas echeant (distincts de la hierarchie d'arborescence)."
+        },
+        {
+          "key": "UMGToolSet.GetWidgetClassInfo",
+          "toolset_full": "UMGToolSet.UMGToolSet",
+          "tool": "GetWidgetClassInfo",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer la categorie, la description et s'il s'agit d'un panneau pour une classe de widget unique."
+        },
+        {
+          "key": "UMGToolSet.GetWidgetDescription",
+          "toolset_full": "UMGToolSet.UMGToolSet",
+          "tool": "GetWidgetDescription",
+          "statut_octobre": "INCONNU",
+          "reason": "Hors motif standard",
+          "description": "Vidage complet des proprietes de chaque widget dans l'arborescence."
+        },
+        {
+          "key": "UMGToolSet.GetWidgetTreeDepth",
+          "toolset_full": "UMGToolSet.UMGToolSet",
+          "tool": "GetWidgetTreeDepth",
+          "statut_octobre": "INCONNU",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer la profondeur maximale de l'arbre de widgets."
+        },
+        {
+          "key": "UMGToolSet.GetWidgets",
+          "toolset_full": "UMGToolSet.UMGToolSet",
+          "tool": "GetWidgets",
+          "statut_octobre": "INCONNU",
+          "reason": "Hors motif standard",
+          "description": "Renvoyer les informations de blueprint et tous les widgets dans l'ordre d'un parcours en profondeur."
+        },
+        {
+          "key": "UMGToolSet.ListWidgetBlueprints",
+          "toolset_full": "UMGToolSet.UMGToolSet",
+          "tool": "ListWidgetBlueprints",
+          "statut_octobre": "INCONNU",
+          "reason": "Hors motif standard",
+          "description": "Repertorier les blueprints de widget dans un dossier de contenu."
+        },
+        {
+          "key": "UMGToolSet.ListWidgetClasses",
+          "toolset_full": "UMGToolSet.UMGToolSet",
+          "tool": "ListWidgetClasses",
+          "statut_octobre": "VERIFIE",
+          "reason": "Hors motif standard",
+          "description": "Repertorier les classes de widgets disponibles, filtrees en option par sous-chaine de nom."
+        },
+        {
+          "key": "WidgetAnimationToolset.FindWidgetAnimation",
+          "toolset_full": "WidgetAnimationToolset.WidgetAnimationToolset",
+          "tool": "FindWidgetAnimation",
+          "statut_octobre": "INCONNU",
+          "reason": "Hors motif standard",
+          "description": "Trouver une animation par nom interne."
+        },
+        {
+          "key": "WidgetAnimationToolset.GetWidgetAnimationBindings",
+          "toolset_full": "WidgetAnimationToolset.WidgetAnimationToolset",
+          "tool": "GetWidgetAnimationBindings",
+          "statut_octobre": "INCONNU",
+          "reason": "Hors motif standard",
+          "description": "Obtenir toutes les liaisons sur une animation de widget en tant qu'entrees FMovieSceneBindingProxy"
+        },
+        {
+          "key": "WidgetAnimationToolset.ListWidgetAnimations",
+          "toolset_full": "WidgetAnimationToolset.WidgetAnimationToolset",
+          "tool": "ListWidgetAnimations",
+          "statut_octobre": "INCONNU",
+          "reason": "Hors motif standard",
+          "description": "Lister toutes les animations sur un blueprint de widget"
+        }
+      ]
+    }
+  }
+}
