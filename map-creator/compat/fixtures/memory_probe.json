@@ -1,27 +1,52 @@
 {
-  "spatial_profiler_list_sources": {
+  "uefn_version": "44.00-CL-61084164",
+  "memory_calculation_list_results": {
     "content": [
       {
         "type": "text",
-        "text": "{\"returnValue\":[{\"handle\":{\"sessionIndex\":0,\"sourceIndex\":0,\"serialNumber\":3},\"label\":\"Publier\",\"bIsRemote\":false,\"bIsAlive\":false,\"state\":\"Ready\",\"bHasValidSignature\":true,\"bIsReadyForSampling\":true,\"bHasQuantityData\":false,\"bHasLocationData\":false,\"locationCellSize\":0,\"numLocationSamples\":0,\"bHasSampledBounds\":false,\"sampledBoundsMin\":{\"x\":0,\"y\":0,\"z\":0},\"sampledBoundsMax\":{\"x\":0,\"y\":0,\"z\":0},\"numAvailableQuantityMetrics\":11,\"numEnabledQuantityMetrics\":11,\"locationMetric\":{\"refPath\":\"/Script/ValkyrieFortniteEditor.ValkyrieFortniteEditorSampleLocation\"},\"activeProfileName\":\"None\"}]}"
-      }
-    ]
-  },
-  "spatial_profiler_list_clients": {
-    "content": [
-      {
-        "type": "text",
-        "text": "{\"returnValue\":[]}"
-      }
-    ]
-  },
-  "memory_snapshot_can_snapshot": {
-    "content": [
-      {
-        "type": "text",
-        "text": "Function \"CanSnapshot\", input params are required by the function input schema Json, but incoming function input params Json is empty.\nFunction schema Json -\n{\"type\":\"object\",\"properties\":{\"instanceId\":{\"type\":\"string\",\"pattern\":\"^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$\",\"description\":\"A target from InsightsTargetToolset.ListTargets.\"}},\"required\":[\"instanceId\"]}"
+        "text": "No Memory Calculation has completed. The latest attempt failed: Valkyrie::MemoryCalculation::Errors::NoPublishedModuleVersion: Module 9bc30e65-b978-4ed2-a7be-0b05623e4c58 has no published version."
       }
     ],
     "isError": true
+  },
+  "project_size_stats": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":{\"lastUploaded\":\"0001.01.01-00.00.00\",\"rootModuleVersion\":{\"moduleId\":\"\",\"version\":0},\"moduleSizes\":[],\"bIsValid\":false,\"bEngineVersionMismatch\":false,\"bHasBaseGameOnDemandSize\":false,\"baseGameOnDemandDownloadSizeBytes\":0}}"
+      }
+    ],
+    "structuredContent": {
+      "returnValue": {
+        "lastUploaded": "0001.01.01-00.00.00",
+        "rootModuleVersion": {
+          "moduleId": "",
+          "version": 0
+        },
+        "moduleSizes": [],
+        "bIsValid": false,
+        "bEngineVersionMismatch": false,
+        "bHasBaseGameOnDemandSize": false,
+        "baseGameOnDemandDownloadSizeBytes": 0
+      }
+    }
+  },
+  "project_size_limits": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":{\"publishingMemorySize\":314572800,\"publishingDownloadSize\":419430400,\"projectUploadSize\":4294967296,\"moduleUploadConcurrencyLimit\":3,\"fileCount\":20480,\"individualFileSizeKb\":5242880}}"
+      }
+    ],
+    "structuredContent": {
+      "returnValue": {
+        "publishingMemorySize": 314572800,
+        "publishingDownloadSize": 419430400,
+        "projectUploadSize": 4294967296,
+        "moduleUploadConcurrencyLimit": 3,
+        "fileCount": 20480,
+        "individualFileSizeKb": 5242880
+      }
+    }
   }
 }

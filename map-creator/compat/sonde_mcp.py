@@ -166,10 +166,31 @@ def extract_toolsets_from_live(probe):
             # Format texte/markdown UEFN actuel : "- Module.ToolsetName: description..."
             ts_list = [
                 {"name": m.group(1)}
-                for m in re.finditer(r"^- ([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*):", raw_ts, re.M)
+                for m in re.finditer(r"^- ([A-Za-z0-9_]+\.[A-Za-z0-9_.]+):", raw_ts, re.M)
             ]
         else:
             ts_list = []
+
+        # UEFN 44.00+ expose describe_toolsets (pluriel, par lot avec include_schemas=True)
+        prefetched = {}
+        if "describe_toolsets" in top_names:
+            names_to_fetch = [
+                (e.get("name") if isinstance(e, dict) else str(e))
+                for e in ts_list
+                if not (isinstance(e, dict) and isinstance(e.get("tools"), list) and e["tools"])
+            ]
+            for i in range(0, len(names_to_fetch), 10):
+                chunk = names_to_fetch[i:i + 10]
+                try:
+                    batch = probe.call_meta(
+                        "describe_toolsets",
+                        {"toolset_names": chunk, "include_schemas": True},
+                    )
+                    if isinstance(batch, dict) and isinstance(batch.get("toolsets"), dict):
+                        prefetched.update(batch["toolsets"])
+                except Exception as e:
+                    for name in chunk:
+                        prefetched[name] = {"tools": [{"name": "__describe_error__", "description": str(e)}]}
 
         for entry in ts_list:
             ts_name = entry.get("name") if isinstance(entry, dict) else str(entry)
@@ -178,6 +199,16 @@ def extract_toolsets_from_live(probe):
             tools = []
             if isinstance(entry, dict) and isinstance(entry.get("tools"), list) and entry["tools"]:
                 raw_tools = entry["tools"]
+            elif ts_name in prefetched:
+                desc = prefetched[ts_name]
+                if isinstance(desc, dict):
+                    ts_desc = (desc.get("description") or "")[:300]
+                    ts_ver = desc.get("version") or ""
+                    raw_tools = desc.get("tools", [])
+                elif isinstance(desc, list):
+                    raw_tools = desc
+                else:
+                    raw_tools = []
             elif "describe_toolset" in top_names:
                 try:
                     desc = probe.call_meta("describe_toolset", {"toolset_name": ts_name})

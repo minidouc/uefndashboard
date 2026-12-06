@@ -1,8 +1,30 @@
 {
-  "content": [
-    {
-      "type": "text",
-      "text": "{\"returnValue\":[]}"
+  "uefn_version": "44.00-CL-61084164",
+  "get_project_info": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":{\"name\":\"MyProjectAgyuhy\",\"rootPath\":\"/9bc30e65-b978-4ed2-a7be-0b05623e4c58\",\"contentDirectory\":\"C:/Users/douco/Documents/Fortnite Projects/MyProjectAgyuhy/Content\",\"bIsActive\":true}}"
+      }
+    ],
+    "structuredContent": {
+      "returnValue": {
+        "name": "MyProjectAgyuhy",
+        "rootPath": "/9bc30e65-b978-4ed2-a7be-0b05623e4c58",
+        "contentDirectory": "C:/Users/douco/Documents/Fortnite Projects/MyProjectAgyuhy/Content",
+        "bIsActive": true
+      }
     }
-  ]
+  },
+  "get_last_build_diagnostics": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":[]}"
+      }
+    ],
+    "structuredContent": {
+      "returnValue": []
+    }
+  }
 }
