@@ -5,7 +5,7 @@
 host = "127.0.0.1"
 port = 4310
 active_project = "neo-kyoto-slice"
-uefn_version = "39.10"
+uefn_version = "44.00"
 # Mode d'exécution MCP par défaut : "simulator" (hors ligne avec fixtures) ou "live" (UEFN connecté)
 mcp_mode = "simulator"
 

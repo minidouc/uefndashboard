@@ -322,6 +322,7 @@ impl ValidatorEngine {
 
         let validated_dir = self.paths.project_dir(project_slug).join("outbox/validated");
         let mut lots = Vec::new();
+        let mut detected_level_prefix: Option<String> = None;
         if let Ok(entries) = fs::read_dir(&validated_dir) {
             for e in entries.flatten() {
                 if e.path().extension().and_then(|s| s.to_str()) != Some("json") {
@@ -343,6 +344,16 @@ impl ValidatorEngine {
                 .map_err(|er| er.to_string())?;
 
                 let closure = resp.get("closure").cloned().unwrap_or(Value::Null);
+                if detected_level_prefix.is_none() {
+                    if let Some(lvl) = closure
+                        .pointer("/current_level/payload/returnValue")
+                        .and_then(Value::as_str)
+                    {
+                        if !lvl.is_empty() {
+                            detected_level_prefix = Some(lvl.to_string());
+                        }
+                    }
+                }
                 let save_ok = closure
                     .pointer("/save_assets/rc")
                     .and_then(Value::as_i64)
@@ -383,14 +394,21 @@ impl ValidatorEngine {
                 let mut actors = Vec::new();
                 for op in &job.operations {
                     let expected_name = format!("MC_{}", op.plan_item_id);
-                    let op_ok = op_res_arr.iter().any(|o| {
+                    let op_entry = op_res_arr.iter().find(|o| {
                         o.get("plan_item_id").and_then(Value::as_str)
                             == Some(op.plan_item_id.as_str())
-                            && o.get("rc").and_then(Value::as_i64) == Some(0)
                     });
-                    let rb_entry = find_arr
-                        .iter()
-                        .find(|a| a.get("name").and_then(Value::as_str) == Some(expected_name.as_str()));
+                    let op_ok = op_entry
+                        .and_then(|o| o.get("rc").and_then(Value::as_i64))
+                        == Some(0);
+                    let op_actor_ref = op_entry
+                        .and_then(|o| o.get("actor_ref").and_then(Value::as_str));
+                    let rb_entry = find_arr.iter().find(|a| {
+                        a.get("label").and_then(Value::as_str) == Some(expected_name.as_str())
+                            || a.get("name").and_then(Value::as_str) == Some(expected_name.as_str())
+                            || (op_actor_ref.is_some()
+                                && a.get("actorPath").and_then(Value::as_str) == op_actor_ref)
+                    });
                     let readback_bounds = rb_entry
                         .and_then(|e| parse_bounds_val(e.get("bounds")))
                         .unwrap_or(AabbCm {
@@ -455,7 +473,8 @@ impl ValidatorEngine {
             .collect();
 
         Ok(ValidationSnapshot {
-            level_prefix: format!("/Game/{project_slug}/Main"),
+            level_prefix: detected_level_prefix
+                .unwrap_or_else(|| format!("/Game/{project_slug}/Main")),
             ground_z: plan.grid.origin_uu[2],
             tolerance: 10.0,
             expected_level_z_max: 3840.0,

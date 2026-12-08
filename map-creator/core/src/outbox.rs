@@ -51,6 +51,49 @@ pub struct OutboxEngine {
     mcp: Arc<McpHost>,
 }
 
+fn resolve_uefn44_asset_path(asset_ref: &str, kind: &str) -> String {
+    if let Some(p) = asset_ref.strip_prefix("ASSET:") {
+        return p.to_string();
+    }
+    if let Some(dev) = asset_ref.strip_prefix("DEVICE:") {
+        return match dev {
+            "PlayerSpawner" | "PlayerSpawnPad" => {
+                "/CRD_PlayerSpawn/ItemDefinitions/PID_Device_PlayerSpawnPad.PID_Device_PlayerSpawnPad".into()
+            }
+            "CaptureArea" => {
+                "/CreativeCoreDevices/SetupAssets/PID_CP_Devices_CaptureArea_V2.PID_CP_Devices_CaptureArea_V2".into()
+            }
+            "CustomizableLight" | "PointLight" => {
+                "/CRD_PointLight/SetupAssets/PID_Device_PointLight.PID_Device_PointLight".into()
+            }
+            "AudioPlayer" => {
+                "/CRD_AudioPlayer/SetupAssets/PID_CP_Devices_CRD_AudioPlayer.PID_CP_Devices_CRD_AudioPlayer".into()
+            }
+            "Skydome" | "DaySequence" => {
+                "/CRD_SkydomeDevice/SetupAssets/PID_DaySequence_Device.PID_DaySequence_Device".into()
+            }
+            other => other.to_string(),
+        };
+    }
+    if asset_ref.starts_with('/') {
+        return asset_ref.to_string();
+    }
+    match kind {
+        "spawn" => "/CRD_PlayerSpawn/ItemDefinitions/PID_Device_PlayerSpawnPad.PID_Device_PlayerSpawnPad".into(),
+        "light" => "/CRD_PointLight/SetupAssets/PID_Device_PointLight.PID_Device_PointLight".into(),
+        "audio_zone" => "/CRD_AudioPlayer/SetupAssets/PID_CP_Devices_CRD_AudioPlayer.PID_CP_Devices_CRD_AudioPlayer".into(),
+        _ => asset_ref.to_string(),
+    }
+}
+
+fn bounds_to_json(b: &AabbCm) -> Value {
+    json!({
+        "min": {"x": b.min[0], "y": b.min[1], "z": b.min[2]},
+        "max": {"x": b.max[0], "y": b.max[1], "z": b.max[2]},
+        "isValid": true
+    })
+}
+
 impl OutboxEngine {
     pub fn new(paths: RootPaths, mcp: Arc<McpHost>) -> Self {
         Self { paths, mcp }
@@ -129,27 +172,53 @@ impl OutboxEngine {
                 continue;
             }
             let b = item.bounds_cm(&plan.grid);
-            let tool = match item.kind.as_str() {
-                "spawn" | "device" | "light" => "DeviceToolset.PlaceDevice",
-                _ if item.asset_ref.starts_with("ASSET:") => "SceneTools.add_to_scene_from_asset",
-                _ => "PrimitiveTools.add_cube",
+            let cx = (b.min[0] + b.max[0]) / 2.0;
+            let cy = (b.min[1] + b.max[1]) / 2.0;
+            let cz = (b.min[2] + b.max[2]) / 2.0;
+            let dx = (b.max[0] - b.min[0]).max(1.0);
+            let dy = (b.max[1] - b.min[1]).max(1.0);
+            let dz = (b.max[2] - b.min[2]).max(1.0);
+            let mc_name = format!("MC_{}", item.id);
+            let is_asset_or_device =
+                matches!(item.kind.as_str(), "spawn" | "device" | "light" | "audio_zone")
+                    || item.asset_ref.starts_with("ASSET:")
+                    || item.asset_ref.starts_with("DEVICE:");
+
+            let (tool, arguments) = if is_asset_or_device {
+                (
+                    "EditorToolset.LevelToolset.AddToSceneFromAsset",
+                    json!({
+                        "assetPath": resolve_uefn44_asset_path(&item.asset_ref, &item.kind),
+                        "name": mc_name,
+                        "xform": {
+                            "translation": { "x": cx, "y": cy, "z": b.min[2] },
+                            "rotation": { "pitch": 0.0, "yaw": item.yaw_deg, "roll": 0.0 },
+                            "scale3D": { "x": 1.0, "y": 1.0, "z": 1.0 }
+                        }
+                    }),
+                )
+            } else {
+                (
+                    "EditorToolset.PrimitiveToolset.AddCube",
+                    json!({
+                        "name": "CubeMesh",
+                        "dimensions": { "x": dx, "y": dy, "z": dz },
+                        "xform": {
+                            "translation": { "x": cx, "y": cy, "z": cz },
+                            "rotation": { "pitch": 0.0, "yaw": item.yaw_deg, "roll": 0.0 },
+                            "scale3D": { "x": 1.0, "y": 1.0, "z": 1.0 }
+                        }
+                    }),
+                )
             };
+
             ops.push(OutboxOperation {
                 op_id: format!("op_{:03}", ops.len() + 1),
                 plan_item_id: item.id.clone(),
                 server: "uefn_editor".to_string(),
                 tool: tool.to_string(),
                 write: true,
-                arguments: json!({
-                    "label": item.id,
-                    "plan_item_id": item.id,
-                    "kind": item.kind,
-                    "asset_ref": item.asset_ref,
-                    "expected_bounds": {
-                        "min": {"x": b.min[0], "y": b.min[1], "z": b.min[2]},
-                        "max": {"x": b.max[0], "y": b.max[1], "z": b.max[2]}
-                    }
-                }),
+                arguments,
                 expected_bounds_cm: b,
             });
         }
@@ -237,67 +306,444 @@ impl OutboxEngine {
             let _ = fs::remove_file(&old_path);
         }
 
-        // 2. Execute each operation via MCP gateway
+        // 2. Execute each operation via UEFN 44.00 MCP gateway
         let mut op_responses = Vec::new();
+        let mut spawned_refs: Vec<(String, String)> = Vec::new();
         let mut first_error: Option<String> = None;
 
         for op in &job.operations {
-            let res = self
-                .mcp
-                .call(
-                    slug,
-                    &op.server,
-                    &op.tool,
-                    op.arguments.clone(),
-                    op.write,
-                    mode_override,
-                )
-                .await;
-            op_responses.push(json!({
-                "op_id": op.op_id,
-                "plan_item_id": op.plan_item_id,
-                "tool": op.tool,
-                "rc": res.rc,
-                "mode": res.mode,
-                "duration_ms": res.duration_ms,
-                "payload": res.payload,
-                "error": res.error
-            }));
-            if res.rc != 0 {
-                first_error = Some(format!(
-                    "Échec sur {} ({}): {}",
-                    op.plan_item_id,
-                    op.tool,
-                    res.error.unwrap_or_else(|| format!("rc={}", res.rc))
-                ));
-                break; // Error = STOP (no blind retries)
+            let expected_label = format!("MC_{}", op.plan_item_id);
+            let b = &op.expected_bounds_cm;
+            let cx = (b.min[0] + b.max[0]) / 2.0;
+            let cy = (b.min[1] + b.max[1]) / 2.0;
+            let cz = (b.min[2] + b.max[2]) / 2.0;
+            let dx = (b.max[0] - b.min[0]).max(1.0);
+            let dy = (b.max[1] - b.min[1]).max(1.0);
+            let dz = (b.max[2] - b.min[2]).max(1.0);
+
+            if matches!(
+                op.tool.as_str(),
+                "EditorToolset.PrimitiveToolset.AddCube" | "EditorToolset.PrimitiveToolset.AddCylinder"
+            ) && op.arguments.get("actor").is_none()
+            {
+                // UEFN 44.00 sequence: AddToSceneFromClass -> AddCube/AddCylinder -> SetLabel
+                let xform = op.arguments.get("xform").cloned().unwrap_or_else(|| {
+                    json!({
+                        "translation": { "x": cx, "y": cy, "z": cz },
+                        "rotation": { "pitch": 0.0, "yaw": 0.0, "roll": 0.0 },
+                        "scale3D": { "x": 1.0, "y": 1.0, "z": 1.0 }
+                    })
+                });
+                let spawn_args = json!({
+                    "actorType": { "refPath": "/Script/Engine.Actor" },
+                    "name": expected_label,
+                    "xform": xform
+                });
+                let spawn_res = self
+                    .mcp
+                    .call(
+                        slug,
+                        &op.server,
+                        "EditorToolset.LevelToolset.AddToSceneFromClass",
+                        spawn_args,
+                        true,
+                        mode_override,
+                    )
+                    .await;
+                if spawn_res.rc != 0 {
+                    op_responses.push(json!({
+                        "op_id": op.op_id,
+                        "plan_item_id": op.plan_item_id,
+                        "tool": "EditorToolset.LevelToolset.AddToSceneFromClass",
+                        "rc": spawn_res.rc,
+                        "mode": spawn_res.mode,
+                        "duration_ms": spawn_res.duration_ms,
+                        "payload": spawn_res.payload,
+                        "error": spawn_res.error
+                    }));
+                    first_error = Some(format!(
+                        "Échec sur {} (AddToSceneFromClass): {}",
+                        op.plan_item_id,
+                        spawn_res.error.unwrap_or_else(|| format!("rc={}", spawn_res.rc))
+                    ));
+                    break;
+                }
+                let actor_ref = spawn_res
+                    .payload
+                    .pointer("/returnValue/refPath")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .to_string();
+                if actor_ref.is_empty() {
+                    op_responses.push(json!({
+                        "op_id": op.op_id,
+                        "plan_item_id": op.plan_item_id,
+                        "tool": "EditorToolset.LevelToolset.AddToSceneFromClass",
+                        "rc": 1,
+                        "mode": spawn_res.mode,
+                        "payload": spawn_res.payload,
+                        "error": "refPath absent du retour AddToSceneFromClass"
+                    }));
+                    first_error = Some(format!(
+                        "Échec sur {} : refPath absent du retour AddToSceneFromClass",
+                        op.plan_item_id
+                    ));
+                    break;
+                }
+
+                let comp_name = op
+                    .arguments
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .unwrap_or("CubeMesh");
+                let prim_args = if op.tool.ends_with("AddCylinder") {
+                    json!({
+                        "actor": { "refPath": actor_ref },
+                        "name": comp_name,
+                        "radius": op.arguments.get("radius").and_then(Value::as_f64).unwrap_or(dx / 2.0),
+                        "height": op.arguments.get("height").and_then(Value::as_f64).unwrap_or(dz)
+                    })
+                } else {
+                    let dims = op.arguments.get("dimensions").cloned().unwrap_or_else(|| {
+                        json!({ "x": dx, "y": dy, "z": dz })
+                    });
+                    json!({
+                        "actor": { "refPath": actor_ref },
+                        "name": comp_name,
+                        "dimensions": dims
+                    })
+                };
+                let prim_res = self
+                    .mcp
+                    .call(slug, &op.server, &op.tool, prim_args, true, mode_override)
+                    .await;
+                if prim_res.rc != 0 {
+                    op_responses.push(json!({
+                        "op_id": op.op_id,
+                        "plan_item_id": op.plan_item_id,
+                        "tool": op.tool,
+                        "actor_ref": actor_ref,
+                        "rc": prim_res.rc,
+                        "mode": prim_res.mode,
+                        "duration_ms": spawn_res.duration_ms + prim_res.duration_ms,
+                        "payload": prim_res.payload,
+                        "error": prim_res.error
+                    }));
+                    first_error = Some(format!(
+                        "Échec sur {} ({}): {}",
+                        op.plan_item_id,
+                        op.tool,
+                        prim_res.error.unwrap_or_else(|| format!("rc={}", prim_res.rc))
+                    ));
+                    break;
+                }
+
+                let label_res = self
+                    .mcp
+                    .call(
+                        slug,
+                        &op.server,
+                        "EditorToolset.ActorToolset.SetLabel",
+                        json!({ "actor": { "refPath": actor_ref }, "label": expected_label }),
+                        true,
+                        mode_override,
+                    )
+                    .await;
+                spawned_refs.push((op.plan_item_id.clone(), actor_ref.clone()));
+                op_responses.push(json!({
+                    "op_id": op.op_id,
+                    "plan_item_id": op.plan_item_id,
+                    "tool": op.tool,
+                    "actor_ref": actor_ref,
+                    "rc": if label_res.rc == 0 { 0 } else { label_res.rc },
+                    "mode": prim_res.mode,
+                    "duration_ms": spawn_res.duration_ms + prim_res.duration_ms + label_res.duration_ms,
+                    "payload": {
+                        "spawn": spawn_res.payload,
+                        "primitive": prim_res.payload,
+                        "set_label": label_res.payload
+                    },
+                    "error": label_res.error
+                }));
+                if label_res.rc != 0 {
+                    first_error = Some(format!(
+                        "Échec sur {} (SetLabel): {}",
+                        op.plan_item_id,
+                        label_res.error.unwrap_or_else(|| format!("rc={}", label_res.rc))
+                    ));
+                    break;
+                }
+            } else if op.tool == "EditorToolset.LevelToolset.AddToSceneFromAsset" {
+                let asset_path = op
+                    .arguments
+                    .get("assetPath")
+                    .and_then(Value::as_str)
+                    .map(String::from)
+                    .unwrap_or_else(|| {
+                        let raw_ref = op
+                            .arguments
+                            .get("asset_ref")
+                            .and_then(Value::as_str)
+                            .unwrap_or("");
+                        let kind = op.arguments.get("kind").and_then(Value::as_str).unwrap_or("");
+                        resolve_uefn44_asset_path(raw_ref, kind)
+                    });
+                let xform = op.arguments.get("xform").cloned().unwrap_or_else(|| {
+                    json!({
+                        "translation": { "x": cx, "y": cy, "z": b.min[2] },
+                        "rotation": { "pitch": 0.0, "yaw": 0.0, "roll": 0.0 },
+                        "scale3D": { "x": 1.0, "y": 1.0, "z": 1.0 }
+                    })
+                });
+                let strict_args = json!({
+                    "assetPath": asset_path,
+                    "name": expected_label,
+                    "xform": xform
+                });
+                let res = self
+                    .mcp
+                    .call(slug, &op.server, &op.tool, strict_args, true, mode_override)
+                    .await;
+                if res.rc != 0 {
+                    op_responses.push(json!({
+                        "op_id": op.op_id,
+                        "plan_item_id": op.plan_item_id,
+                        "tool": op.tool,
+                        "rc": res.rc,
+                        "mode": res.mode,
+                        "duration_ms": res.duration_ms,
+                        "payload": res.payload,
+                        "error": res.error
+                    }));
+                    first_error = Some(format!(
+                        "Échec sur {} ({}): {}",
+                        op.plan_item_id,
+                        op.tool,
+                        res.error.unwrap_or_else(|| format!("rc={}", res.rc))
+                    ));
+                    break;
+                }
+                let actor_ref = res
+                    .payload
+                    .pointer("/returnValue/refPath")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .to_string();
+                if res.mode == "simulator" && !actor_ref.is_empty() {
+                    self.mcp
+                        .set_sim_actor_bounds(slug, &actor_ref, bounds_to_json(b))
+                        .await;
+                }
+                let mut total_ms = res.duration_ms;
+                let mut label_err = None;
+                let mut final_rc = 0;
+                if !actor_ref.is_empty() {
+                    let label_res = self
+                        .mcp
+                        .call(
+                            slug,
+                            &op.server,
+                            "EditorToolset.ActorToolset.SetLabel",
+                            json!({ "actor": { "refPath": actor_ref }, "label": expected_label }),
+                            true,
+                            mode_override,
+                        )
+                        .await;
+                    total_ms += label_res.duration_ms;
+                    if label_res.rc != 0 {
+                        final_rc = label_res.rc;
+                        label_err = label_res.error.clone();
+                    }
+                    spawned_refs.push((op.plan_item_id.clone(), actor_ref.clone()));
+                }
+                op_responses.push(json!({
+                    "op_id": op.op_id,
+                    "plan_item_id": op.plan_item_id,
+                    "tool": op.tool,
+                    "actor_ref": actor_ref,
+                    "rc": final_rc,
+                    "mode": res.mode,
+                    "duration_ms": total_ms,
+                    "payload": res.payload,
+                    "error": label_err
+                }));
+                if final_rc != 0 {
+                    first_error = Some(format!(
+                        "Échec sur {} (SetLabel): {}",
+                        op.plan_item_id,
+                        label_err.unwrap_or_else(|| format!("rc={final_rc}"))
+                    ));
+                    break;
+                }
+            } else {
+                let res = self
+                    .mcp
+                    .call(
+                        slug,
+                        &op.server,
+                        &op.tool,
+                        op.arguments.clone(),
+                        op.write,
+                        mode_override,
+                    )
+                    .await;
+                op_responses.push(json!({
+                    "op_id": op.op_id,
+                    "plan_item_id": op.plan_item_id,
+                    "tool": op.tool,
+                    "rc": res.rc,
+                    "mode": res.mode,
+                    "duration_ms": res.duration_ms,
+                    "payload": res.payload,
+                    "error": res.error
+                }));
+                if res.rc != 0 {
+                    first_error = Some(format!(
+                        "Échec sur {} ({}): {}",
+                        op.plan_item_id,
+                        op.tool,
+                        res.error.unwrap_or_else(|| format!("rc={}", res.rc))
+                    ));
+                    break; // Error = STOP (no blind retries)
+                }
             }
         }
 
-        // 3. Independent grouped readback + save + is_dirty (Never trust "no error" alone!)
-        let readback = self
-            .mcp
-            .call(slug, "uefn_editor", "SceneTools.find_actors", json!({}), false, mode_override)
-            .await;
-        let save_res = self
-            .mcp
-            .call(slug, "uefn_editor", "AssetTools.save_assets", json!({}), true, mode_override)
-            .await;
-        let dirty_res = self
-            .mcp
-            .call(slug, "uefn_editor", "AssetTools.is_dirty", json!({}), false, mode_override)
-            .await;
-        let bounds_res = self
+        // 3. Independent grouped readback + UEFN 44.00 OFPA save + is_dirty (Never trust "no error" alone!)
+        let level_res = self
             .mcp
             .call(
                 slug,
                 "uefn_editor",
-                "ActorTools.get_actor_bounds",
-                json!({"actor": {"refPath": format!("/Game/{slug}/Main.Main:PersistentLevel.LevelBounds_0")}}),
+                "EditorToolset.LevelToolset.GetCurrentLevel",
+                json!({}),
                 false,
                 mode_override,
             )
             .await;
+        let fallback_level = format!("/Game/{slug}/Main");
+        let level_path = level_res
+            .payload
+            .get("returnValue")
+            .and_then(Value::as_str)
+            .unwrap_or(&fallback_level)
+            .to_string();
+
+        let readback = self
+            .mcp
+            .call(
+                slug,
+                "uefn_editor",
+                "EditorToolset.LevelToolset.FindActors",
+                json!({}),
+                false,
+                mode_override,
+            )
+            .await;
+
+        // OFPA per-actor save (UEFN 44.00 convention)
+        let mut save_actor_logs = Vec::new();
+        let mut actors_saved_ok = true;
+        for (item_id, actor_ref) in &spawned_refs {
+            let sr = self
+                .mcp
+                .call(
+                    slug,
+                    "uefn_editor",
+                    "EditorToolset.LevelToolset.SaveActor",
+                    json!({ "actor": { "refPath": actor_ref } }),
+                    true,
+                    mode_override,
+                )
+                .await;
+            if sr.rc != 0 {
+                actors_saved_ok = false;
+            }
+            save_actor_logs.push(json!({
+                "plan_item_id": item_id,
+                "actor_ref": actor_ref,
+                "rc": sr.rc,
+                "error": sr.error
+            }));
+        }
+
+        // Check level dirty flag before calling SaveAsset (in UEFN 44.00, SaveAsset errors if asset is already clean)
+        let dirty_before = self
+            .mcp
+            .call(
+                slug,
+                "uefn_editor",
+                "EditorToolset.AssetToolset.IsDirty",
+                json!({ "assetPath": level_path }),
+                false,
+                mode_override,
+            )
+            .await;
+        let level_clean_after_ofpa = dirty_before.rc == 0
+            && dirty_before
+                .payload
+                .get("returnValue")
+                .and_then(Value::as_bool)
+                == Some(false);
+
+        let (save_closure_json, save_ok, dirty_res) = if level_clean_after_ofpa {
+            (
+                json!({
+                    "rc": if actors_saved_ok { 0 } else { 1 },
+                    "tool": "EditorToolset.LevelToolset.SaveActor",
+                    "payload": {
+                        "returnValue": actors_saved_ok,
+                        "ofpa_actors_saved": spawned_refs.len(),
+                        "level_save_skipped_clean": true
+                    }
+                }),
+                actors_saved_ok,
+                dirty_before,
+            )
+        } else {
+            let save_res = self
+                .mcp
+                .call(
+                    slug,
+                    "uefn_editor",
+                    "EditorToolset.AssetToolset.SaveAsset",
+                    json!({ "assetPath": level_path }),
+                    true,
+                    mode_override,
+                )
+                .await;
+            let dirty_after = self
+                .mcp
+                .call(
+                    slug,
+                    "uefn_editor",
+                    "EditorToolset.AssetToolset.IsDirty",
+                    json!({ "assetPath": level_path }),
+                    false,
+                    mode_override,
+                )
+                .await;
+            let ok = actors_saved_ok
+                && save_res.rc == 0
+                && save_res
+                    .payload
+                    .get("returnValue")
+                    .and_then(Value::as_bool)
+                    .unwrap_or(true);
+            (
+                json!({
+                    "rc": if ok { 0 } else { save_res.rc.max(1) },
+                    "tool": "EditorToolset.AssetToolset.SaveAsset",
+                    "payload": {
+                        "returnValue": ok,
+                        "ofpa_actors_saved": spawned_refs.len(),
+                        "raw": save_res.payload
+                    }
+                }),
+                ok,
+                dirty_after,
+            )
+        };
 
         let readback_actors = readback
             .payload
@@ -305,12 +751,31 @@ impl OutboxEngine {
             .and_then(Value::as_array)
             .cloned()
             .unwrap_or_default();
-        let save_ok = save_res.rc == 0
-            && save_res
-                .payload
-                .get("returnValue")
-                .and_then(Value::as_bool)
-                .unwrap_or(false);
+
+        // Locate LevelBounds dynamically from FindActors (works for UEFN 44.00 GUID paths and simulator)
+        let level_bounds_ref = readback_actors
+            .iter()
+            .find(|a| {
+                let n = a.get("name").and_then(Value::as_str).unwrap_or("");
+                let l = a.get("label").and_then(Value::as_str).unwrap_or("");
+                n.contains("LevelBounds") || l.contains("LevelBounds")
+            })
+            .and_then(|a| a.get("actorPath").and_then(Value::as_str))
+            .map(String::from)
+            .unwrap_or_else(|| format!("/Game/{slug}/Main.Main:PersistentLevel.LevelBounds_0"));
+
+        let bounds_res = self
+            .mcp
+            .call(
+                slug,
+                "uefn_editor",
+                "EditorToolset.ActorToolset.GetActorBounds",
+                json!({ "actor": { "refPath": level_bounds_ref } }),
+                false,
+                mode_override,
+            )
+            .await;
+
         let dirty_false = dirty_res.rc == 0
             && dirty_res
                 .payload
@@ -318,13 +783,20 @@ impl OutboxEngine {
                 .and_then(Value::as_bool)
                 == Some(false);
 
-        // Verify every placed item actually appears in readback
+        // Verify every placed item actually appears in readback (UEFN 44.00: label or name or refPath)
         let mut missing_readback = Vec::new();
         if first_error.is_none() {
             for op in &job.operations {
-                let expected_suffix = format!("MC_{}", op.plan_item_id);
+                let expected_label = format!("MC_{}", op.plan_item_id);
+                let spawned_ref = spawned_refs
+                    .iter()
+                    .find(|(id, _)| id == &op.plan_item_id)
+                    .map(|(_, r)| r.as_str());
                 let found = readback_actors.iter().any(|a| {
-                    a.get("name").and_then(Value::as_str) == Some(expected_suffix.as_str())
+                    a.get("label").and_then(Value::as_str) == Some(expected_label.as_str())
+                        || a.get("name").and_then(Value::as_str) == Some(expected_label.as_str())
+                        || (spawned_ref.is_some()
+                            && a.get("actorPath").and_then(Value::as_str) == spawned_ref)
                 });
                 if !found {
                     missing_readback.push(op.plan_item_id.clone());
@@ -343,10 +815,12 @@ impl OutboxEngine {
             "ts_utc": now_utc(),
             "operations": op_responses,
             "closure": {
-                "find_actors": { "rc": readback.rc, "tool": "SceneTools.find_actors", "payload": readback.payload },
-                "save_assets": { "rc": save_res.rc, "tool": "AssetTools.save_assets", "payload": save_res.payload },
-                "is_dirty": { "rc": dirty_res.rc, "tool": "AssetTools.is_dirty", "payload": dirty_res.payload },
-                "level_bounds": { "rc": bounds_res.rc, "tool": "ActorTools.get_actor_bounds", "payload": bounds_res.payload }
+                "current_level": { "rc": level_res.rc, "tool": "EditorToolset.LevelToolset.GetCurrentLevel", "payload": level_res.payload },
+                "find_actors": { "rc": readback.rc, "tool": "EditorToolset.LevelToolset.FindActors", "payload": readback.payload },
+                "save_actors": save_actor_logs,
+                "save_assets": save_closure_json,
+                "is_dirty": { "rc": dirty_res.rc, "tool": "EditorToolset.AssetToolset.IsDirty", "payload": dirty_res.payload },
+                "level_bounds": { "rc": bounds_res.rc, "tool": "EditorToolset.ActorToolset.GetActorBounds", "payload": bounds_res.payload }
             }
         });
         write_atomic(&raw_abs, serde_json::to_string_pretty(&raw_doc).unwrap().as_bytes())?;

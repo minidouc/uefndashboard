@@ -86,7 +86,7 @@ async fn http_health(State(st): State<Arc<AppState>>) -> Json<Value> {
         "engine": "map-creator-core",
         "version": "0.1.0",
         "active_project": st.active_project(),
-        "uefn_version": cfg.as_ref().map(|c| c.server.uefn_version.as_str()).unwrap_or("39.10"),
+        "uefn_version": cfg.as_ref().map(|c| c.server.uefn_version.as_str()).unwrap_or("44.00"),
         "mcp_mode": cfg.as_ref().map(|c| c.server.mcp_mode.as_str()).unwrap_or("simulator"),
         "manifest_integrity": integrity
     }))
@@ -493,7 +493,7 @@ async fn dispatch_rpc_inner(st: Arc<AppState>, req: &RpcRequest) -> Result<Value
                 .unwrap_or_else(|| {
                     load_app_config(&st.paths)
                         .map(|c| c.server.uefn_version)
-                        .unwrap_or_else(|_| "39.10".into())
+                        .unwrap_or_else(|_| "44.00".into())
                 });
             let mem = MemoryStore::new(st.paths.clone());
             let flagged = mem.flag_stale_for_uefn_version(&ver)?;
@@ -537,7 +537,7 @@ async fn dispatch_rpc_inner(st: Arc<AppState>, req: &RpcRequest) -> Result<Value
             let uefn_ver = p
                 .get("uefn_version")
                 .and_then(Value::as_str)
-                .unwrap_or("39.10");
+                .unwrap_or("44.00");
             let notes = p.get("notes").and_then(Value::as_str).unwrap_or("");
             let payload = p.get("payload").cloned().unwrap_or(Value::Null);
             let cm = CompatManager::new(st.paths.clone());

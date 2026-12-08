@@ -12,32 +12,42 @@ max_retries = 3
 # Mode : "simulator" pour travailler hors ligne avec compat/fixtures, "live" pour UEFN réel
 mode = "simulator"
 allowed_read_tools = [
-  "SceneTools.get_current_level",
-  "SceneTools.find_actors",
-  "ActorTools.get_actor_bounds",
-  "AssetTools.is_dirty",
-  "AssetTools.find_assets",
-  "DeviceToolset.ListDeviceAssets",
-  "ObjectTools.get_properties"
+  "EditorToolset.LevelToolset.GetCurrentLevel",
+  "EditorToolset.LevelToolset.FindActors",
+  "EditorToolset.ActorToolset.GetActorBounds",
+  "EditorToolset.ActorToolset.GetActorTransform",
+  "EditorToolset.AssetToolset.IsDirty",
+  "EditorToolset.AssetToolset.FindAssets",
+  "EditorToolset.ObjectToolset.GetProperties",
+  "CreativeDeviceTools.CreativeDeviceSubsystem.ListDeviceAssets",
+  "SolarisEditor.VerseSourceEditorSubsystem.GetProjectInfo",
+  "SolarisEditor.VerseSourceEditorSubsystem.GetLastBuildDiagnostics",
+  "ValkyrieFortniteToolset.MemoryCalculationToolset.ListResults",
+  "ValkyrieFortniteToolset.MemoryCalculationToolset.GetSummary",
+  "ValkyrieEditor.ValkyrieProjectSize.FetchProjectSizeStats",
+  "ValkyrieEditor.ValkyrieProjectSize.FetchProjectLimits"
 ]
 allowed_write_tools = [
-  "SceneTools.add_to_scene_from_class",
-  "SceneTools.add_to_scene_from_asset",
-  "SceneTools.remove_from_scene",
-  "SceneTools.set_actor_folder",
-  "PrimitiveTools.add_cube",
-  "PrimitiveTools.add_cylinder",
-  "ActorTools.add_tag",
-  "ActorTools.set_label",
-  "ActorTools.set_actor_transform",
-  "DeviceToolset.PlaceDevice",
-  "AssetTools.save_assets",
-  "EditorAppToolset.SetCameraTransform",
-  "EditorAppToolset.SetCVarValue",
-  "VerseToolset.BuildAll"
+  "EditorToolset.LevelToolset.AddToSceneFromClass",
+  "EditorToolset.LevelToolset.AddToSceneFromAsset",
+  "EditorToolset.LevelToolset.RemoveFromScene",
+  "EditorToolset.LevelToolset.SaveActor",
+  "EditorToolset.PrimitiveToolset.AddCube",
+  "EditorToolset.PrimitiveToolset.AddCylinder",
+  "EditorToolset.ActorToolset.AddTag",
+  "EditorToolset.ActorToolset.SetLabel",
+  "EditorToolset.ActorToolset.SetActorTransform",
+  "EditorToolset.AssetToolset.SaveAsset",
+  "EditorToolset.EditorAppToolset.SetCameraTransform",
+  "EditorToolset.EditorAppToolset.SetViewportViewMode",
+  "EditorToolset.EditorAppToolset.CaptureEditorImage",
+  "SceneCaptureToolset.SceneCaptureToolset.CaptureEditorViewport",
+  "EditorToolset.StaticMeshToolset.ImportFile",
+  "SolarisEditor.VerseSourceEditorSubsystem.BuildAll"
 ]
 forbidden_tools = [
-  "GetDynamicInputSchema"
+  "GetDynamicInputSchema",
+  "EditorToolset.EditorAppToolset.ExitEditor"
 ]
 
 [servers.image_gen]

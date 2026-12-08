@@ -14,11 +14,11 @@
 
   // PC Agent fixture ingestion form
   let showIngest = $state(false);
-  let ingTool = $state('SceneTools.add_to_scene_from_asset');
+  let ingTool = $state('EditorToolset.LevelToolset.AddToSceneFromAsset');
   let ingStatus = $state('OK');
-  let ingUefn = $state('39.10');
-  let ingNotes = $state('Testé sur UEFN 39.10 sur ce PC.');
-  let ingPayload = $state('{\n  "returnValue": { "actorPath": "/Game/Test/Main.MC_Prop01" }\n}');
+  let ingUefn = $state('44.00');
+  let ingNotes = $state('Testé sur UEFN 44.00 sur ce PC.');
+  let ingPayload = $state('{\n  "returnValue": { "refPath": "/Game/Test/Main.Main:PersistentLevel.MC_Prop01" }\n}');
   let newBlockedTool = $state('');
 
   const PROVENANCE_LABELS = {
@@ -269,7 +269,7 @@
         <input
           class="input mono"
           bind:value={newBlockedTool}
-          placeholder="Ex : SceneTools.set_actor_folder"
+          placeholder="Ex : EditorToolset.LevelToolset.SetActorFolder"
           aria-label="Commande à bloquer"
         />
         <button type="button" class="btn btn-sm" onclick={addBlockedTool}>Bloquer</button>

@@ -40,11 +40,14 @@ impl CompatManager {
         let md_path = self.paths.compat_dir().join("COMPAT_STATUS.md");
         let raw = fs::read_to_string(&md_path).unwrap_or_default();
         let mut rows = Vec::new();
-        let mut target = "39.10".to_string();
+        let mut target = "44.00".to_string();
 
         for line in raw.lines() {
             let trimmed = line.trim();
-            if let Some(rest) = trimmed.strip_prefix("Version UEFN ciblée :") {
+            if let Some(rest) = trimmed
+                .strip_prefix("Version UEFN mesurée :")
+                .or_else(|| trimmed.strip_prefix("Version UEFN ciblée :"))
+            {
                 if let Some(v) = rest.split("**").nth(1) {
                     target = v.trim().to_string();
                 }
@@ -138,7 +141,7 @@ impl CompatManager {
         }
 
         let mut md = format!(
-            "# Statut de compatibilité UEFN (Agent PC ↔ Harnais)\n\nVersion UEFN ciblée : **{}** · Dernière synchronisation : **{}**\n\n| Capacité / Outil MCP | Statut | Preuve / Fixture | Notes terrain |\n| --- | --- | --- | --- |\n",
+            "# Statut de compatibilité UEFN (Agent PC ↔ Harnais)\n\nVersion UEFN mesurée : **{}** · Dernière synchronisation : **{}**\n\n| Capacité / Outil MCP | Statut | Preuve / Fixture | Notes terrain |\n| --- | --- | --- | --- |\n",
             summary.uefn_version_target,
             now_utc()
         );

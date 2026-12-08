@@ -20,7 +20,7 @@
   let libTags = $state('');
   let libProv = $state('validator');
   let libLicense = $state('Studio Internal');
-  let libUefn = $state('39.10');
+  let libUefn = $state('44.00');
   let libArtifact = $state('');
 
   // Add lesson

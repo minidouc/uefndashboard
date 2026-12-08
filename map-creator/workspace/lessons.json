@@ -27,8 +27,8 @@
     },
     {
       "id": "L-004",
-      "rule": "Pas d'erreur ne veut pas dire réussi : seule la relecture groupée find_actors + save_assets + is_dirty=false prouve un lot.",
-      "incident": "corpo-plaza : set_actor_folder rendait rc=0 sans effet (folderPath=None).",
+      "rule": "Pas d'erreur ne veut pas dire réussi : seule la relecture groupée LevelToolset.FindActors + SaveActor/SaveAsset + AssetToolset.IsDirty=false prouve un lot.",
+      "incident": "corpo-plaza : LevelToolset.SetActorFolder rendait rc=0 sans effet (folderPath=None).",
       "provenance": "editor_readback",
       "added_at": "2026-10-27T14:30:00Z",
       "active": true

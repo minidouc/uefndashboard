@@ -18,13 +18,16 @@
       "op_id": "op_001",
       "plan_item_id": "KIOSQUE_CAFE",
       "server": "uefn_editor",
-      "tool": "SceneTools.add_to_scene_from_asset",
+      "tool": "EditorToolset.LevelToolset.AddToSceneFromAsset",
       "write": true,
       "arguments": {
-        "label": "KIOSQUE_CAFE",
-        "plan_item_id": "KIOSQUE_CAFE",
-        "asset_ref": "ASSET:/Fortnite/Props/Kiosk_01",
-        "expected_bounds": { "min": { "x": 5632.0, "y": 2560.0, "z": 0.0 }, "max": { "x": 6656.0, "y": 3584.0, "z": 288.0 } }
+        "assetPath": "/Fortnite/Props/Kiosk_01",
+        "name": "MC_KIOSQUE_CAFE",
+        "xform": {
+          "translation": { "x": 6144.0, "y": 3072.0, "z": 0.0 },
+          "rotation": { "pitch": 0.0, "yaw": 0.0, "roll": 0.0 },
+          "scale3D": { "x": 1.0, "y": 1.0, "z": 1.0 }
+        }
       },
       "expected_bounds_cm": { "min": [5632.0, 2560.0, 0.0], "max": [6656.0, 3584.0, 288.0] }
     },
@@ -32,13 +35,16 @@
       "op_id": "op_002",
       "plan_item_id": "BANC_OMBRE",
       "server": "uefn_editor",
-      "tool": "SceneTools.add_to_scene_from_asset",
+      "tool": "EditorToolset.LevelToolset.AddToSceneFromAsset",
       "write": true,
       "arguments": {
-        "label": "BANC_OMBRE",
-        "plan_item_id": "BANC_OMBRE",
-        "asset_ref": "ASSET:/Fortnite/Props/Bench_02",
-        "expected_bounds": { "min": { "x": 5120.0, "y": 4608.0, "z": 0.0 }, "max": { "x": 6144.0, "y": 5120.0, "z": 96.0 } }
+        "assetPath": "/Fortnite/Props/Bench_02",
+        "name": "MC_BANC_OMBRE",
+        "xform": {
+          "translation": { "x": 5632.0, "y": 4864.0, "z": 0.0 },
+          "rotation": { "pitch": 0.0, "yaw": 0.0, "roll": 0.0 },
+          "scale3D": { "x": 1.0, "y": 1.0, "z": 1.0 }
+        }
       },
       "expected_bounds_cm": { "min": [5120.0, 4608.0, 0.0], "max": [6144.0, 5120.0, 96.0] }
     }

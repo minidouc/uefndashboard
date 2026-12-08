@@ -186,7 +186,7 @@ impl ToolRegistry {
                 let mtool = args
                     .get("tool")
                     .and_then(Value::as_str)
-                    .unwrap_or("SceneTools.get_current_level");
+                    .unwrap_or("EditorToolset.LevelToolset.GetCurrentLevel");
                 let write = args.get("write").and_then(Value::as_bool).unwrap_or(false);
                 let margs = args.get("arguments").cloned().unwrap_or_else(|| json!({}));
                 let action = if write { "mcp_write" } else { "mcp_read" };

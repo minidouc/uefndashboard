@@ -175,6 +175,7 @@ mod integration_tests {
     use crate::pipeline::PipelineStore;
     use crate::protocol::RpcRequest;
     use serde_json::json;
+    use std::sync::Arc;
     use tokio::sync::broadcast;
 
     fn repo_map_creator_root() -> RootPaths {
@@ -262,7 +263,7 @@ mod integration_tests {
             proof_ref: "".into(),
             source_project: "test".into(),
             created_at: "".into(),
-            uefn_version: "39.10".into(),
+            uefn_version: "44.00".into(),
             license: "MIT".into(),
             memory_kb: Some(10),
             status: "verified".into(),
@@ -368,7 +369,7 @@ mod integration_tests {
             .call(
                 "neo-kyoto-slice",
                 "uefn_editor",
-                "SceneTools.GetDynamicInputSchema",
+                "EditorToolset.LevelToolset.GetDynamicInputSchema",
                 json!({}),
                 false,
                 Some("simulator"),
@@ -389,5 +390,163 @@ mod integration_tests {
             .await;
         assert_eq!(r2.rc, 4);
         assert!(r2.error.unwrap().contains("UNKNOWN_TOOL_BLOCKED"));
+    }
+
+    #[test]
+    fn test_uefn44_tool_splitting_and_mcp_unwrap() {
+        assert_eq!(
+            mcp::split_tool_name("EditorToolset.LevelToolset.FindActors"),
+            (Some("EditorToolset.LevelToolset"), "FindActors")
+        );
+        assert_eq!(
+            mcp::split_tool_name("SolarisEditor.VerseSourceEditorSubsystem.BuildAll"),
+            (Some("SolarisEditor.VerseSourceEditorSubsystem"), "BuildAll")
+        );
+        assert_eq!(mcp::split_tool_name("list_toolsets"), (None, "list_toolsets"));
+
+        let structured = json!({
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+                "content": [{ "type": "text", "text": "{\"returnValue\":[]}" }],
+                "structuredContent": { "returnValue": [] }
+            }
+        });
+        let (val, err) = mcp::unwrap_mcp_result(&structured);
+        assert!(err.is_none());
+        assert_eq!(val["returnValue"], json!([]));
+
+        let text_only = json!({
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+                "content": [{ "type": "text", "text": "{\"returnValue\":\"/guid/Level\"}" }]
+            }
+        });
+        let (val2, err2) = mcp::unwrap_mcp_result(&text_only);
+        assert!(err2.is_none());
+        assert_eq!(val2["returnValue"], "/guid/Level");
+
+        let tool_err = json!({
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+                "isError": true,
+                "content": [{ "type": "text", "text": "Asset has no unsaved changes" }]
+            }
+        });
+        let (_val3, err3) = mcp::unwrap_mcp_result(&tool_err);
+        assert_eq!(err3.as_deref(), Some("Asset has no unsaved changes"));
+    }
+
+    #[test]
+    fn test_uefn44_compat_parses_44_00() {
+        let paths = repo_map_creator_root();
+        let cm = compat::CompatManager::new(paths);
+        let summary = cm.load_summary();
+        assert_eq!(summary.uefn_version_target, "44.00");
+        assert!(summary.counts.ok >= 8);
+    }
+
+    #[tokio::test]
+    async fn test_uefn44_outbox_dispatch_simulator_roundtrip() {
+        let paths = repo_map_creator_root();
+        let mcp = Arc::new(mcp::McpHost::new(paths.clone()));
+        let ob = outbox::OutboxEngine::new(paths.clone(), mcp);
+        let job = ob
+            .submit_from_plan(
+                "neo-kyoto-slice",
+                "district_plaza",
+                &["a_scene".into()],
+                "lot_test44",
+                "3_GRAYBOX",
+            )
+            .expect("submit_from_plan should pass");
+        assert!(job.operations.iter().all(|o| {
+            o.tool == "EditorToolset.PrimitiveToolset.AddCube"
+                || o.tool == "EditorToolset.LevelToolset.AddToSceneFromAsset"
+        }));
+
+        let report = ob
+            .dispatch("neo-kyoto-slice", &job.job_id, Some("simulator"))
+            .await
+            .expect("dispatch should succeed in simulator");
+        assert_eq!(report.job.status, "validated", "err: {:?}", report.job.error_excerpt);
+        assert!(report.save_verified);
+        assert!(report.is_dirty_false);
+        assert!(report.readback_actor_count >= job.operations.len());
+
+        // Clean up temporary test artifacts so workspace stays clean
+        let proj = paths.project_dir("neo-kyoto-slice");
+        let _ = std::fs::remove_file(proj.join(format!("outbox/validated/{}.json", job.job_id)));
+        if let Some(raw_rel) = &report.job.raw_response_path {
+            let _ = std::fs::remove_file(proj.join(raw_rel));
+        }
+    }
+
+    /// Live read-only smoke test against a running UEFN 44.00 MCP server (127.0.0.1:8000).
+    /// Run manually with: `cargo test test_uefn44_live_readonly_smoke -- --ignored --nocapture`
+    #[tokio::test]
+    #[ignore]
+    async fn test_uefn44_live_readonly_smoke() {
+        let paths = repo_map_creator_root();
+        let mcp = mcp::McpHost::new(paths);
+
+        let lvl = mcp
+            .call(
+                "neo-kyoto-slice",
+                "uefn_editor",
+                "EditorToolset.LevelToolset.GetCurrentLevel",
+                json!({}),
+                false,
+                Some("live"),
+            )
+            .await;
+        println!("GetCurrentLevel: rc={} payload={}", lvl.rc, lvl.payload);
+        assert_eq!(lvl.rc, 0, "GetCurrentLevel failed: {:?}", lvl.error);
+        let level_path = lvl.payload["returnValue"]
+            .as_str()
+            .expect("returnValue should be level path string");
+
+        let dirty = mcp
+            .call(
+                "neo-kyoto-slice",
+                "uefn_editor",
+                "EditorToolset.AssetToolset.IsDirty",
+                json!({ "assetPath": level_path }),
+                false,
+                Some("live"),
+            )
+            .await;
+        println!("IsDirty: rc={} payload={}", dirty.rc, dirty.payload);
+        assert_eq!(dirty.rc, 0, "IsDirty failed: {:?}", dirty.error);
+        assert!(dirty.payload["returnValue"].is_boolean());
+
+        let verse = mcp
+            .call(
+                "neo-kyoto-slice",
+                "uefn_editor",
+                "SolarisEditor.VerseSourceEditorSubsystem.GetProjectInfo",
+                json!({}),
+                false,
+                Some("live"),
+            )
+            .await;
+        println!("Verse GetProjectInfo: rc={} payload={}", verse.rc, verse.payload);
+        assert_eq!(verse.rc, 0, "Verse GetProjectInfo failed: {:?}", verse.error);
+
+        let limits = mcp
+            .call(
+                "neo-kyoto-slice",
+                "uefn_editor",
+                "ValkyrieEditor.ValkyrieProjectSize.FetchProjectLimits",
+                json!({}),
+                false,
+                Some("live"),
+            )
+            .await;
+        println!("FetchProjectLimits: rc={} payload={}", limits.rc, limits.payload);
+        assert_eq!(limits.rc, 0, "FetchProjectLimits failed: {:?}", limits.error);
+        assert!(limits.payload["returnValue"]["publishingMemorySize"].is_number());
     }
 }
