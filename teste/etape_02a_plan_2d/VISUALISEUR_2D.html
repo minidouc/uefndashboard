@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Map 2D Studio — Visualiseur & Annotations</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0B0D11;
+      --panel: #12151C;
+      --surface: #1A1F2B;
+      --surface-hover: #222938;
+      --border: #272E3F;
+      --border-strong: #364057;
+      --text: #F1F5F9;
+      --muted: #8B95A7;
+      --accent: #3B82F6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --gold: #F5C451;
+      --gold-dark: #1A160D;
+      --green: #34D399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --red: #F87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+      --amber: #FBBF24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --radius: 8px;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; font-size: 13px; overflow: hidden; }
+
+    .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
+
+    /* Top Header */
+    .topbar {
+      height: 54px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 0 16px; background: var(--panel); border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo {
+      width: 28px; height: 28px; border-radius: 7px; background: linear-gradient(135deg, #3B82F6, #6366F1);
+      display: grid; place-items: center; font-weight: 800; font-size: 12px; color: #fff; flex-shrink: 0;
+    }
+    .title-wrap { min-width: 0; }
+    .title-row { display: flex; align-items: center; gap: 8px; }
+    h1 { margin: 0; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .meta { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 500; border: 1px solid var(--border); color: var(--muted); background: var(--surface); white-space: nowrap;
+    }
+    .pill.ok { border-color: rgba(52,211,153,0.35); background: var(--green-soft); color: var(--green); }
+    .pill.warn { border-color: rgba(251,191,36,0.35); background: var(--amber-soft); color: var(--amber); }
+
+    .toolbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    button {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 7px; padding: 6px 11px; font-size: 12px; font-weight: 500; cursor: pointer;
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
+    }
+    button:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.primary:hover { background: #2563EB; }
+    button.gold { background: var(--gold); border-color: #D9A736; color: var(--gold-dark); font-weight: 600; }
+    button.gold:hover { background: #F7CE68; }
+    button.active { background: var(--accent-soft); border-color: var(--accent); color: #93C5FD; }
+    button.danger { background: var(--red-soft); border-color: rgba(248,113,113,0.4); color: var(--red); }
+    button.icon-btn { padding: 5px 8px; }
+
+    /* Subbar */
+    .subbar {
+      height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 0 16px; background: #0E1117; border-bottom: 1px solid var(--border);
+    }
+    .group { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto; }
+    .sep { width: 1px; height: 20px; background: var(--border); margin: 0 4px; flex-shrink: 0; }
+
+    /* Main Workspace */
+    .workspace { flex: 1; display: flex; min-height: 0; position: relative; }
+
+    /* Canvas Stage */
+    .stage {
+      flex: 1; position: relative; overflow: hidden; background: #0D1016;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .stage.dragover::after {
+      content: "Dépose ton fichier .json ici"; position: absolute; inset: 16px;
+      border: 2px dashed var(--accent); border-radius: 12px; background: rgba(11, 13, 17, 0.85);
+      display: grid; place-items: center; font-size: 16px; font-weight: 600; color: #93C5FD; z-index: 40; pointer-events: none;
+    }
+    #canvas-viewport {
+      width: 100%; height: 100%; overflow: hidden; position: relative; cursor: grab;
+    }
+    #canvas-viewport.panning { cursor: grabbing; }
+    #canvas-viewport.writing { cursor: crosshair; }
+    #canvas-transform {
+      position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform;
+    }
+    #blueprint { display: block; border-radius: 8px; box-shadow: 0 16px 48px rgba(0,0,0,0.55); user-select: none; }
+
+    /* Floating HUDs on Canvas */
+    .hud-bottom-left {
+      position: absolute; bottom: 14px; left: 14px; z-index: 15;
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(18, 21, 28, 0.9); backdrop-filter: blur(8px);
+      border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px;
+      font-size: 12px; color: var(--muted); max-width: 65%;
+    }
+    .hud-coords { font-family: ui-monospace, SFMono-Regular, monospace; color: var(--text); font-weight: 600; white-space: nowrap; }
+    .hud-hover { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .hud-bottom-right {
+      position: absolute; bottom: 14px; right: 14px; z-index: 15;
+      display: flex; align-items: center; gap: 4px;
+      background: rgba(18, 21, 28, 0.9); backdrop-filter: blur(8px);
+      border: 1px solid var(--border); border-radius: 8px; padding: 4px;
+    }
+    .hud-zoom-lbl { font-family: ui-monospace, monospace; font-size: 11px; color: var(--muted); padding: 0 6px; min-width: 44px; text-align: center; }
+
+    .write-toast {
+      position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 20;
+      background: rgba(37, 99, 235, 0.94); color: #fff; border: 1px solid #60A5FA;
+      border-radius: 999px; padding: 6px 14px; font-size: 12px; font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4); display: flex; align-items: center; gap: 10px;
+    }
+
+    /* Floating Note Editor Card */
+    .note-modal {
+      position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 30;
+      width: min(560px, calc(100% - 28px));
+      background: var(--panel); border: 1px solid var(--accent); border-radius: 10px;
+      padding: 12px 14px; box-shadow: 0 18px 44px rgba(0,0,0,0.65);
+    }
+    .note-modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .note-modal-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    input[type=text], select, textarea {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 7px; padding: 7px 10px; font-size: 12px; outline: none;
+    }
+    input[type=text]:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { width: 100%; font-family: ui-monospace, SFMono-Regular, monospace; resize: vertical; }
+
+    /* Right Sidebar */
+    .sidebar {
+      width: 340px; flex-shrink: 0; background: var(--panel); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; min-height: 0;
+    }
+    .side-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      padding: 8px; border-bottom: 1px solid var(--border); background: #0E1117;
+    }
+    .side-tabs button { justify-content: center; padding: 6px 4px; font-size: 12px; }
+    .side-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px;
+    }
+    .card-title { font-size: 12px; font-weight: 600; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; }
+
+    .note-item {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px;
+      display: flex; gap: 8px; align-items: flex-start; cursor: pointer; transition: border-color 0.12s;
+    }
+    .note-item:hover { border-color: var(--border-strong); }
+    .note-badge { font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; }
+
+    .legend-item {
+      display: flex; align-items: baseline; gap: 8px; padding: 5px 6px; border-radius: 6px;
+      cursor: pointer; transition: background 0.1s;
+    }
+    .legend-item:hover { background: var(--surface); }
+    .tag-chip {
+      background: var(--gold); color: var(--gold-dark); font-family: ui-monospace, monospace;
+      font-weight: 700; font-size: 11px; padding: 1px 6px; border-radius: 4px; flex-shrink: 0;
+    }
+    .swatch { display: inline-block; width: 13px; height: 10px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+    .export-grid { display: grid; grid-template-columns: 1fr; gap: 7px; }
+    .export-grid button { justify-content: flex-start; padding: 8px 11px; }
+    .hidden { display: none !important; }
+    .empty-state { color: var(--muted); font-size: 12px; line-height: 1.5; padding: 6px 0; }
+
+    @media (max-width: 960px) {
+      .workspace { flex-direction: column; }
+      .sidebar { width: 100%; height: 42vh; border-left: none; border-top: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">2D</div>
+        <div class="title-wrap">
+          <div class="title-row">
+            <h1 id="map-title">Novastar · Épisode 1 — Terre</h1>
+            <span id="link-badge" class="pill"></span>
+            <span id="notes-count-badge" class="pill">0 note</span>
+          </div>
+          <div id="map-meta" class="meta"></div>
+        </div>
+      </div>
+
+      <div class="toolbar-actions">
+        <button id="btn-write-mode" type="button" title="Raccourci : W">✏️ Écrire sur le plan</button>
+        <button id="btn-map-theme" type="button" title="Basculer le style du plan">🌙 Plan : Sombre</button>
+        <button id="btn-quick-ai" class="primary" type="button" title="Copier les retours structurés pour un chat IA">📋 Copier retours IA</button>
+      </div>
+    </header>
+
+    <!-- Subbar: Floor Tabs + Layer Toggles -->
+    <div class="subbar">
+      <div id="floor-tabs" class="group"></div>
+      <div class="group">
+        <button id="btn-ghost" class="active" type="button">Fantôme RDC</button>
+        <button id="btn-path" class="active" type="button">Parcours rouge</button>
+        <button id="btn-tags" class="active" type="button">Tags</button>
+        <button id="btn-notes-vis" class="active" type="button">Notes</button>
+        <div class="sep"></div>
+        <button id="btn-fit" type="button" title="Raccourci : 0">⊡ Recentrer</button>
+      </div>
+    </div>
+
+    <!-- Main Studio Workspace -->
+    <div class="workspace">
+      <!-- Interactive Zoom/Pan Canvas -->
+      <main id="stage" class="stage">
+        <div id="write-toast" class="write-toast hidden">
+          <span>Mode écriture : clique sur le plan pour poser une note · Glisse pour déplacer</span>
+          <button id="btn-exit-write" type="button" style="padding:2px 8px;background:#1E40AF;border-color:#93C5FD;color:#fff;font-size:11px;">Terminer (Échap)</button>
+        </div>
+
+        <!-- Floating Note Editor -->
+        <div id="note-editor" class="note-modal hidden">
+          <div class="note-modal-head">
+            <strong id="note-editor-title">Nouvelle note</strong>
+            <span id="note-editor-coords" style="font-family:ui-monospace,monospace;font-size:11px;color:var(--muted)"></span>
+          </div>
+          <div class="note-modal-row">
+            <select id="note-kind">
+              <option value="note">📝 Note</option>
+              <option value="fix">🔧 Correction</option>
+              <option value="quest">⭐ Quête / Lieu</option>
+            </select>
+            <input id="note-text" type="text" style="flex:1;min-width:200px;" placeholder="Tape ta remarque puis Entrée..." />
+            <button id="btn-note-save" class="primary" type="button">Enregistrer</button>
+            <button id="btn-note-delete" class="danger hidden" type="button">Supprimer</button>
+            <button id="btn-note-cancel" type="button">Annuler</button>
+          </div>
+        </div>
+
+        <div id="canvas-viewport">
+          <div id="canvas-transform">
+            <svg id="blueprint" viewBox="0 0 1280 800"></svg>
+          </div>
+        </div>
+
+        <!-- Bottom-Left Live Coords & Hover HUD -->
+        <div class="hud-bottom-left">
+          <span id="hud-coords" class="hud-coords">x: — · y: —</span>
+          <span style="opacity:.35">|</span>
+          <span id="hover-readout" class="hud-hover">Molette pour zoomer · Glisser pour déplacer · W pour écrire</span>
+        </div>
+
+        <!-- Bottom-Right Zoom Controls -->
+        <div class="hud-bottom-right">
+          <button id="btn-zoom-out" class="icon-btn" type="button" title="Zoom -">−</button>
+          <span id="zoom-lbl" class="hud-zoom-lbl">100%</span>
+          <button id="btn-zoom-in" class="icon-btn" type="button" title="Zoom +">+</button>
+          <button id="btn-zoom-fit" class="icon-btn" type="button" title="Ajuster à l'écran (0)">⊡</button>
+        </div>
+      </main>
+
+      <!-- Right Studio Sidebar -->
+      <aside class="sidebar">
+        <div class="side-tabs">
+          <button id="stab-notes" class="active" type="button">Notes (<span id="stab-notes-n">0</span>)</button>
+          <button id="stab-legend" type="button">Légende</button>
+          <button id="stab-io" type="button">Import / Export</button>
+        </div>
+
+        <!-- Tab 1: Notes -->
+        <div id="pane-notes" class="side-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12px;color:var(--muted)">Annotations sur le plan</span>
+            <button id="btn-clear-notes" type="button" style="padding:3px 8px;font-size:11px;">Tout effacer</button>
+          </div>
+          <div id="notes-list" style="display:flex;flex-direction:column;gap:7px;"></div>
+        </div>
+
+        <!-- Tab 2: Legend -->
+        <div id="pane-legend" class="side-body hidden">
+          <div class="card">
+            <div class="card-title">Code visuel</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;color:var(--muted);">
+              <div><span id="sw-walk" class="swatch"></span>Marchable</div>
+              <div><span id="sw-mass" class="swatch"></span>Masses / murs</div>
+              <div><span id="sw-blk" class="swatch"></span>Couverts / escaliers</div>
+              <div><span class="swatch" style="background:#EF4444;height:3px"></span>Parcours rouge</div>
+              <div><span class="swatch" style="background:#60A5FA;width:10px;border-radius:50%"></span>Étape (`beat`)</div>
+              <div><span class="swatch" style="background:#34D399;width:10px;border-radius:50%"></span>Détail (`detail`)</div>
+            </div>
+          </div>
+          <div id="legend-title" style="font-size:12px;color:var(--muted);font-weight:600;">Repères de la vue</div>
+          <div id="legend-grid" style="display:flex;flex-direction:column;gap:3px;"></div>
+        </div>
+
+        <!-- Tab 3: Import / Export -->
+        <div id="pane-io" class="side-body hidden">
+          <div class="card">
+            <div class="card-title">
+              <span>Importer un plan JSON</span>
+              <label for="file-open" style="color:#60A5FA;cursor:pointer;font-weight:500;">📂 Ouvrir fichier</label>
+              <input id="file-open" type="file" accept=".json,application/json" class="hidden" />
+            </div>
+            <textarea id="json-input" rows="5" placeholder='Colle ici le JSON renvoyé par un autre chat (ou glisse un fichier .json sur la fenêtre)...'></textarea>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:6px;">
+              <button id="btn-load-demo" type="button" style="font-size:11px;">Exemple Novastar</button>
+              <button id="btn-render-json" class="gold" type="button">Afficher le plan</button>
+            </div>
+            <div id="parse-status" style="margin-top:6px;font-size:11px;color:var(--muted);"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Exporter plan & notes</div>
+            <div class="export-grid">
+              <button id="exp-copy-ai" class="primary" type="button">📋 Copier retours structurés pour l'IA</button>
+              <button id="exp-dl-json" class="gold" type="button">💾 Télécharger JSON (+ notes)</button>
+              <button id="exp-copy-json" type="button">📄 Copier JSON (+ notes)</button>
+              <button id="exp-dl-png" type="button">🖼️ Télécharger image PNG (avec notes)</button>
+              <button id="exp-dl-svg" type="button">📐 Télécharger vectoriel SVG</button>
+            </div>
+            <div id="export-status" style="margin-top:8px;font-size:11px;color:var(--green);"></div>
+            <textarea id="export-preview" rows="4" readonly class="hidden" style="margin-top:8px;"></textarea>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const MAP_THEMES = {
+      dark: {
+        bgRdc: "#151922",
+        bgUpper: "#0F131A",
+        grid: "#1F2634",
+        deckFill: "#1C2331",
+        deckStroke: "#475569",
+        mass: "#30384A",
+        massGhost: "#262D3C",
+        block: "#5B5346",
+        stairs: "#6E6352",
+        fence: "#4B463F",
+        blockStroke: "#8C7F6B",
+        stairLine: "#A3957E",
+        path0: "#F05252",
+        path1: "#EC4899",
+        beat: "#60A5FA",
+        detail: "#34D399",
+        dotStroke: "#151922",
+        tagBg: "#F5C451",
+        tagStroke: "#C9962E",
+        tagText: "#18140C",
+        scaleText: "#94A3B8"
+      },
+      paper: {
+        bgRdc: "#F0ECE4",
+        bgUpper: "#E5E1D8",
+        grid: "#DDD7C9",
+        deckFill: "#FAF7F0",
+        deckStroke: "#8C857A",
+        mass: "#A39E96",
+        massGhost: "#8E8980",
+        block: "#D6C9B4",
+        stairs: "#DFD4C0",
+        fence: "#C5B9A5",
+        blockStroke: "#B5A894",
+        stairLine: "#9B8F7A",
+        path0: "#D43D33",
+        path1: "#B8295E",
+        beat: "#4A8FE7",
+        detail: "#4FA866",
+        dotStroke: "#F0ECE4",
+        tagBg: "#E6B44C",
+        tagStroke: "#C9962E",
+        tagText: "#1D1A14",
+        scaleText: "#5C5852"
+      }
+    };
+
+    const NOTE_STYLES = {
+      note:  { bg: "#172554", stroke: "#60A5FA", pin: "#3B82F6", text: "#EFF6FF", label: "Note" },
+      fix:   { bg: "#450A0A", stroke: "#F87171", pin: "#EF4444", text: "#FEF2F2", label: "Correction" },
+      quest: { bg: "#422006", stroke: "#FACC15", pin: "#EAB308", text: "#FEFCE8", label: "Quête/Lieu" }
+    };
+
+    const DEMO_PLAN = {
+      title: "Novastar · Épisode 1 — Terre (Multi-étages)",
+      width_m: 160, height_m: 100,
+      floors: [
+        {
+          level: 0, name: "Rez-de-chaussée (Quartier, Terrain vague, Entrepôt & Salon Elias)", elevation_m: 0,
+          masses: [
+            { x: 6, y: 12, w: 14, h: 12, h_m: 11, name: "Immeuble du héros (1.3 / ruines 1.11)" },
+            { x: 20, y: 10, w: 12, h: 8, h_m: 10, name: "Immeuble nord-ouest" },
+            { x: 32, y: 11, w: 13, h: 9, h_m: 9, name: "Immeuble commerces nord" },
+            { x: 6, y: 24, w: 7, h: 16, h_m: 10, name: "Aile ouest cour" },
+            { x: 13, y: 34, w: 15, h: 9, h_m: 8, name: "Bloc sud cour héros" },
+            { x: 28, y: 26, w: 10, h: 11, h_m: 7, name: "Épicerie (seuil fermé 1.3)" },
+            { x: 45, y: 14, w: 8, h: 14, h_m: 9, name: "Boulangerie (rideau 1.5)" },
+            { x: 41, y: 34, w: 11, h: 12, h_m: 8, name: "Îlot ruelle du chien (ouest)" },
+            { x: 55, y: 30, w: 9, h: 16, h_m: 8, name: "Îlot ruelle du chien (est)" },
+            { x: 34, y: 54, w: 10, h: 16, h_m: 7, name: "Immeuble placette ouest" },
+            { x: 44, y: 66, w: 15, h: 12, h_m: 3.8, name: "Garage (toit visitable Étage +1)" },
+            { x: 38, y: 78, w: 24, h: 8, h_m: 9, name: "Façades sud quartier" },
+            { x: 64, y: 72, w: 12, h: 10, h_m: 8, name: "Bloc angle chemin commun" },
+            { x: 70, y: 18, w: 10, h: 9, h_m: 8, name: "Bâtiment nord terrain" },
+            { x: 86, y: 15, w: 9, h: 11, h_m: 7, name: "Annexe nord terrain" },
+            { x: 76, y: 78, w: 18, h: 9, h_m: 8, name: "Clôture bâtie sud" },
+            { x: 96, y: 66, w: 10, h: 1.2, h_m: 7, name: "Entrepôt mur nord-ouest" },
+            { x: 110, y: 66, w: 13, h: 1.2, h_m: 7, name: "Entrepôt mur nord-est" },
+            { x: 96, y: 67.2, w: 1.2, h: 19, h_m: 7, name: "Entrepôt mur ouest" },
+            { x: 121.8, y: 67.2, w: 1.2, h: 19, h_m: 7, name: "Entrepôt mur est" },
+            { x: 96, y: 85, w: 27, h: 1.4, h_m: 7, name: "Entrepôt mur fond sud" },
+            { x: 123, y: 70, w: 8, h: 15, h_m: 9, name: "Friche industrielle est" },
+            { x: 126, y: 20, w: 16, h: 0.7, h_m: 3.8, name: "Maison Elias mur nord" },
+            { x: 126, y: 34, w: 16, h: 0.7, h_m: 3.8, name: "Maison Elias mur sud" },
+            { x: 141.3, y: 20.7, w: 0.7, h: 13.3, h_m: 3.8, name: "Maison Elias mur arrière" },
+            { x: 126, y: 20.7, w: 0.7, h: 5.5, h_m: 3.8, name: "Maison Elias façade nord" },
+            { x: 126, y: 28.2, w: 0.7, h: 5.8, h_m: 3.8, name: "Maison Elias façade sud" },
+            { x: 135, y: 20.7, w: 0.5, h: 7.5, h_m: 3.8, name: "Cloison bureau Elias (mallette)" },
+            { x: 116, y: 8, w: 14, h: 8, h_m: 6, name: "Pavillon voisin nord" },
+            { x: 146, y: 12, w: 9, h: 26, h_m: 6, name: "Pavillons est" },
+            { x: 132, y: 44, w: 16, h: 10, h_m: 6, name: "Pavillon sud Elias" }
+          ],
+          blocks: [
+            { x: 20, y: 25, w: 2.8, h: 0.8, rot: -10, kind: "fence", tag: "Q06", note: "Barrières zone condamnée (1.11)" },
+            { x: 52, y: 52, w: 2.2, h: 0.9, rot: 0, kind: "prop", tag: "G01", note: "Banc du sandwich (1.5)" },
+            { x: 59, y: 63, w: 2.2, h: 8.5, rot: -22, kind: "stairs", to_floor: 1, link: "A1", note: "Escalier → Toit du garage (Étage +1)" },
+            { x: 70, y: 51, w: 2.1, h: 4.6, rot: 8, kind: "cover", tag: "G03", note: "Voiture garée — vitre givrée à 30°C (1.9)" },
+            { x: 76, y: 36, w: 1.0, h: 3.8, rot: 0, kind: "fence", tag: "T01", note: "Cage de foot ouest (1.4)" },
+            { x: 103, y: 36, w: 1.0, h: 3.8, rot: 0, kind: "fence", tag: "T02", note: "Cage de foot est (1.4)" },
+            { x: 84, y: 53, w: 5.0, h: 0.9, rot: -12, kind: "cover", note: "Muret bas / gravats terrain vague" },
+            { x: 108, y: 47, w: 3.5, h: 0.9, rot: 18, kind: "cover", note: "Muret abri fuite Faille (1.10)" },
+            { x: 103, y: 72, w: 1.0, h: 1.0, rot: 0, kind: "cover", note: "Pilier entrepôt 1" },
+            { x: 112, y: 74, w: 1.0, h: 1.0, rot: 0, kind: "cover", note: "Pilier entrepôt 2" },
+            { x: 107, y: 79, w: 1.0, h: 1.0, rot: 0, kind: "cover", note: "Pilier entrepôt 3" },
+            { x: 115, y: 80, w: 3.2, h: 1.4, rot: -22, kind: "prop", tag: "E04", note: "Gravats effondrement (1.6)" },
+            { x: 123.5, y: 24.5, w: 2.4, h: 5.4, rot: 0, kind: "prop", tag: "M01", note: "Porche d'Hélène — refuge 1.10" },
+            { x: 129, y: 25.5, w: 1.8, h: 2.6, rot: 0, kind: "prop", tag: "M02", note: "Table repas « Y'a du pain » (1.7)" },
+            { x: 136.5, y: 22.5, w: 1.4, h: 2.0, rot: 0, kind: "prop", tag: "M04", note: "Bureau d'Elias (mallette sphère 1.6)" },
+            { x: 135.5, y: 30.8, w: 4.5, h: 2.2, rot: 0, kind: "stairs", to_floor: 1, link: "A2", note: "Escalier → Chambre de Nathan (Étage +1)" }
+          ],
+          path: [[21,29],[31,23],[42,23],[43,30],[53.5,36],[53.5,50],[60,62],[66,56],[89,44],[91,38],[108,64],[108,82],[108,64],[118,42],[124.5,27],[131,27],[136,31.8]],
+          points: [
+            { x: 21, y: 29, type: "beat", tag: "Q01", label: "Spawn 1.3 · Immeuble du héros / Ruines & Portail 1.11" },
+            { x: 35, y: 23, type: "beat", tag: "Q02", label: "Rue commerçante · Invisibilité PNJ (1.3)" },
+            { x: 43, y: 21, type: "detail", tag: "Q03", label: "Poubelle · morceau de pain (1.3)" },
+            { x: 48, y: 29, type: "beat", tag: "Q04", label: "Boulangerie · rideau fermé / 2 pains (1.5)" },
+            { x: 53.5, y: 39, type: "beat", tag: "Q05", label: "Ruelle étroite · poursuite du chien (1.5)" },
+            { x: 90, y: 38, type: "beat", tag: "T03", label: "Match de foot · dribble « le crochet » (1.4)" },
+            { x: 95, y: 45, type: "beat", tag: "T04", label: "Épicentre Faille · givre ralentissant (1.10)" },
+            { x: 108, y: 65, type: "beat", tag: "E03", label: "Unique sortie entrepôt · fin chrono (1.6)" },
+            { x: 109, y: 82, type: "beat", tag: "E02", label: "Activation bombe gelée · effondrement (1.6)" },
+            { x: 32, y: 25, type: "detail", label: "Passant muet 1 (1.3)" },
+            { x: 38, y: 21, type: "detail", label: "Passant muet 2 (1.3)" },
+            { x: 90, y: 35, type: "detail", label: "Ballon de foot (1.4)" },
+            { x: 121, y: 18, type: "detail", label: "Arbre jardin Elias" },
+            { x: 123, y: 37, type: "detail", label: "Arbre jardin Elias" },
+            { x: 143, y: 24, type: "detail", label: "Arbre arrière-cour" },
+            { x: 143, y: 31, type: "detail", label: "Arbre arrière-cour" }
+          ]
+        },
+        {
+          level: 1, name: "Étage +1 (Toit du garage & Chambre de Nathan)", elevation_m: 3.8,
+          decks: [
+            { x: 44, y: 66, w: 15, h: 12, name: "Toit plat du garage (+3,8 m)" },
+            { x: 126, y: 20, w: 16, h: 14.7, name: "Étage maison d'Elias (+3,8 m)" }
+          ],
+          masses: [
+            { x: 44, y: 66, w: 15, h: 0.5, h_m: 1, name: "Parapet nord toit garage" },
+            { x: 44, y: 77.5, w: 15, h: 0.5, h_m: 1, name: "Parapet sud toit garage" },
+            { x: 44, y: 66.5, w: 0.5, h: 11, h_m: 1, name: "Parapet ouest toit garage" },
+            { x: 126, y: 20, w: 16, h: 0.7, h_m: 3.2, name: "Mur nord étage Elias" },
+            { x: 126, y: 34, w: 16, h: 0.7, h_m: 3.2, name: "Mur sud étage Elias" },
+            { x: 126, y: 20.7, w: 0.7, h: 13.3, h_m: 3.2, name: "Façade ouest (fenêtre sur terrain vague)" },
+            { x: 141.3, y: 20.7, w: 0.7, h: 13.3, h_m: 3.2, name: "Mur est étage Elias" },
+            { x: 134, y: 20.7, w: 0.5, h: 8.0, h_m: 3.2, name: "Cloison palier / chambre Nathan" }
+          ],
+          blocks: [
+            { x: 57.5, y: 66.5, w: 2.2, h: 3.0, rot: -22, kind: "stairs", to_floor: 0, link: "A1", note: "Arrivée escalier ← RDC" },
+            { x: 46, y: 68, w: 2.2, h: 1.6, rot: 0, kind: "prop", note: "Bloc ventilation toit" },
+            { x: 135.5, y: 30.8, w: 4.5, h: 2.2, rot: 0, kind: "stairs", to_floor: 0, link: "A2", note: "Palier escalier ← Salon" },
+            { x: 128, y: 22.5, w: 1.6, h: 2.2, rot: 0, kind: "prop", tag: "M03", note: "Matelas par terre du héros (1.8)" },
+            { x: 131, y: 22.5, w: 1.5, h: 2.2, rot: 0, kind: "prop", note: "Lit de Nathan" },
+            { x: 127.2, y: 28, w: 0.6, h: 2.4, rot: 0, kind: "prop", tag: "M05", note: "Mur du croquis de l'Île (1.8–1.9)" }
+          ],
+          path: [[58.5, 68], [51, 72]],
+          points: [
+            { x: 51, y: 72, type: "beat", tag: "G02", label: "Toit du garage · observer les étoiles la nuit (1.5)" },
+            { x: 130, y: 27, type: "beat", tag: "M06", label: "Chambre de Nathan · Légende & croquis (1.8)" }
+          ]
+        }
+      ],
+      annotations: []
+    };
+
+    const STORAGE_KEY = "plan_2d_simple_annotations_v1";
+    const SCALE = 8;
+    const svgNS = "http://www.w3.org/2000/svg";
+
+    let currentPlan = null;
+    let mapTheme = "dark";
+    let activeView = 0;
+    let showGhost = true, showPath = true, showTags = true, showNotes = true;
+    let writeMode = false, editingNoteId = null, draftPos = null, draggingNote = null;
+    let zoom = 1, panX = 0, panY = 0, panning = null, didPan = false;
+
+    function norm(r) {
+      const p = Array.isArray(r.floors) && r.floors.length
+        ? JSON.parse(JSON.stringify(r))
+        : { title: r.title || "Plan 2D", width_m: r.width_m || 160, height_m: r.height_m || 100, floors: [{ level: 0, name: "Rez-de-chaussée", elevation_m: 0, masses: r.masses || [], blocks: r.blocks || [], path: r.path || [], points: r.points || [] }], annotations: r.annotations || [] };
+      if (!Array.isArray(p.annotations)) p.annotations = [];
+      return p;
+    }
+
+    function el(tag, attrs = {}, txt = null) {
+      const n = document.createElementNS(svgNS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (txt !== null) n.textContent = txt;
+      return n;
+    }
+
+    function saveLocal() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(currentPlan.annotations || [])); } catch (_) {} }
+    function loadLocal() { try { const s = localStorage.getItem(STORAGE_KEY); return s ? JSON.parse(s) : []; } catch (_) { return []; } }
+
+    function applyTransform() {
+      document.getElementById("canvas-transform").style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+      document.getElementById("zoom-lbl").textContent = `${Math.round(zoom * 100)}%`;
+    }
+
+    function fitToScreen() {
+      const vp = document.getElementById("canvas-viewport");
+      const W = (Number(currentPlan.width_m) || 160) * SCALE;
+      const H = (Number(currentPlan.height_m) || 100) * SCALE;
+      const pad = 36;
+      const z = Math.min((vp.clientWidth - pad) / W, (vp.clientHeight - pad) / H, 1.35);
+      zoom = Math.max(0.25, z);
+      panX = Math.round((vp.clientWidth - W * zoom) / 2);
+      panY = Math.round((vp.clientHeight - H * zoom) / 2);
+      applyTransform();
+    }
+
+    function zoomAt(factor, cx, cy) {
+      const next = Math.max(0.25, Math.min(4.0, zoom * factor));
+      const ratio = next / zoom;
+      panX = cx - (cx - panX) * ratio;
+      panY = cy - (cy - panY) * ratio;
+      zoom = next;
+      applyTransform();
+    }
+
+    function svgPt(evt) {
+      const svg = document.getElementById("blueprint");
+      const pt = svg.createSVGPoint();
+      pt.x = evt.clientX; pt.y = evt.clientY;
+      const ctm = svg.getScreenCTM();
+      if (!ctm) return { x: 0, y: 0 };
+      const p = pt.matrixTransform(ctm.inverse());
+      const W = Number(currentPlan.width_m) || 160, H = Number(currentPlan.height_m) || 100;
+      return {
+        x: Math.max(0, Math.min(W, Math.round((p.x / SCALE) * 10) / 10)),
+        y: Math.max(0, Math.min(H, Math.round((p.y / SCALE) * 10) / 10))
+      };
+    }
+
+    function checkLinks(p) {
+      const m = new Map();
+      (p.floors || []).forEach(f => (f.blocks || []).forEach(b => {
+        if (b.link && b.to_floor !== undefined) {
+          if (!m.has(b.link)) m.set(b.link, []);
+          m.get(b.link).push({ cx: b.x + b.w / 2, cy: b.y + b.h / 2 });
+        }
+      }));
+      let ok = 0, iss = [];
+      for (const [k, a] of m) {
+        if (a.length < 2) iss.push(k + " orphelin");
+        else {
+          const d = Math.hypot(a[0].cx - a[1].cx, a[0].cy - a[1].cy);
+          if (d <= 6) ok++; else iss.push(`${k} décalé ${d.toFixed(1)}m`);
+        }
+      }
+      return { total: m.size, ok, iss };
+    }
+
+    function openEd(n, isNew) {
+      document.getElementById("note-editor").classList.remove("hidden");
+      editingNoteId = isNew ? null : n.id;
+      draftPos = { x: n.x, y: n.y, floor: n.floor };
+      document.getElementById("note-editor-title").textContent = isNew ? "Nouvelle note sur le plan" : `Modifier ${n.id}`;
+      document.getElementById("note-editor-coords").textContent = `${n.floor === 0 ? "RDC" : "Étage +" + n.floor} · x=${n.x}m, y=${n.y}m`;
+      document.getElementById("note-kind").value = n.kind || "note";
+      const inp = document.getElementById("note-text");
+      inp.value = n.text || "";
+      document.getElementById("btn-note-delete").classList.toggle("hidden", isNew);
+      inp.focus(); inp.select();
+    }
+    function closeEd() { document.getElementById("note-editor").classList.add("hidden"); editingNoteId = null; draftPos = null; }
+    function nextId() {
+      const u = new Set((currentPlan.annotations || []).map(a => a.id));
+      let i = 1; while (u.has("N" + String(i).padStart(2, "0"))) i++;
+      return "N" + String(i).padStart(2, "0");
+    }
+    function saveNote() {
+      if (!draftPos) return;
+      const txt = document.getElementById("note-text").value.trim();
+      if (!txt) return;
+      const kind = document.getElementById("note-kind").value;
+      if (editingNoteId) {
+        const h = currentPlan.annotations.find(a => a.id === editingNoteId);
+        if (h) { h.text = txt; h.kind = kind; }
+      } else {
+        currentPlan.annotations.push({ id: nextId(), floor: draftPos.floor, x: draftPos.x, y: draftPos.y, kind, text: txt });
+      }
+      saveLocal(); closeEd(); render(currentPlan);
+    }
+    function delNote(id) {
+      currentPlan.annotations = (currentPlan.annotations || []).filter(a => a.id !== id);
+      saveLocal(); if (editingNoteId === id) closeEd(); render(currentPlan);
+    }
+
+    function drawFloor(svg, fl, o, T) {
+      const s = SCALE;
+      const g = el("g", { opacity: o.ghost ? "0.24" : "1", ...(o.ghost ? { "pointer-events": "none" } : {}) });
+
+      (fl.decks || []).forEach(d => {
+        const r = el("rect", {
+          x: d.x * s, y: d.y * s, width: d.w * s, height: d.h * s,
+          fill: T.deckFill, stroke: T.deckStroke, "stroke-width": 1.8, ...(o.overlay ? { "stroke-dasharray": "5 3" } : {})
+        });
+        if (!o.ghost) r.onmouseenter = () => setHover(`<strong>${d.name || "Plateforme"}</strong> · ${d.w}×${d.h} m`);
+        g.appendChild(r);
+      });
+
+      (fl.masses || []).forEach(m => {
+        const r = el("rect", { x: m.x * s, y: m.y * s, width: m.w * s, height: m.h * s, fill: o.ghost ? T.massGhost : T.mass });
+        if (!o.ghost) r.onmouseenter = () => setHover(`<strong>${m.name || "Masse"}</strong> · ${m.w}×${m.h} m (h: ${m.h_m || "?"} m)`);
+        g.appendChild(r);
+      });
+
+      (fl.blocks || []).forEach(b => {
+        const cx = (b.x + b.w / 2) * s, cy = (b.y + b.h / 2) * s;
+        const bg = el("g", b.rot ? { transform: `rotate(${b.rot} ${cx} ${cy})` } : {});
+        const acc = b.to_floor !== undefined && b.to_floor !== null;
+        const fill = b.kind === "stairs" || b.kind === "ladder" ? T.stairs : (b.kind === "fence" ? T.fence : T.block);
+        bg.appendChild(el("rect", {
+          x: b.x * s, y: b.y * s, width: b.w * s, height: b.h * s,
+          fill, stroke: acc ? "#3B82F6" : T.blockStroke, "stroke-width": acc ? 1.8 : 1
+        }));
+        if (b.kind === "stairs" || b.kind === "ladder") {
+          const st = Math.max(4, Math.floor(Math.max(b.w, b.h) * 1.4)), hz = b.w > b.h;
+          for (let i = 1; i < st; i++) {
+            bg.appendChild(hz
+              ? el("line", { x1: (b.x + b.w * i / st) * s, y1: b.y * s, x2: (b.x + b.w * i / st) * s, y2: (b.y + b.h) * s, stroke: T.stairLine, "stroke-width": 0.9 })
+              : el("line", { x1: b.x * s, y1: (b.y + b.h * i / st) * s, x2: (b.x + b.w) * s, y2: (b.y + b.h * i / st) * s, stroke: T.stairLine, "stroke-width": 0.9 })
+            );
+          }
+        }
+        if (!o.ghost) {
+          bg.onmouseenter = () => setHover(`<strong>${b.tag ? b.tag + " · " : ""}${b.note || b.kind}</strong> · ${b.w}×${b.h} m`);
+          if (acc && !writeMode) {
+            bg.style.cursor = "pointer";
+            bg.onclick = e => { e.stopPropagation(); activeView = Number(b.to_floor); render(currentPlan); };
+          }
+        }
+        g.appendChild(bg);
+        if (!o.ghost && acc) o.acc.push({ x: b.x + b.w / 2, y: b.y + b.h / 2, to: Number(b.to_floor), from: fl.level, link: b.link || "", note: b.note || "" });
+        if (!o.ghost && b.tag && !o.seen.has(b.tag)) { o.seen.add(b.tag); o.leg.push({ tag: b.tag, text: b.note || b.kind, x: b.x + b.w / 2, y: b.y + b.h / 2 }); }
+      });
+
+      if (!o.ghost && showPath && (fl.path || []).length >= 2) {
+        g.appendChild(el("polyline", {
+          points: fl.path.map(p => `${p[0] * s},${p[1] * s}`).join(" "),
+          fill: "none", stroke: fl.level > 0 ? T.path1 : T.path0,
+          "stroke-width": 2.4, "stroke-linejoin": "round", "stroke-linecap": "round",
+          ...(fl.level > 0 ? { "stroke-dasharray": "6 3" } : {})
+        }));
+      }
+
+      if (!o.ghost) {
+        (fl.points || []).forEach(pt => {
+          const beat = pt.type === "beat";
+          const c = el("circle", { cx: pt.x * s, cy: pt.y * s, r: beat ? 5.2 : 3.6, fill: beat ? T.beat : T.detail, stroke: T.dotStroke, "stroke-width": 1.3 });
+          c.onmouseenter = () => setHover(`<strong>${pt.tag ? pt.tag + " · " : ""}${pt.label || pt.type}</strong>`);
+          g.appendChild(c);
+          if (pt.tag && !o.seen.has(pt.tag)) { o.seen.add(pt.tag); o.leg.push({ tag: pt.tag, text: pt.label || pt.type, x: pt.x, y: pt.y }); }
+        });
+      }
+      svg.appendChild(g);
+    }
+
+    function drawNotes(svg, p) {
+      if (!showNotes) return;
+      const vis = (p.annotations || []).filter(a => activeView === "all" || a.floor === activeView);
+      vis.forEach(n => {
+        const st = NOTE_STYLES[n.kind] || NOTE_STYLES.note;
+        const px = n.x * SCALE, py = n.y * SCALE;
+        const txt = `${n.id}: ${n.text.length > 34 ? n.text.slice(0, 33) + "…" : n.text}`;
+        const bw = Math.max(82, txt.length * 6.9 + 18), bh = 23;
+        const bx = Math.min((p.width_m * SCALE) - bw - 6, Math.max(6, px - bw / 2));
+        const by = Math.max(6, py - bh - 12);
+        const g = el("g"); g.style.cursor = "grab";
+        g.appendChild(el("line", { x1: px, y1: py, x2: bx + bw / 2, y2: by + bh, stroke: st.stroke, "stroke-width": 1.6 }));
+        g.appendChild(el("circle", { cx: px, cy: py, r: 4.8, fill: st.pin, stroke: "#fff", "stroke-width": 1.4 }));
+        g.appendChild(el("rect", { x: bx, y: by, width: bw, height: bh, rx: 5, fill: st.bg, stroke: st.stroke, "stroke-width": 1.5 }));
+        g.appendChild(el("text", { x: bx + 9, y: by + 15.5, "font-size": 12, "font-weight": "600", fill: st.text, "font-family": "system-ui,sans-serif" }, txt));
+        let moved = false;
+        g.onpointerdown = e => { e.stopPropagation(); moved = false; draggingNote = { n, sx: e.clientX, sy: e.clientY }; g.setPointerCapture(e.pointerId); };
+        g.onpointermove = e => {
+          if (!draggingNote || draggingNote.n.id !== n.id) return;
+          if (Math.hypot(e.clientX - draggingNote.sx, e.clientY - draggingNote.sy) > 4) {
+            moved = true;
+            const pos = svgPt(e); n.x = pos.x; n.y = pos.y; render(currentPlan);
+          }
+        };
+        g.onpointerup = e => {
+          if (!draggingNote || draggingNote.n.id !== n.id) return;
+          e.stopPropagation(); draggingNote = null;
+          if (moved) saveLocal(); else openEd(n, false);
+        };
+        g.onmouseenter = () => setHover(`<strong>${n.id} (${st.label})</strong> · ${n.text}`);
+        svg.appendChild(g);
+      });
+    }
+
+    function setHover(html) { document.getElementById("hover-readout").innerHTML = html; }
+
+    function render(raw) {
+      const p = norm(raw); currentPlan = p;
+      const T = MAP_THEMES[mapTheme];
+      document.getElementById("sw-walk").style.background = T.bgRdc;
+      document.getElementById("sw-walk").style.border = "1px solid #475569";
+      document.getElementById("sw-mass").style.background = T.mass;
+      document.getElementById("sw-blk").style.background = T.block;
+
+      const fls = [...p.floors].sort((a, b) => a.level - b.level);
+      if (activeView !== "all" && !fls.some(f => f.level === activeView)) activeView = fls[0].level;
+
+      const tb = document.getElementById("floor-tabs");
+      tb.innerHTML = fls.map(f => {
+        const cnt = (p.annotations || []).filter(a => a.floor === f.level).length;
+        const lbl = f.level === 0 ? "RDC" : `Étage ${f.level > 0 ? "+" + f.level : f.level}`;
+        return `<button type="button" class="${activeView === f.level ? "primary" : ""}" data-v="${f.level}">${lbl} (${f.elevation_m || 0}m)${cnt ? ` · ${cnt}✎` : ""}</button>`;
+      }).join("") + (fls.length > 1 ? `<button type="button" class="${activeView === "all" ? "primary" : ""}" data-v="all">Superposé</button>` : "");
+      tb.querySelectorAll("button").forEach(b => b.onclick = () => { const v = b.getAttribute("data-v"); activeView = v === "all" ? "all" : Number(v); render(currentPlan); });
+
+      const lc = checkLinks(p), bd = document.getElementById("link-badge");
+      if (!lc.total) { bd.textContent = "1 étage"; bd.className = "pill"; }
+      else if (!lc.iss.length) { bd.textContent = `Liens OK (${lc.ok}/${lc.total})`; bd.className = "pill ok"; }
+      else { bd.textContent = lc.iss.join(" · "); bd.className = "pill warn"; }
+
+      const allN = p.annotations || [];
+      document.getElementById("notes-count-badge").textContent = `${allN.length} note${allN.length > 1 ? "s" : ""}`;
+      document.getElementById("stab-notes-n").textContent = String(allN.length);
+      document.getElementById("notes-list").innerHTML = allN.length
+        ? allN.map(n => {
+            const st = NOTE_STYLES[n.kind] || NOTE_STYLES.note;
+            const fl = n.floor === 0 ? "RDC" : (n.floor > 0 ? "+" + n.floor : n.floor);
+            return `<div class="note-item"><div style="flex:1;min-width:0" data-ed="${n.id}"><div style="display:flex;align-items:center;gap:6px;"><span class="note-badge" style="background:${st.bg};color:${st.stroke};border:1px solid ${st.stroke}">${n.id}</span><span style="font-family:ui-monospace,monospace;font-size:11px;color:var(--muted)">${fl} · ${n.x}m, ${n.y}m</span></div><div style="margin-top:5px;line-height:1.4;word-break:break-word">${n.text.replace(/</g, "&lt;")}</div></div><button type="button" data-dl="${n.id}" class="icon-btn" style="font-size:13px;padding:2px 6px;">×</button></div>`;
+          }).join("")
+        : `<div class="empty-state">Aucune note pour l'instant.<br>Clique sur <strong>✏️ Écrire sur le plan</strong> (touche <code>W</code>) puis clique sur la carte pour poser un commentaire.</div>`;
+      document.querySelectorAll("[data-ed]").forEach(el => el.onclick = () => {
+        const h = allN.find(x => x.id === el.getAttribute("data-ed"));
+        if (h) { if (activeView !== "all" && activeView !== h.floor) { activeView = h.floor; render(currentPlan); } openEd(h, false); }
+      });
+      document.querySelectorAll("[data-dl]").forEach(el => el.onclick = e => { e.stopPropagation(); delNote(el.getAttribute("data-dl")); });
+
+      const W = Number(p.width_m) || 160, H = Number(p.height_m) || 100, svgW = W * SCALE, svgH = H * SCALE;
+      const act = activeView === "all" ? null : fls.find(f => f.level === activeView), upOnly = act && act.level !== 0;
+      document.getElementById("map-title").textContent = p.title || "Plan 2D";
+      document.getElementById("map-meta").textContent = act ? `${W}×${H} m · ${act.name || "Étage " + act.level}` : `${W}×${H} m · ${fls.length} étages superposés`;
+
+      const svg = document.getElementById("blueprint");
+      svg.setAttribute("width", svgW); svg.setAttribute("height", svgH);
+      svg.setAttribute("viewBox", `0 0 ${svgW} ${svgH}`);
+      svg.innerHTML = "";
+      svg.appendChild(el("rect", { x: 0, y: 0, width: svgW, height: svgH, fill: upOnly ? T.bgUpper : T.bgRdc }));
+      for (let x = 10; x < W; x += 10) svg.appendChild(el("line", { x1: x * SCALE, y1: 0, x2: x * SCALE, y2: svgH, stroke: T.grid, "stroke-width": 0.8 }));
+      for (let y = 10; y < H; y += 10) svg.appendChild(el("line", { x1: 0, y1: y * SCALE, x2: svgW, y2: y * SCALE, stroke: T.grid, "stroke-width": 0.8 }));
+
+      const o = { ghost: false, overlay: false, leg: [], seen: new Set(), acc: [] };
+      if (activeView === "all") fls.forEach((f, i) => drawFloor(svg, f, { ...o, overlay: i > 0 }, T));
+      else {
+        if (upOnly && showGhost) {
+          const rdc = fls.find(f => f.level === 0) || fls[0];
+          if (rdc && rdc.level !== act.level) drawFloor(svg, rdc, { ghost: true, overlay: false, leg: [], seen: new Set(), acc: [] }, T);
+        }
+        drawFloor(svg, act, o, T);
+      }
+
+      o.acc.forEach(a => {
+        const txt = `${a.to > a.from ? "▲" : "▼"} ${a.to === 0 ? "RDC" : (a.to > 0 ? "+" + a.to : a.to)}${a.link ? " " + a.link : ""}`;
+        const tx = a.x * SCALE, ty = a.y * SCALE + 16, bw = Math.max(46, txt.length * 7.2 + 12);
+        const g = el("g"); g.style.cursor = "pointer";
+        g.appendChild(el("rect", { x: tx - bw / 2, y: ty - 9, width: bw, height: 18, rx: 9, fill: "#2563EB", stroke: "#DBEAFE", "stroke-width": 1.1 }));
+        g.appendChild(el("text", { x: tx, y: ty + 3.5, "text-anchor": "middle", "font-size": 11, "font-weight": "700", fill: "#fff", "font-family": "ui-monospace,monospace" }, txt));
+        g.onclick = e => { if (!writeMode) { e.stopPropagation(); activeView = a.to; render(currentPlan); } };
+        svg.appendChild(g);
+      });
+
+      if (showTags) {
+        o.leg.forEach(i => {
+          const tx = i.x * SCALE, ty = i.y * SCALE - 11, bw = Math.max(28, i.tag.length * 8.5 + 8);
+          const g = el("g");
+          g.appendChild(el("rect", { x: tx - bw / 2, y: ty - 9, width: bw, height: 17, rx: 3, fill: T.tagBg, stroke: T.tagStroke, "stroke-width": 0.9 }));
+          g.appendChild(el("text", { x: tx, y: ty + 3.5, "text-anchor": "middle", "font-size": 11, "font-weight": "700", fill: T.tagText, "font-family": "ui-monospace,monospace" }, i.tag));
+          svg.appendChild(g);
+        });
+      }
+
+      drawNotes(svg, p);
+
+      const sbX = 24, sbY = svgH - 22;
+      svg.appendChild(el("line", { x1: sbX, y1: sbY, x2: sbX + 20 * SCALE, y2: sbY, stroke: T.scaleText, "stroke-width": 2 }));
+      svg.appendChild(el("text", { x: sbX + 10 * SCALE, y: sbY - 6, "text-anchor": "middle", "font-size": 12, fill: T.scaleText, "font-family": "ui-monospace,monospace" }, "20 m"));
+
+      o.leg.sort((a, b) => a.tag.localeCompare(b.tag));
+      document.getElementById("legend-title").textContent = `Repères de la vue (${o.leg.length})`;
+      document.getElementById("legend-grid").innerHTML = o.leg.map(i => `<div class="legend-item"><span class="tag-chip">${i.tag}</span><span>${i.text}</span></div>`).join("") || `<div class="empty-state">Aucun tag sur cet étage.</div>`;
+    }
+
+    // Sidebar Tabs
+    function switchSideTab(tab) {
+      ["notes", "legend", "io"].forEach(k => {
+        document.getElementById("pane-" + k).classList.toggle("hidden", k !== tab);
+        document.getElementById("stab-" + k).classList.toggle("active", k === tab);
+      });
+    }
+    document.getElementById("stab-notes").onclick = () => switchSideTab("notes");
+    document.getElementById("stab-legend").onclick = () => switchSideTab("legend");
+    document.getElementById("stab-io").onclick = () => switchSideTab("io");
+
+    // Pan & Zoom on viewport
+    const vp = document.getElementById("canvas-viewport");
+    vp.addEventListener("wheel", e => {
+      e.preventDefault();
+      const rect = vp.getBoundingClientRect();
+      zoomAt(e.deltaY < 0 ? 1.12 : 0.89, e.clientX - rect.left, e.clientY - rect.top);
+    }, { passive: false });
+
+    vp.addEventListener("pointerdown", e => {
+      if (writeMode || draggingNote) return;
+      if (e.button !== 0 && e.button !== 1) return;
+      didPan = false;
+      panning = { sx: e.clientX, sy: e.clientY, ox: panX, oy: panY };
+      vp.classList.add("panning");
+    });
+    window.addEventListener("pointermove", e => {
+      const svg = document.getElementById("blueprint");
+      if (svg.contains(e.target)) {
+        const pt = svgPt(e);
+        document.getElementById("hud-coords").textContent = `x: ${pt.x}m · y: ${pt.y}m`;
+      }
+      if (!panning) return;
+      const dx = e.clientX - panning.sx, dy = e.clientY - panning.sy;
+      if (Math.hypot(dx, dy) > 3) didPan = true;
+      panX = panning.ox + dx; panY = panning.oy + dy;
+      applyTransform();
+    });
+    window.addEventListener("pointerup", () => { panning = null; vp.classList.remove("panning"); });
+
+    document.getElementById("blueprint").addEventListener("click", e => {
+      if (!writeMode || draggingNote || didPan) return;
+      const pos = svgPt(e);
+      openEd({ x: pos.x, y: pos.y, floor: activeView === "all" ? 0 : activeView, kind: "note", text: "" }, true);
+    });
+
+    function setWrite(on) {
+      writeMode = on;
+      const btn = document.getElementById("btn-write-mode");
+      btn.className = on ? "primary" : "";
+      btn.textContent = on ? "✏️ Mode écriture : ON" : "✏️ Écrire sur le plan";
+      vp.classList.toggle("writing", on);
+      document.getElementById("write-toast").classList.toggle("hidden", !on);
+      if (on) switchSideTab("notes");
+      if (!on) closeEd();
+      render(currentPlan);
+    }
+
+    document.getElementById("btn-write-mode").onclick = () => setWrite(!writeMode);
+    document.getElementById("btn-exit-write").onclick = () => setWrite(false);
+    document.getElementById("btn-note-save").onclick = saveNote;
+    document.getElementById("btn-note-cancel").onclick = closeEd;
+    document.getElementById("btn-note-delete").onclick = () => { if (editingNoteId) delNote(editingNoteId); };
+    document.getElementById("note-text").onkeydown = e => { if (e.key === "Enter") saveNote(); if (e.key === "Escape") closeEd(); };
+
+    document.addEventListener("keydown", e => {
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "w" || e.key === "W") setWrite(!writeMode);
+      if (e.key === "Escape" && writeMode) setWrite(false);
+      if (e.key === "0") fitToScreen();
+      if (e.key === "+" || e.key === "=") zoomAt(1.15, vp.clientWidth / 2, vp.clientHeight / 2);
+      if (e.key === "-") zoomAt(0.87, vp.clientWidth / 2, vp.clientHeight / 2);
+    });
+
+    // Zoom & Fit buttons
+    document.getElementById("btn-zoom-in").onclick = () => zoomAt(1.18, vp.clientWidth / 2, vp.clientHeight / 2);
+    document.getElementById("btn-zoom-out").onclick = () => zoomAt(0.85, vp.clientWidth / 2, vp.clientHeight / 2);
+    document.getElementById("btn-zoom-fit").onclick = fitToScreen;
+    document.getElementById("btn-fit").onclick = fitToScreen;
+
+    // Theme & Layer toggles
+    document.getElementById("btn-map-theme").onclick = e => {
+      mapTheme = mapTheme === "dark" ? "paper" : "dark";
+      e.target.textContent = mapTheme === "dark" ? "🌙 Plan : Sombre" : "☀️ Plan : Papier";
+      render(currentPlan);
+    };
+    const bindToggle = (id, get, set) => {
+      document.getElementById(id).onclick = e => { set(!get()); e.target.classList.toggle("active", get()); render(currentPlan); };
+    };
+    bindToggle("btn-ghost", () => showGhost, v => showGhost = v);
+    bindToggle("btn-path", () => showPath, v => showPath = v);
+    bindToggle("btn-tags", () => showTags, v => showTags = v);
+    bindToggle("btn-notes-vis", () => showNotes, v => showNotes = v);
+
+    document.getElementById("btn-clear-notes").onclick = () => { currentPlan.annotations = []; saveLocal(); closeEd(); render(currentPlan); };
+
+    // Import & Drag-drop JSON file
+    function importRawJson(raw, sourceLabel) {
+      const st = document.getElementById("parse-status");
+      try {
+        const cleaned = raw.trim().replace(/^```json\s*/i, "").replace(/```$/, "").trim();
+        const parsed = JSON.parse(cleaned);
+        activeView = 0;
+        render(parsed);
+        saveLocal();
+        fitToScreen();
+        st.textContent = `${sourceLabel} chargé avec succès.`;
+        st.style.color = "var(--green)";
+      } catch (err) {
+        st.textContent = "Erreur JSON : " + err.message;
+        st.style.color = "var(--red)";
+      }
+    }
+
+    document.getElementById("btn-render-json").onclick = () => importRawJson(document.getElementById("json-input").value, "JSON collé");
+    document.getElementById("btn-load-demo").onclick = () => {
+      document.getElementById("json-input").value = JSON.stringify(DEMO_PLAN, null, 2);
+      importRawJson(JSON.stringify(DEMO_PLAN), "Exemple Novastar");
+    };
+    document.getElementById("file-open").onchange = e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { document.getElementById("json-input").value = r.result; importRawJson(r.result, f.name); };
+      r.readAsText(f);
+    };
+
+    const stage = document.getElementById("stage");
+    stage.addEventListener("dragover", e => { e.preventDefault(); stage.classList.add("dragover"); });
+    stage.addEventListener("dragleave", () => stage.classList.remove("dragover"));
+    stage.addEventListener("drop", e => {
+      e.preventDefault(); stage.classList.remove("dragover");
+      const f = e.dataTransfer?.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { document.getElementById("json-input").value = r.result; switchSideTab("io"); importRawJson(r.result, f.name); };
+      r.readAsText(f);
+    });
+
+    // Export Helpers
+    function slug(s) { return (s || "plan_2d").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40) || "plan_2d"; }
+    function dl(blob, name) { const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000); }
+    async function cp(txt, lbl) {
+      const pr = document.getElementById("export-preview"), st = document.getElementById("export-status");
+      pr.value = txt; pr.classList.remove("hidden");
+      try { await navigator.clipboard.writeText(txt); st.textContent = `${lbl} copié dans le presse-papiers !`; }
+      catch (_) { pr.select(); try { document.execCommand("copy"); st.textContent = `${lbl} copié !`; } catch (__) { st.textContent = `${lbl} prêt ci-dessous (Ctrl+C).`; } }
+    }
+    function aiBrief() {
+      const ns = currentPlan.annotations || [];
+      const h = `Retours sur le plan 2D « ${currentPlan.title} » (${currentPlan.width_m}×${currentPlan.height_m} m) :\n\n`;
+      const l = ns.map(n => `- [${n.id} · ${(NOTE_STYLES[n.kind] || NOTE_STYLES.note).label} · ${n.floor === 0 ? "RDC" : "Étage +" + n.floor} · x=${n.x}m, y=${n.y}m] ${n.text}`).join("\n");
+      return h + (l || "(Aucune note)") + `\n\nApplique ces modifications sur le JSON en gardant le même format \`floors[]\` :\n\n\`\`\`json\n${JSON.stringify(currentPlan, null, 2)}\n\`\`\``;
+    }
+    function svgStr() { const c = document.getElementById("blueprint").cloneNode(true); c.setAttribute("xmlns", "http://www.w3.org/2000/svg"); return new XMLSerializer().serializeToString(c); }
+
+    document.getElementById("exp-copy-ai").onclick = () => cp(aiBrief(), "Brief retours IA");
+    document.getElementById("btn-quick-ai").onclick = () => { switchSideTab("io"); cp(aiBrief(), "Brief retours IA"); };
+    document.getElementById("exp-copy-json").onclick = () => cp(JSON.stringify(currentPlan, null, 2), "JSON (+ notes)");
+    document.getElementById("exp-dl-json").onclick = () => { dl(new Blob([JSON.stringify(currentPlan, null, 2)], { type: "application/json" }), slug(currentPlan.title) + "_annote.json"); document.getElementById("export-status").textContent = "JSON téléchargé."; };
+    document.getElementById("exp-dl-svg").onclick = () => { dl(new Blob([svgStr()], { type: "image/svg+xml;charset=utf-8" }), `${slug(currentPlan.title)}_etage_${activeView}.svg`); document.getElementById("export-status").textContent = "SVG téléchargé."; };
+    document.getElementById("exp-dl-png").onclick = () => {
+      const W = (currentPlan.width_m || 160) * SCALE, H = (currentPlan.height_m || 100) * SCALE;
+      const img = new Image(), u = URL.createObjectURL(new Blob([svgStr()], { type: "image/svg+xml;charset=utf-8" }));
+      img.onload = () => {
+        const cv = document.createElement("canvas"); cv.width = W * 1.5; cv.height = H * 1.5;
+        const ctx = cv.getContext("2d"); ctx.scale(1.5, 1.5); ctx.drawImage(img, 0, 0); URL.revokeObjectURL(u);
+        cv.toBlob(b => { if (b) { dl(b, `${slug(currentPlan.title)}_etage_${activeView}.png`); document.getElementById("export-status").textContent = "PNG téléchargé."; } }, "image/png");
+      };
+      img.src = u;
+    };
+
+    window.addEventListener("resize", fitToScreen);
+    const init = norm(DEMO_PLAN);
+    const saved = loadLocal();
+    if (Array.isArray(saved) && saved.length) init.annotations = saved;
+    render(init);
+    requestAnimationFrame(fitToScreen);
+  </script>
+</body>
+</html>
