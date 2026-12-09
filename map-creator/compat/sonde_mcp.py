@@ -30,7 +30,7 @@ from datetime import datetime, timezone
 COMPAT_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.abspath(os.path.join(COMPAT_DIR, "..", ".."))
 BASELINE_SNAPSHOT = os.path.join(
-    REPO_ROOT, "new-agent-architecture", "config", "mcp-inventory.snapshot.json"
+    REPO_ROOT, "archive", "v2-claude-scripts", "config", "mcp-inventory.snapshot.json"
 )
 OUT_INVENTORY = os.path.join(COMPAT_DIR, "mcp-inventory.latest.json")
 OUT_REPART_JSON = os.path.join(COMPAT_DIR, "mcp-repartition.json")
