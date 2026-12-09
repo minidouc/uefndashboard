@@ -3,255 +3,456 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Map 2D Studio — Visualiseur & Annotations</title>
+  <title>Map 2D Studio — Éditeur Cozy</title>
   <style>
     :root {
       color-scheme: dark;
-      --bg: #0B0D11;
-      --panel: #12151C;
-      --surface: #1A1F2B;
-      --surface-hover: #222938;
-      --border: #272E3F;
-      --border-strong: #364057;
+      --bg: #0F131E;
+      --panel: #151A28;
+      --card: #1C2335;
+      --card-hover: #242E46;
+      --border: rgba(148, 163, 184, 0.15);
+      --border-strong: rgba(148, 163, 184, 0.30);
       --text: #F1F5F9;
-      --muted: #8B95A7;
-      --accent: #3B82F6;
-      --accent-soft: rgba(59, 130, 246, 0.16);
-      --gold: #F5C451;
-      --gold-dark: #1A160D;
-      --green: #34D399;
-      --green-soft: rgba(52, 211, 153, 0.14);
-      --red: #F87171;
-      --red-soft: rgba(248, 113, 113, 0.14);
+      --muted: #94A3B8;
+      --sky: #38BDF8;
+      --sky-soft: rgba(56, 189, 248, 0.16);
+      --coral: #FB7185;
+      --coral-soft: rgba(251, 113, 133, 0.16);
       --amber: #FBBF24;
-      --amber-soft: rgba(251, 191, 36, 0.14);
-      --radius: 8px;
+      --amber-soft: rgba(251, 191, 36, 0.15);
+      --mint: #34D399;
+      --mint-soft: rgba(52, 211, 153, 0.15);
+      --violet: #A78BFA;
     }
     * { box-sizing: border-box; }
-    html, body { height: 100%; margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; font-size: 13px; overflow: hidden; }
+    html, body {
+      height: 100%; margin: 0; padding: 0; background: var(--bg); color: var(--text);
+      font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 13px; overflow: hidden; user-select: none;
+    }
 
     .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
 
     /* Top Header */
     .topbar {
-      height: 54px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      height: 58px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: 0 16px; background: var(--panel); border-bottom: 1px solid var(--border);
     }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
     .logo {
-      width: 28px; height: 28px; border-radius: 7px; background: linear-gradient(135deg, #3B82F6, #6366F1);
-      display: grid; place-items: center; font-weight: 800; font-size: 12px; color: #fff; flex-shrink: 0;
+      width: 34px; height: 34px; border-radius: 11px;
+      background: linear-gradient(135deg, #38BDF8, #6366F1);
+      display: grid; place-items: center; color: #fff; flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.28);
     }
-    .title-wrap { min-width: 0; }
-    .title-row { display: flex; align-items: center; gap: 8px; }
-    h1 { margin: 0; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .meta { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .pill {
-      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
-      font-size: 11px; font-weight: 500; border: 1px solid var(--border); color: var(--muted); background: var(--surface); white-space: nowrap;
+    .brand-name { font-weight: 700; font-size: 14px; letter-spacing: -0.01em; white-space: nowrap; }
+    .title-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+      max-width: 210px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .pill.ok { border-color: rgba(52,211,153,0.35); background: var(--green-soft); color: var(--green); }
-    .pill.warn { border-color: rgba(251,191,36,0.35); background: var(--amber-soft); color: var(--amber); }
+    .title-pill:hover { border-color: var(--border-strong); background: var(--card-hover); }
+    .link-pill {
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap;
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+    }
+    .link-pill.ok { background: var(--mint-soft); border-color: rgba(52,211,153,0.35); color: var(--mint); }
+    .link-pill.warn { background: var(--amber-soft); border-color: rgba(251,191,36,0.4); color: var(--amber); }
 
-    .toolbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    /* Center Floor Segmented Pill */
+    .floor-switcher {
+      display: inline-flex; align-items: center; gap: 3px; padding: 4px; border-radius: 999px;
+      background: #101420; border: 1px solid var(--border);
+    }
+    .floor-pill {
+      padding: 5px 12px; border-radius: 999px; border: none; background: transparent;
+      color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+    }
+    .floor-pill:hover { color: var(--text); }
+    .floor-pill.active { background: var(--sky-soft); color: var(--sky); box-shadow: inset 0 0 0 1px rgba(56,189,248,0.35); }
+    .floor-pill.icon-pill { padding: 5px 9px; }
+    .floor-pill.del-fl { color: var(--coral); opacity: 0.75; }
+    .floor-pill.del-fl:hover { opacity: 1; background: var(--coral-soft); }
+
+    /* Topbar Right Actions */
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
     button {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: var(--surface); color: var(--text); border: 1px solid var(--border);
-      border-radius: 7px; padding: 6px 11px; font-size: 12px; font-weight: 500; cursor: pointer;
-      transition: background 0.12s, border-color 0.12s, color 0.12s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 999px; cursor: pointer; font-size: 12px; font-weight: 600;
+      font-family: inherit; transition: all 0.15s; white-space: nowrap;
     }
-    button:hover { background: var(--surface-hover); border-color: var(--border-strong); }
-    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    button.primary:hover { background: #2563EB; }
-    button.gold { background: var(--gold); border-color: #D9A736; color: var(--gold-dark); font-weight: 600; }
-    button.gold:hover { background: #F7CE68; }
-    button.active { background: var(--accent-soft); border-color: var(--accent); color: #93C5FD; }
-    button.danger { background: var(--red-soft); border-color: rgba(248,113,113,0.4); color: var(--red); }
-    button.icon-btn { padding: 5px 8px; }
-
-    /* Subbar */
-    .subbar {
-      height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 0 16px; background: #0E1117; border-bottom: 1px solid var(--border);
+    button:hover { background: var(--card-hover); border-color: var(--border-strong); }
+    button:disabled { opacity: 0.35; cursor: not-allowed; }
+    button.icon-only { padding: 6px 9px; }
+    button.btn-coral {
+      background: rgba(251, 113, 133, 0.14); border-color: rgba(251, 113, 133, 0.38); color: #FDA4AF;
     }
-    .group { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto; }
-    .sep { width: 1px; height: 20px; background: var(--border); margin: 0 4px; flex-shrink: 0; }
+    button.btn-coral:hover, button.btn-coral.active {
+      background: rgba(244, 63, 94, 0.30); border-color: var(--coral); color: #fff;
+    }
+    button.btn-ai {
+      background: linear-gradient(135deg, #38BDF8, #60A5FA); border-color: transparent; color: #082F49;
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.28); font-weight: 700;
+    }
+    button.btn-ai:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    button.btn-danger {
+      background: rgba(251, 113, 133, 0.14); border-color: rgba(251, 113, 133, 0.35); color: var(--coral);
+    }
+    button.btn-danger:hover { background: rgba(251, 113, 133, 0.26); }
+    button.soft-rect { border-radius: 10px; padding: 6px 10px; font-size: 12px; }
+    button.toggle-on { background: var(--sky-soft); border-color: rgba(56,189,248,0.45); color: #7DD3FC; }
 
     /* Main Workspace */
-    .workspace { flex: 1; display: flex; min-height: 0; position: relative; }
+    .workspace {
+      flex: 1; display: flex; min-height: 0; position: relative; padding: 11px; gap: 11px;
+      background: radial-gradient(circle at 1px 1px, rgba(148,163,184,0.16) 1.1px, transparent 0) 0 0 / 26px 26px, var(--bg);
+    }
 
-    /* Canvas Stage */
+    /* Left Cozy Library Dock */
+    .dock {
+      width: 240px; flex-shrink: 0; background: rgba(21, 26, 40, 0.95); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 18px;
+      display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.35);
+    }
+    .dock-head { padding: 13px 13px 9px; display: flex; align-items: center; justify-content: space-between; }
+    .dock-title { font-size: 14.5px; font-weight: 700; }
+    .dock-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+    .dock-scroll { flex: 1; overflow-y: auto; padding: 0 11px 11px; display: flex; flex-direction: column; gap: 13px; }
+    .dock-sec-lbl { font-size: 11px; font-weight: 700; color: var(--muted); margin: 0 0 6px 2px; }
+    .tile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .tile {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+      padding: 10px 7px; border-radius: 13px; background: var(--card); border: 1px solid var(--border);
+      cursor: grab; transition: all 0.14s; text-align: center;
+    }
+    .tile.wide { grid-column: span 2; flex-direction: row; justify-content: flex-start; padding: 8px 11px; gap: 9px; text-align: left; }
+    .tile:hover { background: var(--card-hover); border-color: var(--border-strong); transform: translateY(-1px); }
+    .tile:active { cursor: grabbing; transform: scale(0.97); }
+    .tile-ico { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex-shrink: 0; }
+    .tile-name { font-size: 11.5px; font-weight: 600; color: var(--text); }
+    .tile-dim { font-size: 10px; color: var(--muted); }
+    .dock-footer { padding: 9px 11px; border-top: 1px solid var(--border); }
+    .dock-hint {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 9px; border-radius: 11px; background: var(--sky-soft);
+      border: 1px solid rgba(56, 189, 248, 0.25); color: #7DD3FC; font-size: 11px; font-weight: 600;
+    }
+
+    /* Center Stage */
     .stage {
-      flex: 1; position: relative; overflow: hidden; background: #0D1016;
-      display: flex; align-items: center; justify-content: center;
+      flex: 1; position: relative; overflow: hidden; border-radius: 18px;
+      border: 1px solid var(--border); cursor: grab;
+      background: radial-gradient(circle at 1px 1px, rgba(148,163,184,0.14) 1.1px, transparent 0) 0 0 / 24px 24px, #111624;
     }
-    .stage.dragover::after {
-      content: "Dépose ton fichier .json ici"; position: absolute; inset: 16px;
-      border: 2px dashed var(--accent); border-radius: 12px; background: rgba(11, 13, 17, 0.85);
-      display: grid; place-items: center; font-size: 16px; font-weight: 600; color: #93C5FD; z-index: 40; pointer-events: none;
+    .stage.panning { cursor: grabbing; }
+    .stage.draw-path { cursor: crosshair; }
+    .stage.drag-over::after {
+      content: "Lâche ici pour poser sur ta carte";
+      position: absolute; inset: 14px; border: 2px dashed var(--sky); border-radius: 16px;
+      background: rgba(56, 189, 248, 0.08); color: #7DD3FC; font-weight: 700; font-size: 14px;
+      display: flex; align-items: flex-start; justify-content: center; padding-top: 22px;
+      pointer-events: none; z-index: 25;
     }
-    #canvas-viewport {
-      width: 100%; height: 100%; overflow: hidden; position: relative; cursor: grab;
-    }
-    #canvas-viewport.panning { cursor: grabbing; }
-    #canvas-viewport.writing { cursor: crosshair; }
+    #canvas-viewport { position: absolute; inset: 0; overflow: hidden; }
     #canvas-transform {
       position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform;
+      border-radius: 16px; overflow: hidden; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
     }
-    #blueprint { display: block; border-radius: 8px; box-shadow: 0 16px 48px rgba(0,0,0,0.55); user-select: none; }
+    #blueprint { display: block; width: 1280px; height: 800px; }
 
-    /* Floating HUDs on Canvas */
-    .hud-bottom-left {
-      position: absolute; bottom: 14px; left: 14px; z-index: 15;
-      display: flex; align-items: center; gap: 8px;
-      background: rgba(18, 21, 28, 0.9); backdrop-filter: blur(8px);
-      border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px;
-      font-size: 12px; color: var(--muted); max-width: 65%;
+    /* Floating Quick Action Bar above selected element */
+    .float-bar {
+      position: absolute; z-index: 20; display: flex; align-items: center; gap: 3px;
+      padding: 4px 6px; border-radius: 999px; background: rgba(21, 26, 40, 0.96);
+      border: 1px solid var(--border-strong); backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.48); transform: translate(-50%, -100%);
     }
-    .hud-coords { font-family: ui-monospace, SFMono-Regular, monospace; color: var(--text); font-weight: 600; white-space: nowrap; }
-    .hud-hover { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .float-bar button {
+      padding: 5px 9px; font-size: 11.5px; border-radius: 999px; background: transparent; border-color: transparent;
+    }
+    .float-bar button:hover { background: var(--card-hover); }
+    .float-bar button.del { color: var(--coral); }
+    .float-bar button.del:hover { background: var(--coral-soft); }
 
-    .hud-bottom-right {
-      position: absolute; bottom: 14px; right: 14px; z-index: 15;
-      display: flex; align-items: center; gap: 4px;
-      background: rgba(18, 21, 28, 0.9); backdrop-filter: blur(8px);
-      border: 1px solid var(--border); border-radius: 8px; padding: 4px;
+    /* Path Mode Banner */
+    .mode-banner {
+      position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 22;
+      display: flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px;
+      background: rgba(190, 18, 60, 0.95); border: 1px solid #FDA4AF; color: #fff;
+      font-size: 12px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
     }
-    .hud-zoom-lbl { font-family: ui-monospace, monospace; font-size: 11px; color: var(--muted); padding: 0 6px; min-width: 44px; text-align: center; }
-
-    .write-toast {
-      position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 20;
-      background: rgba(37, 99, 235, 0.94); color: #fff; border: 1px solid #60A5FA;
-      border-radius: 999px; padding: 6px 14px; font-size: 12px; font-weight: 500;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.4); display: flex; align-items: center; gap: 10px;
+    .toast {
+      position: absolute; top: 14px; right: 14px; z-index: 30;
+      padding: 8px 14px; border-radius: 999px; background: var(--mint); color: #052E16;
+      font-size: 12px; font-weight: 700; box-shadow: 0 10px 24px rgba(0,0,0,0.35); pointer-events: none;
     }
 
-    /* Floating Note Editor Card */
-    .note-modal {
-      position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 30;
-      width: min(560px, calc(100% - 28px));
-      background: var(--panel); border: 1px solid var(--accent); border-radius: 10px;
-      padding: 12px 14px; box-shadow: 0 18px 44px rgba(0,0,0,0.65);
+    /* Bottom Floating QoL HUD */
+    .hud-bottom {
+      position: absolute; bottom: 12px; left: 12px; right: 12px; z-index: 18;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none;
     }
-    .note-modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .note-modal-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .hud-pill {
+      pointer-events: auto; display: inline-flex; align-items: center; gap: 4px; padding: 4px 7px; border-radius: 999px;
+      background: rgba(21, 26, 40, 0.92); border: 1px solid var(--border); backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35); font-size: 11.5px;
+    }
+    .hud-pill button { padding: 4px 8px; background: transparent; border-color: transparent; font-size: 11.5px; }
+    .hud-pill button:hover { background: var(--card-hover); }
+    .hud-pill button.toggle-on { background: var(--sky-soft); color: var(--sky); }
+    .hud-xy { color: var(--sky); font-weight: 700; font-variant-numeric: tabular-nums; padding: 0 4px; }
+    .hud-tip { color: var(--muted); max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 4px; }
 
-    input[type=text], select, textarea {
-      background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 7px; padding: 7px 10px; font-size: 12px; outline: none;
+    /* Right Friendly Panel */
+    .right-panel {
+      width: 286px; flex-shrink: 0; display: flex; flex-direction: column; gap: 11px; min-height: 0;
     }
-    input[type=text]:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    textarea { width: 100%; font-family: ui-monospace, SFMono-Regular, monospace; resize: vertical; }
+    .panel-card {
+      background: rgba(21, 26, 40, 0.95); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 18px; padding: 13px;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.35); user-select: text;
+    }
+    .panel-card.notes-card { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
+    .panel-title { font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 7px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .status-chip { padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; background: var(--sky-soft); color: var(--sky); flex-shrink: 0; }
 
-    /* Right Sidebar */
-    .sidebar {
-      width: 340px; flex-shrink: 0; background: var(--panel); border-left: 1px solid var(--border);
-      display: flex; flex-direction: column; min-height: 0;
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label { font-size: 11px; color: var(--muted); font-weight: 600; }
+    input, select, textarea {
+      background: #101420; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 9px; font-size: 12.5px; font-family: inherit; outline: none; width: 100%;
     }
-    .side-tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
-      padding: 8px; border-bottom: 1px solid var(--border); background: #0E1117;
-    }
-    .side-tabs button { justify-content: center; padding: 6px 4px; font-size: 12px; }
-    .side-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    input:focus, select:focus, textarea:focus { border-color: var(--sky); }
+    textarea { resize: vertical; line-height: 1.45; }
 
-    .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px;
-    }
-    .card-title { font-size: 12px; font-weight: 600; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; }
+    .size-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 6px; }
+    .size-presets button { border-radius: 9px; padding: 5px 4px; font-size: 11.5px; background: #101420; }
+    .size-presets button.active { background: var(--sky-soft); border-color: var(--sky); color: var(--sky); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 
-    .note-item {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px;
-      display: flex; gap: 8px; align-items: flex-start; cursor: pointer; transition: border-color 0.12s;
-    }
-    .note-item:hover { border-color: var(--border-strong); }
-    .note-badge { font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; }
+    .color-dots { display: flex; align-items: center; gap: 9px; }
+    .cdot { width: 25px; height: 25px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: transform 0.12s; }
+    .cdot:hover { transform: scale(1.1); }
+    .cdot.active { border-color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,0.22); }
 
-    .legend-item {
-      display: flex; align-items: baseline; gap: 8px; padding: 5px 6px; border-radius: 6px;
-      cursor: pointer; transition: background 0.1s;
+    /* Sticky Notes List */
+    .notes-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-right: 2px; }
+    .sticky-note {
+      padding: 9px 11px; border-radius: 12px; border: 1px solid; cursor: pointer; transition: transform 0.12s;
     }
-    .legend-item:hover { background: var(--surface); }
-    .tag-chip {
-      background: var(--gold); color: var(--gold-dark); font-family: ui-monospace, monospace;
-      font-weight: 700; font-size: 11px; padding: 1px 6px; border-radius: 4px; flex-shrink: 0;
+    .sticky-note:hover { transform: translateY(-1px); }
+    .sticky-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; margin-bottom: 3px; }
+    .sticky-body { font-size: 12px; line-height: 1.4; color: #E2E8F0; word-break: break-word; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50; background: rgba(7, 10, 18, 0.72);
+      backdrop-filter: blur(8px); display: grid; place-items: center; padding: 20px;
     }
-    .swatch { display: inline-block; width: 13px; height: 10px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
-    .export-grid { display: grid; grid-template-columns: 1fr; gap: 7px; }
-    .export-grid button { justify-content: flex-start; padding: 8px 11px; }
+    .modal {
+      width: 100%; max-width: 540px; background: var(--panel); border: 1px solid var(--border-strong);
+      border-radius: 20px; padding: 20px; box-shadow: 0 24px 70px rgba(0,0,0,0.6);
+      display: flex; flex-direction: column; gap: 14px; user-select: text;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; }
+    .modal-title { font-size: 16px; font-weight: 700; }
+    .modal-tabs { display: flex; gap: 6px; background: #101420; padding: 4px; border-radius: 12px; }
+    .modal-tabs button { flex: 1; border-radius: 9px; border: none; background: transparent; color: var(--muted); padding: 7px; }
+    .modal-tabs button.active { background: var(--card); color: var(--text); }
+    .action-stack { display: flex; flex-direction: column; gap: 8px; }
+    .action-stack button { border-radius: 12px; padding: 10px 14px; justify-content: flex-start; }
+
     .hidden { display: none !important; }
-    .empty-state { color: var(--muted); font-size: 12px; line-height: 1.5; padding: 6px 0; }
+    .empty { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .kbd { display: inline-block; padding: 1px 5px; font-size: 10.5px; background: #101420; border: 1px solid var(--border-strong); border-radius: 5px; color: var(--text); font-family: ui-monospace, monospace; }
 
-    @media (max-width: 960px) {
-      .workspace { flex-direction: column; }
-      .sidebar { width: 100%; height: 42vh; border-left: none; border-top: 1px solid var(--border); }
+    @media (max-width: 1060px) {
+      .dock { width: 196px; }
+      .right-panel { width: 245px; }
+      .hud-tip { display: none; }
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <!-- Top Header -->
+    <!-- Friendly Top Header -->
     <header class="topbar">
       <div class="brand">
-        <div class="logo">2D</div>
-        <div class="title-wrap">
-          <div class="title-row">
-            <h1 id="map-title">Novastar · Épisode 1 — Terre</h1>
-            <span id="link-badge" class="pill"></span>
-            <span id="notes-count-badge" class="pill">0 note</span>
-          </div>
-          <div id="map-meta" class="meta"></div>
+        <div class="logo">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
         </div>
+        <span class="brand-name">Map 2D Studio</span>
+        <button id="map-title-btn" class="title-pill" type="button" title="Cliquer pour renommer">
+          <span id="map-title">Novastar · Épisode 1</span>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" opacity="0.65"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </button>
+        <span id="link-pill" class="link-pill"></span>
       </div>
 
-      <div class="toolbar-actions">
-        <button id="btn-write-mode" type="button" title="Raccourci : W">✏️ Écrire sur le plan</button>
-        <button id="btn-map-theme" type="button" title="Basculer le style du plan">🌙 Plan : Sombre</button>
-        <button id="btn-quick-ai" class="primary" type="button" title="Copier les retours structurés pour un chat IA">📋 Copier retours IA</button>
+      <!-- Center Floor Switcher -->
+      <div id="floor-switcher" class="floor-switcher"></div>
+
+      <!-- Right QoL Actions -->
+      <div class="top-actions">
+        <button id="btn-undo" class="icon-only" type="button" title="Annuler (Ctrl+Z)" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+        </button>
+        <button id="btn-redo" class="icon-only" type="button" title="Rétablir (Ctrl+Y)" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+        </button>
+        <button id="btn-path-mode" class="btn-coral" type="button" title="Tracer le chemin (P)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
+          Chemin
+        </button>
+        <button id="btn-blank-quick" type="button" title="Démarrer un plan vierge">Vierge</button>
+        <button id="btn-open-io" type="button" title="Importer / Charger un JSON">Fichier</button>
+        <button id="btn-open-ai" class="btn-ai" type="button">✨ Envoyer à l'IA</button>
       </div>
     </header>
 
-    <!-- Subbar: Floor Tabs + Layer Toggles -->
-    <div class="subbar">
-      <div id="floor-tabs" class="group"></div>
-      <div class="group">
-        <button id="btn-ghost" class="active" type="button">Fantôme RDC</button>
-        <button id="btn-path" class="active" type="button">Parcours rouge</button>
-        <button id="btn-tags" class="active" type="button">Tags</button>
-        <button id="btn-notes-vis" class="active" type="button">Notes</button>
-        <div class="sep"></div>
-        <button id="btn-fit" type="button" title="Raccourci : 0">⊡ Recentrer</button>
-      </div>
-    </div>
-
-    <!-- Main Studio Workspace -->
+    <!-- Main 3-Column Cozy Studio -->
     <div class="workspace">
-      <!-- Interactive Zoom/Pan Canvas -->
-      <main id="stage" class="stage">
-        <div id="write-toast" class="write-toast hidden">
-          <span>Mode écriture : clique sur le plan pour poser une note · Glisse pour déplacer</span>
-          <button id="btn-exit-write" type="button" style="padding:2px 8px;background:#1E40AF;border-color:#93C5FD;color:#fff;font-size:11px;">Terminer (Échap)</button>
+      <!-- Left Drag-and-Drop Library -->
+      <aside class="dock">
+        <div class="dock-head">
+          <div>
+            <div class="dock-title">Bibliothèque</div>
+            <div class="dock-sub">Glisser-déposer ou cliquer</div>
+          </div>
+          <button id="btn-snap" class="soft-rect toggle-on" type="button" title="Aimantation sur la grille" style="font-size:11px;padding:4px 8px;">🧲 1 m</button>
         </div>
 
-        <!-- Floating Note Editor -->
-        <div id="note-editor" class="note-modal hidden">
-          <div class="note-modal-head">
-            <strong id="note-editor-title">Nouvelle note</strong>
-            <span id="note-editor-coords" style="font-family:ui-monospace,monospace;font-size:11px;color:var(--muted)"></span>
+        <div class="dock-scroll">
+          <div>
+            <div class="dock-sec-lbl">Lieux & Murs</div>
+            <div class="tile-grid">
+              <div class="tile" draggable="true" data-preset="house">
+                <div class="tile-ico" style="background:var(--sky-soft);color:var(--sky);">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+                </div>
+                <div class="tile-name">Maison</div>
+              </div>
+              <div class="tile" draggable="true" data-preset="building">
+                <div class="tile-ico" style="background:var(--amber-soft);color:var(--amber);">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h1m4 0h1M9 11h1m4 0h1M9 15h1m4 0h1"/></svg>
+                </div>
+                <div class="tile-name">Immeuble</div>
+              </div>
+              <div class="tile" draggable="true" data-preset="garage">
+                <div class="tile-ico" style="background:var(--coral-soft);color:var(--coral);">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 12 4l9 5v11H3z"/><path d="M7 20v-7h10v7"/></svg>
+                </div>
+                <div class="tile-name">Garage</div>
+              </div>
+              <div class="tile" draggable="true" data-preset="room">
+                <div class="tile-ico" style="background:var(--mint-soft);color:var(--mint);">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4V14"/><path d="M4 4v5"/></svg>
+                </div>
+                <div class="tile-name">Pièce + porte</div>
+              </div>
+              <div class="tile" draggable="true" data-preset="wall_h">
+                <div class="tile-ico" style="background:rgba(148,163,184,0.15);color:#CBD5E1;">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="9" width="18" height="6" rx="2"/></svg>
+                </div>
+                <div class="tile-name">Mur horiz.</div>
+              </div>
+              <div class="tile" draggable="true" data-preset="wall_v">
+                <div class="tile-ico" style="background:rgba(148,163,184,0.15);color:#CBD5E1;">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="18" rx="2"/></svg>
+                </div>
+                <div class="tile-name">Mur vert.</div>
+              </div>
+              <div class="tile wide" draggable="true" data-preset="deck">
+                <div class="tile-ico" style="background:var(--sky-soft);color:var(--sky);">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                </div>
+                <div>
+                  <div class="tile-name">Toit / Sol +1</div>
+                  <div class="tile-dim">Zone marchable en hauteur</div>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="note-modal-row">
-            <select id="note-kind">
-              <option value="note">📝 Note</option>
-              <option value="fix">🔧 Correction</option>
-              <option value="quest">⭐ Quête / Lieu</option>
-            </select>
-            <input id="note-text" type="text" style="flex:1;min-width:200px;" placeholder="Tape ta remarque puis Entrée..." />
-            <button id="btn-note-save" class="primary" type="button">Enregistrer</button>
-            <button id="btn-note-delete" class="danger hidden" type="button">Supprimer</button>
-            <button id="btn-note-cancel" type="button">Annuler</button>
+
+          <div>
+            <div class="dock-sec-lbl">Objets</div>
+            <div class="tile-grid">
+              <div class="tile" draggable="true" data-preset="stairs">
+                <div class="tile-ico" style="background:var(--amber-soft);color:var(--amber);">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4v-4h4v-4h4V8h4"/></svg>
+                </div>
+                <div class="tile-name">Escalier</div>
+              </div>
+              <div class="tile" draggable="true" data-preset="car">
+                <div class="tile-ico" style="background:var(--coral-soft);color:var(--coral);">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>
+                </div>
+                <div class="tile-name">Voiture</div>
+              </div>
+              <div class="tile" draggable="true" data-preset="detail">
+                <div class="tile-ico" style="background:var(--mint-soft);color:var(--mint);">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-5 8h3l-4 7h12l-4-7h3z"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
+                </div>
+                <div class="tile-name">Arbre / Décor</div>
+              </div>
+              <div class="tile" draggable="true" data-preset="prop">
+                <div class="tile-ico" style="background:rgba(167,139,250,0.16);color:var(--violet);">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="7" width="16" height="10" rx="3"/></svg>
+                </div>
+                <div class="tile-name">Banc / Prop</div>
+              </div>
+            </div>
           </div>
+
+          <div>
+            <div class="dock-sec-lbl">Histoire</div>
+            <div class="tile-grid">
+              <div class="tile" draggable="true" data-preset="beat">
+                <div class="tile-ico" style="background:var(--coral-soft);color:var(--coral);">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                </div>
+                <div class="tile-name">Étape clé</div>
+              </div>
+              <div class="tile" draggable="true" data-preset="note">
+                <div class="tile-ico" style="background:var(--amber-soft);color:var(--amber);">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </div>
+                <div class="tile-name">Note IA</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dock-footer">
+          <div class="dock-hint">👆 Glisse (ou clique) pour poser</div>
+        </div>
+      </aside>
+
+      <!-- Center Airy Interactive Canvas -->
+      <main id="stage" class="stage">
+        <div id="path-banner" class="mode-banner hidden">
+          <span>Clique pour poser une étape · Glisse un rond pour déplacer · Double-clic pour retirer</span>
+          <button id="btn-path-pop" type="button" style="padding:3px 9px;background:rgba(0,0,0,0.28);border-color:rgba(255,255,255,0.35);color:#fff;font-size:11px;">Retirer dernier</button>
+          <button id="btn-path-clear" type="button" style="padding:3px 9px;background:rgba(0,0,0,0.28);border-color:rgba(255,255,255,0.35);color:#fff;font-size:11px;">Effacer tout</button>
+          <button id="btn-path-done" type="button" style="padding:3px 10px;background:#fff;border-color:#fff;color:#9F1239;font-size:11px;font-weight:700;">Terminer</button>
+        </div>
+
+        <div id="toast" class="toast hidden"></div>
+
+        <!-- Floating Quick-Action Bar above selected element -->
+        <div id="float-bar" class="float-bar hidden">
+          <button id="fb-flip" type="button" class="hidden" title="Pivoter 90° (R)">⇄ Pivoter 90°</button>
+          <button id="fb-rot" type="button" class="hidden" title="Tourner +15° (R)">↻ +15°</button>
+          <button id="fb-dup" type="button" title="Dupliquer (Ctrl+D)">⧉ Dupliquer</button>
+          <button id="fb-stair" type="button" class="hidden" title="Créer l'arrivée alignée sur l'autre étage">⇅ Lier étage</button>
+          <button id="fb-del" type="button" class="del" title="Supprimer (Suppr)">✕ Supprimer</button>
         </div>
 
         <div id="canvas-viewport">
@@ -260,759 +461,1267 @@
           </div>
         </div>
 
-        <!-- Bottom-Left Live Coords & Hover HUD -->
-        <div class="hud-bottom-left">
-          <span id="hud-coords" class="hud-coords">x: — · y: —</span>
-          <span style="opacity:.35">|</span>
-          <span id="hover-readout" class="hud-hover">Molette pour zoomer · Glisser pour déplacer · W pour écrire</span>
-        </div>
+        <!-- Bottom Floating QoL Bar (Coords | Layers | Zoom + Theme) -->
+        <div class="hud-bottom">
+          <div class="hud-pill">
+            <span id="hud-xy" class="hud-xy">x: — · y: —</span>
+            <span style="opacity:.25">|</span>
+            <span id="hud-tip" class="hud-tip">Prêt</span>
+          </div>
 
-        <!-- Bottom-Right Zoom Controls -->
-        <div class="hud-bottom-right">
-          <button id="btn-zoom-out" class="icon-btn" type="button" title="Zoom -">−</button>
-          <span id="zoom-lbl" class="hud-zoom-lbl">100%</span>
-          <button id="btn-zoom-in" class="icon-btn" type="button" title="Zoom +">+</button>
-          <button id="btn-zoom-fit" class="icon-btn" type="button" title="Ajuster à l'écran (0)">⊡</button>
+          <div class="hud-pill">
+            <button id="tog-ghost" class="toggle-on" type="button" title="Afficher le RDC en transparence sur les étages">Fantôme RDC</button>
+            <button id="tog-path" class="toggle-on" type="button" title="Afficher/masquer le chemin">Chemin</button>
+            <button id="tog-tags" class="toggle-on" type="button" title="Afficher/masquer les étiquettes">Tags</button>
+            <button id="tog-notes" class="toggle-on" type="button" title="Afficher/masquer les notes sur la carte">Notes</button>
+          </div>
+
+          <div class="hud-pill">
+            <button id="btn-zoom-out" type="button" title="Zoom -">−</button>
+            <span id="zoom-lbl" style="min-width:38px;text-align:center;font-weight:700;color:var(--muted);">100%</span>
+            <button id="btn-zoom-in" type="button" title="Zoom +">+</button>
+            <button id="btn-fit" type="button" title="Recentrer (0)">⊡</button>
+            <span style="opacity:.25">|</span>
+            <button id="btn-theme" type="button" title="Basculer fond sombre / clair">☀️ Clair</button>
+          </div>
         </div>
       </main>
 
-      <!-- Right Studio Sidebar -->
-      <aside class="sidebar">
-        <div class="side-tabs">
-          <button id="stab-notes" class="active" type="button">Notes (<span id="stab-notes-n">0</span>)</button>
-          <button id="stab-legend" type="button">Légende</button>
-          <button id="stab-io" type="button">Import / Export</button>
-        </div>
+      <!-- Right Friendly Panel -->
+      <aside class="right-panel">
+        <div id="inspector-card" class="panel-card"></div>
 
-        <!-- Tab 1: Notes -->
-        <div id="pane-notes" class="side-body">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:12px;color:var(--muted)">Annotations sur le plan</span>
-            <button id="btn-clear-notes" type="button" style="padding:3px 8px;font-size:11px;">Tout effacer</button>
-          </div>
-          <div id="notes-list" style="display:flex;flex-direction:column;gap:7px;"></div>
-        </div>
-
-        <!-- Tab 2: Legend -->
-        <div id="pane-legend" class="side-body hidden">
-          <div class="card">
-            <div class="card-title">Code visuel</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;color:var(--muted);">
-              <div><span id="sw-walk" class="swatch"></span>Marchable</div>
-              <div><span id="sw-mass" class="swatch"></span>Masses / murs</div>
-              <div><span id="sw-blk" class="swatch"></span>Couverts / escaliers</div>
-              <div><span class="swatch" style="background:#EF4444;height:3px"></span>Parcours rouge</div>
-              <div><span class="swatch" style="background:#60A5FA;width:10px;border-radius:50%"></span>Étape (`beat`)</div>
-              <div><span class="swatch" style="background:#34D399;width:10px;border-radius:50%"></span>Détail (`detail`)</div>
+        <div class="panel-card notes-card">
+          <div class="panel-head">
+            <div class="panel-title">💬 Notes IA (<span id="notes-n">0</span>)</div>
+            <div style="display:flex;gap:4px;">
+              <button id="btn-clear-notes" class="soft-rect" type="button" style="padding:4px 7px;font-size:11px;" title="Effacer toutes les notes">Vider</button>
+              <button id="btn-add-note" class="soft-rect toggle-on" type="button" style="padding:4px 8px;font-size:11px;">+ Note</button>
             </div>
           </div>
-          <div id="legend-title" style="font-size:12px;color:var(--muted);font-weight:600;">Repères de la vue</div>
-          <div id="legend-grid" style="display:flex;flex-direction:column;gap:3px;"></div>
-        </div>
-
-        <!-- Tab 3: Import / Export -->
-        <div id="pane-io" class="side-body hidden">
-          <div class="card">
-            <div class="card-title">
-              <span>Importer un plan JSON</span>
-              <label for="file-open" style="color:#60A5FA;cursor:pointer;font-weight:500;">📂 Ouvrir fichier</label>
-              <input id="file-open" type="file" accept=".json,application/json" class="hidden" />
-            </div>
-            <textarea id="json-input" rows="5" placeholder='Colle ici le JSON renvoyé par un autre chat (ou glisse un fichier .json sur la fenêtre)...'></textarea>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:6px;">
-              <button id="btn-load-demo" type="button" style="font-size:11px;">Exemple Novastar</button>
-              <button id="btn-render-json" class="gold" type="button">Afficher le plan</button>
-            </div>
-            <div id="parse-status" style="margin-top:6px;font-size:11px;color:var(--muted);"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-title">Exporter plan & notes</div>
-            <div class="export-grid">
-              <button id="exp-copy-ai" class="primary" type="button">📋 Copier retours structurés pour l'IA</button>
-              <button id="exp-dl-json" class="gold" type="button">💾 Télécharger JSON (+ notes)</button>
-              <button id="exp-copy-json" type="button">📄 Copier JSON (+ notes)</button>
-              <button id="exp-dl-png" type="button">🖼️ Télécharger image PNG (avec notes)</button>
-              <button id="exp-dl-svg" type="button">📐 Télécharger vectoriel SVG</button>
-            </div>
-            <div id="export-status" style="margin-top:8px;font-size:11px;color:var(--green);"></div>
-            <textarea id="export-preview" rows="4" readonly class="hidden" style="margin-top:8px;"></textarea>
-          </div>
+          <div id="notes-list" class="notes-scroll"></div>
         </div>
       </aside>
     </div>
   </div>
 
+  <!-- Friendly Modal for Send to AI & File Import/Export -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title" id="modal-title">✨ Envoyer mon brouillon à l'IA</div>
+        <button id="btn-close-modal" class="soft-rect" type="button">✕</button>
+      </div>
+      <div class="modal-tabs">
+        <button id="mtab-ai" class="active" type="button">✨ Envoyer / Exporter</button>
+        <button id="mtab-import" type="button">📂 Importer / Nouveau</button>
+      </div>
+
+      <div id="mpane-ai" class="action-stack">
+        <div class="empty" style="margin-bottom:2px;">
+          Copie ton plan + le prompt prêt à coller dans ton IA (même un modèle local 26B) pour qu'elle <strong>garde ton layout</strong> et nettoie juste les détails :
+        </div>
+        <button id="exp-copy-refine" class="btn-ai" type="button">✨ Copier brouillon + prompt de correction IA</button>
+        <button id="exp-dl-json" type="button">💾 Télécharger mon plan (.json)</button>
+        <button id="exp-copy-json" type="button">📄 Copier le JSON brut</button>
+        <div class="row2">
+          <button id="exp-dl-png" type="button">🖼️ Exporter en image PNG</button>
+          <button id="exp-dl-svg" type="button">📐 Exporter en SVG</button>
+        </div>
+        <textarea id="export-preview" rows="4" readonly class="hidden"></textarea>
+      </div>
+
+      <div id="mpane-import" class="action-stack hidden">
+        <div class="row2">
+          <button id="btn-new-blank" type="button">🆕 Nouveau plan vierge</button>
+          <button id="btn-load-demo" type="button">🗺️ Exemple Novastar</button>
+        </div>
+        <label for="file-open" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;border-radius:12px;border:1.5px dashed var(--sky);background:var(--sky-soft);color:#7DD3FC;font-weight:600;cursor:pointer;">
+          📂 Ouvrir un fichier .json (ou glisse-le sur la carte)
+        </label>
+        <input id="file-open" type="file" accept=".json,application/json" class="hidden" />
+        <textarea id="json-input" rows="5" placeholder="Ou colle ici le JSON corrigé par ton IA..."></textarea>
+        <button id="btn-render-json" class="btn-ai" type="button">Charger ce JSON sur la carte</button>
+        <div id="parse-status" class="empty"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const MAP_THEMES = {
-      dark: {
-        bgRdc: "#151922",
-        bgUpper: "#0F131A",
-        grid: "#1F2634",
-        deckFill: "#1C2331",
-        deckStroke: "#475569",
-        mass: "#30384A",
-        massGhost: "#262D3C",
-        block: "#5B5346",
-        stairs: "#6E6352",
-        fence: "#4B463F",
-        blockStroke: "#8C7F6B",
-        stairLine: "#A3957E",
-        path0: "#F05252",
-        path1: "#EC4899",
-        beat: "#60A5FA",
-        detail: "#34D399",
-        dotStroke: "#151922",
-        tagBg: "#F5C451",
-        tagStroke: "#C9962E",
-        tagText: "#18140C",
-        scaleText: "#94A3B8"
-      },
-      paper: {
-        bgRdc: "#F0ECE4",
-        bgUpper: "#E5E1D8",
-        grid: "#DDD7C9",
-        deckFill: "#FAF7F0",
-        deckStroke: "#8C857A",
-        mass: "#A39E96",
-        massGhost: "#8E8980",
-        block: "#D6C9B4",
-        stairs: "#DFD4C0",
-        fence: "#C5B9A5",
-        blockStroke: "#B5A894",
-        stairLine: "#9B8F7A",
-        path0: "#D43D33",
-        path1: "#B8295E",
-        beat: "#4A8FE7",
-        detail: "#4FA866",
-        dotStroke: "#F0ECE4",
-        tagBg: "#E6B44C",
-        tagStroke: "#C9962E",
-        tagText: "#1D1A14",
-        scaleText: "#5C5852"
-      }
-    };
-
-    const NOTE_STYLES = {
-      note:  { bg: "#172554", stroke: "#60A5FA", pin: "#3B82F6", text: "#EFF6FF", label: "Note" },
-      fix:   { bg: "#450A0A", stroke: "#F87171", pin: "#EF4444", text: "#FEF2F2", label: "Correction" },
-      quest: { bg: "#422006", stroke: "#FACC15", pin: "#EAB308", text: "#FEFCE8", label: "Quête/Lieu" }
-    };
-
     const DEMO_PLAN = {
-      title: "Novastar · Épisode 1 — Terre (Multi-étages)",
-      width_m: 160, height_m: 100,
+      title: "Novastar · Épisode 1",
+      width_m: 160,
+      height_m: 100,
       floors: [
         {
-          level: 0, name: "Rez-de-chaussée (Quartier, Terrain vague, Entrepôt & Salon Elias)", elevation_m: 0,
+          level: 0,
+          name: "Rez-de-chaussée",
+          elevation_m: 0,
           masses: [
-            { x: 6, y: 12, w: 14, h: 12, h_m: 11, name: "Immeuble du héros (1.3 / ruines 1.11)" },
-            { x: 20, y: 10, w: 12, h: 8, h_m: 10, name: "Immeuble nord-ouest" },
-            { x: 32, y: 11, w: 13, h: 9, h_m: 9, name: "Immeuble commerces nord" },
-            { x: 6, y: 24, w: 7, h: 16, h_m: 10, name: "Aile ouest cour" },
-            { x: 13, y: 34, w: 15, h: 9, h_m: 8, name: "Bloc sud cour héros" },
-            { x: 28, y: 26, w: 10, h: 11, h_m: 7, name: "Épicerie (seuil fermé 1.3)" },
-            { x: 45, y: 14, w: 8, h: 14, h_m: 9, name: "Boulangerie (rideau 1.5)" },
-            { x: 41, y: 34, w: 11, h: 12, h_m: 8, name: "Îlot ruelle du chien (ouest)" },
-            { x: 55, y: 30, w: 9, h: 16, h_m: 8, name: "Îlot ruelle du chien (est)" },
-            { x: 34, y: 54, w: 10, h: 16, h_m: 7, name: "Immeuble placette ouest" },
-            { x: 44, y: 66, w: 15, h: 12, h_m: 3.8, name: "Garage (toit visitable Étage +1)" },
-            { x: 38, y: 78, w: 24, h: 8, h_m: 9, name: "Façades sud quartier" },
-            { x: 64, y: 72, w: 12, h: 10, h_m: 8, name: "Bloc angle chemin commun" },
-            { x: 70, y: 18, w: 10, h: 9, h_m: 8, name: "Bâtiment nord terrain" },
-            { x: 86, y: 15, w: 9, h: 11, h_m: 7, name: "Annexe nord terrain" },
-            { x: 76, y: 78, w: 18, h: 9, h_m: 8, name: "Clôture bâtie sud" },
-            { x: 96, y: 66, w: 10, h: 1.2, h_m: 7, name: "Entrepôt mur nord-ouest" },
-            { x: 110, y: 66, w: 13, h: 1.2, h_m: 7, name: "Entrepôt mur nord-est" },
-            { x: 96, y: 67.2, w: 1.2, h: 19, h_m: 7, name: "Entrepôt mur ouest" },
-            { x: 121.8, y: 67.2, w: 1.2, h: 19, h_m: 7, name: "Entrepôt mur est" },
-            { x: 96, y: 85, w: 27, h: 1.4, h_m: 7, name: "Entrepôt mur fond sud" },
-            { x: 123, y: 70, w: 8, h: 15, h_m: 9, name: "Friche industrielle est" },
-            { x: 126, y: 20, w: 16, h: 0.7, h_m: 3.8, name: "Maison Elias mur nord" },
-            { x: 126, y: 34, w: 16, h: 0.7, h_m: 3.8, name: "Maison Elias mur sud" },
-            { x: 141.3, y: 20.7, w: 0.7, h: 13.3, h_m: 3.8, name: "Maison Elias mur arrière" },
-            { x: 126, y: 20.7, w: 0.7, h: 5.5, h_m: 3.8, name: "Maison Elias façade nord" },
-            { x: 126, y: 28.2, w: 0.7, h: 5.8, h_m: 3.8, name: "Maison Elias façade sud" },
-            { x: 135, y: 20.7, w: 0.5, h: 7.5, h_m: 3.8, name: "Cloison bureau Elias (mallette)" },
-            { x: 116, y: 8, w: 14, h: 8, h_m: 6, name: "Pavillon voisin nord" },
-            { x: 146, y: 12, w: 9, h: 26, h_m: 6, name: "Pavillons est" },
-            { x: 132, y: 44, w: 16, h: 10, h_m: 6, name: "Pavillon sud Elias" }
+            { x: 14, y: 18, w: 18, h: 13, h_m: 9, name: "Immeuble du héros", color: "sky" },
+            { x: 38, y: 16, w: 13, h: 9, h_m: 7, name: "Épicerie", color: "slate" },
+            { x: 54, y: 16, w: 12, h: 9, h_m: 7, name: "Boulangerie", color: "slate" },
+            { x: 24, y: 54, w: 11, h: 8, h_m: 3.8, name: "Garage", color: "amber" },
+            { x: 76, y: 58, w: 22, h: 15, h_m: 6, name: "Entrepôt", color: "amber" },
+            { x: 112, y: 20, w: 16, h: 12, h_m: 7, name: "Maison d'Elias", color: "sky" }
           ],
           blocks: [
-            { x: 20, y: 25, w: 2.8, h: 0.8, rot: -10, kind: "fence", tag: "Q06", note: "Barrières zone condamnée (1.11)" },
-            { x: 52, y: 52, w: 2.2, h: 0.9, rot: 0, kind: "prop", tag: "G01", note: "Banc du sandwich (1.5)" },
-            { x: 59, y: 63, w: 2.2, h: 8.5, rot: -22, kind: "stairs", to_floor: 1, link: "A1", note: "Escalier → Toit du garage (Étage +1)" },
-            { x: 70, y: 51, w: 2.1, h: 4.6, rot: 8, kind: "cover", tag: "G03", note: "Voiture garée — vitre givrée à 30°C (1.9)" },
-            { x: 76, y: 36, w: 1.0, h: 3.8, rot: 0, kind: "fence", tag: "T01", note: "Cage de foot ouest (1.4)" },
-            { x: 103, y: 36, w: 1.0, h: 3.8, rot: 0, kind: "fence", tag: "T02", note: "Cage de foot est (1.4)" },
-            { x: 84, y: 53, w: 5.0, h: 0.9, rot: -12, kind: "cover", note: "Muret bas / gravats terrain vague" },
-            { x: 108, y: 47, w: 3.5, h: 0.9, rot: 18, kind: "cover", note: "Muret abri fuite Faille (1.10)" },
-            { x: 103, y: 72, w: 1.0, h: 1.0, rot: 0, kind: "cover", note: "Pilier entrepôt 1" },
-            { x: 112, y: 74, w: 1.0, h: 1.0, rot: 0, kind: "cover", note: "Pilier entrepôt 2" },
-            { x: 107, y: 79, w: 1.0, h: 1.0, rot: 0, kind: "cover", note: "Pilier entrepôt 3" },
-            { x: 115, y: 80, w: 3.2, h: 1.4, rot: -22, kind: "prop", tag: "E04", note: "Gravats effondrement (1.6)" },
-            { x: 123.5, y: 24.5, w: 2.4, h: 5.4, rot: 0, kind: "prop", tag: "M01", note: "Porche d'Hélène — refuge 1.10" },
-            { x: 129, y: 25.5, w: 1.8, h: 2.6, rot: 0, kind: "prop", tag: "M02", note: "Table repas « Y'a du pain » (1.7)" },
-            { x: 136.5, y: 22.5, w: 1.4, h: 2.0, rot: 0, kind: "prop", tag: "M04", note: "Bureau d'Elias (mallette sphère 1.6)" },
-            { x: 135.5, y: 30.8, w: 4.5, h: 2.2, rot: 0, kind: "stairs", to_floor: 1, link: "A2", note: "Escalier → Chambre de Nathan (Étage +1)" }
+            { x: 35.5, y: 55.5, w: 2.2, h: 4.5, rot: 0, kind: "stairs", to_floor: 1, link: "A1", note: "Escalier → Toit garage" },
+            { x: 54, y: 46, w: 2.2, h: 4.6, rot: 14, kind: "prop", tag: "G03", note: "Voiture garée" },
+            { x: 123, y: 23, w: 2.0, h: 4.2, rot: 0, kind: "stairs", to_floor: 1, link: "A2", note: "Escalier → Étage Elias" }
           ],
-          path: [[21,29],[31,23],[42,23],[43,30],[53.5,36],[53.5,50],[60,62],[66,56],[89,44],[91,38],[108,64],[108,82],[108,64],[118,42],[124.5,27],[131,27],[136,31.8]],
+          path: [
+            [23, 35], [46, 32], [37, 57], [60, 46], [88, 36], [87, 65], [108, 28], [139, 30]
+          ],
           points: [
-            { x: 21, y: 29, type: "beat", tag: "Q01", label: "Spawn 1.3 · Immeuble du héros / Ruines & Portail 1.11" },
-            { x: 35, y: 23, type: "beat", tag: "Q02", label: "Rue commerçante · Invisibilité PNJ (1.3)" },
-            { x: 43, y: 21, type: "detail", tag: "Q03", label: "Poubelle · morceau de pain (1.3)" },
-            { x: 48, y: 29, type: "beat", tag: "Q04", label: "Boulangerie · rideau fermé / 2 pains (1.5)" },
-            { x: 53.5, y: 39, type: "beat", tag: "Q05", label: "Ruelle étroite · poursuite du chien (1.5)" },
-            { x: 90, y: 38, type: "beat", tag: "T03", label: "Match de foot · dribble « le crochet » (1.4)" },
-            { x: 95, y: 45, type: "beat", tag: "T04", label: "Épicentre Faille · givre ralentissant (1.10)" },
-            { x: 108, y: 65, type: "beat", tag: "E03", label: "Unique sortie entrepôt · fin chrono (1.6)" },
-            { x: 109, y: 82, type: "beat", tag: "E02", label: "Activation bombe gelée · effondrement (1.6)" },
-            { x: 32, y: 25, type: "detail", label: "Passant muet 1 (1.3)" },
-            { x: 38, y: 21, type: "detail", label: "Passant muet 2 (1.3)" },
-            { x: 90, y: 35, type: "detail", label: "Ballon de foot (1.4)" },
-            { x: 121, y: 18, type: "detail", label: "Arbre jardin Elias" },
-            { x: 123, y: 37, type: "detail", label: "Arbre jardin Elias" },
-            { x: 143, y: 24, type: "detail", label: "Arbre arrière-cour" },
-            { x: 143, y: 31, type: "detail", label: "Arbre arrière-cour" }
+            { x: 23, y: 35, type: "beat", tag: "Q01", label: "Départ 1.3 · Immeuble du héros" },
+            { x: 88, y: 36, type: "beat", tag: "T03", label: "Terrain vague · Faille" },
+            { x: 139, y: 30, type: "beat", tag: "F01", label: "Portail final (1.11)" },
+            { x: 74, y: 28, type: "detail", label: "Arbre" },
+            { x: 98, y: 24, type: "detail", label: "Arbres" },
+            { x: 102, y: 46, type: "detail", label: "Arbre" }
           ]
         },
         {
-          level: 1, name: "Étage +1 (Toit du garage & Chambre de Nathan)", elevation_m: 3.8,
+          level: 1,
+          name: "Étage 1",
+          elevation_m: 3.8,
           decks: [
-            { x: 44, y: 66, w: 15, h: 12, name: "Toit plat du garage (+3,8 m)" },
-            { x: 126, y: 20, w: 16, h: 14.7, name: "Étage maison d'Elias (+3,8 m)" }
+            { x: 24, y: 54, w: 11, h: 8, name: "Toit du garage", color: "amber" },
+            { x: 112, y: 20, w: 16, h: 12, name: "Chambre de Nathan", color: "sky" }
           ],
-          masses: [
-            { x: 44, y: 66, w: 15, h: 0.5, h_m: 1, name: "Parapet nord toit garage" },
-            { x: 44, y: 77.5, w: 15, h: 0.5, h_m: 1, name: "Parapet sud toit garage" },
-            { x: 44, y: 66.5, w: 0.5, h: 11, h_m: 1, name: "Parapet ouest toit garage" },
-            { x: 126, y: 20, w: 16, h: 0.7, h_m: 3.2, name: "Mur nord étage Elias" },
-            { x: 126, y: 34, w: 16, h: 0.7, h_m: 3.2, name: "Mur sud étage Elias" },
-            { x: 126, y: 20.7, w: 0.7, h: 13.3, h_m: 3.2, name: "Façade ouest (fenêtre sur terrain vague)" },
-            { x: 141.3, y: 20.7, w: 0.7, h: 13.3, h_m: 3.2, name: "Mur est étage Elias" },
-            { x: 134, y: 20.7, w: 0.5, h: 8.0, h_m: 3.2, name: "Cloison palier / chambre Nathan" }
-          ],
+          masses: [],
           blocks: [
-            { x: 57.5, y: 66.5, w: 2.2, h: 3.0, rot: -22, kind: "stairs", to_floor: 0, link: "A1", note: "Arrivée escalier ← RDC" },
-            { x: 46, y: 68, w: 2.2, h: 1.6, rot: 0, kind: "prop", note: "Bloc ventilation toit" },
-            { x: 135.5, y: 30.8, w: 4.5, h: 2.2, rot: 0, kind: "stairs", to_floor: 0, link: "A2", note: "Palier escalier ← Salon" },
-            { x: 128, y: 22.5, w: 1.6, h: 2.2, rot: 0, kind: "prop", tag: "M03", note: "Matelas par terre du héros (1.8)" },
-            { x: 131, y: 22.5, w: 1.5, h: 2.2, rot: 0, kind: "prop", note: "Lit de Nathan" },
-            { x: 127.2, y: 28, w: 0.6, h: 2.4, rot: 0, kind: "prop", tag: "M05", note: "Mur du croquis de l'Île (1.8–1.9)" }
+            { x: 35.5, y: 55.5, w: 2.2, h: 4.5, rot: 0, kind: "stairs", to_floor: 0, link: "A1", note: "Arrivée escalier ← RDC" },
+            { x: 123, y: 23, w: 2.0, h: 4.2, rot: 0, kind: "stairs", to_floor: 0, link: "A2", note: "Arrivée escalier ← RDC" }
           ],
-          path: [[58.5, 68], [51, 72]],
+          path: [[124, 25], [118, 26]],
           points: [
-            { x: 51, y: 72, type: "beat", tag: "G02", label: "Toit du garage · observer les étoiles la nuit (1.5)" },
-            { x: 130, y: 27, type: "beat", tag: "M06", label: "Chambre de Nathan · Légende & croquis (1.8)" }
+            { x: 29, y: 58, type: "beat", tag: "G02", label: "Observer les étoiles (1.5)" },
+            { x: 118, y: 26, type: "beat", tag: "M03", label: "Croquis de l'Île (1.8)" }
           ]
         }
+      ],
+      annotations: [
+        { id: "N01", floor: 0, x: 56, y: 38, kind: "note", text: "Ambiance chaleureuse au coucher du soleil près du garage." },
+        { id: "N02", floor: 0, x: 96, y: 50, kind: "quest", text: "Garder le terrain vague bien ouvert entre le garage et la maison d'Elias." }
+      ]
+    };
+
+    const BLANK_PLAN = {
+      title: "Ma Carte 2D",
+      width_m: 160,
+      height_m: 100,
+      floors: [
+        { level: 0, name: "Rez-de-chaussée", elevation_m: 0, masses: [], blocks: [], path: [], points: [] },
+        { level: 1, name: "Étage 1", elevation_m: 3.8, decks: [], masses: [], blocks: [], path: [], points: [] }
       ],
       annotations: []
     };
 
-    const STORAGE_KEY = "plan_2d_simple_annotations_v1";
+    const PRESETS = {
+      house:    { cat: "mass",  w: 14,  h: 10,  h_m: 6,   name: "Maison",        color: "sky" },
+      building: { cat: "mass",  w: 18,  h: 13,  h_m: 10,  name: "Immeuble",      color: "amber" },
+      garage:   { cat: "mass",  w: 10,  h: 7,   h_m: 3.8, name: "Garage",        color: "coral" },
+      room:     { cat: "room",  w: 14,  h: 10,  h_m: 3.5, name: "Pièce" },
+      wall_h:   { cat: "mass",  w: 12,  h: 0.8, h_m: 3.5, name: "Mur",           color: "slate" },
+      wall_v:   { cat: "mass",  w: 0.8, h: 10,  h_m: 3.5, name: "Mur",           color: "slate" },
+      deck:     { cat: "deck",  w: 14,  h: 10,            name: "Toit / Sol +1", color: "sky" },
+      stairs:   { cat: "block", w: 2.2, h: 4.4, rot: 0, kind: "stairs", note: "Escalier" },
+      car:      { cat: "block", w: 2.2, h: 4.6, rot: 0, kind: "prop",   note: "Voiture" },
+      prop:     { cat: "block", w: 2.4, h: 1.6, rot: 0, kind: "cover",  note: "Banc / Prop" },
+      beat:     { cat: "point", type: "beat",   label: "Étape clé" },
+      detail:   { cat: "point", type: "detail", label: "Arbre / Décor" },
+      note:     { cat: "note",  kind: "note",   text: "Mon idée pour l'IA..." }
+    };
+
+    const ACCENT_COLORS = {
+      sky:   { fillDark: "#1B253A", strokeDark: "#38BDF8", fillLight: "#E0F2FE", strokeLight: "#0284C7", chip: "#38BDF8", label: "Lieu" },
+      amber: { fillDark: "#25222B", strokeDark: "#FBBF24", fillLight: "#FEF3C7", strokeLight: "#D97706", chip: "#FBBF24", label: "Bâtiment" },
+      coral: { fillDark: "#2A1F2B", strokeDark: "#FB7185", fillLight: "#FFE4E6", strokeLight: "#E11D48", chip: "#FB7185", label: "Objectif" },
+      slate: { fillDark: "#1F2636", strokeDark: "#64748B", fillLight: "#E2E8F0", strokeLight: "#64748B", chip: "#94A3B8", label: "Décor" }
+    };
+
+    const NOTE_THEMES = {
+      note:  { bg: "rgba(251, 191, 36, 0.13)", border: "rgba(251, 191, 36, 0.40)", title: "#FCD34D", label: "Ambiance / Note", pin: "#FBBF24" },
+      quest: { bg: "rgba(251, 113, 133, 0.14)", border: "rgba(251, 113, 133, 0.42)", title: "#FDA4AF", label: "Gameplay / Quête", pin: "#FB7185" },
+      fix:   { bg: "rgba(56, 189, 248, 0.14)",  border: "rgba(56, 189, 248, 0.42)",  title: "#7DD3FC", label: "Correction IA",    pin: "#38BDF8" }
+    };
+
+    const STORAGE_KEY = "map_2d_studio_cozy_v1";
     const SCALE = 8;
     const svgNS = "http://www.w3.org/2000/svg";
 
     let currentPlan = null;
-    let mapTheme = "dark";
+    let undoStack = [];
+    let redoStack = [];
     let activeView = 0;
+    let lightCanvas = false;
+    let snapStep = 1;
     let showGhost = true, showPath = true, showTags = true, showNotes = true;
-    let writeMode = false, editingNoteId = null, draftPos = null, draggingNote = null;
-    let zoom = 1, panX = 0, panY = 0, panning = null, didPan = false;
+    let pathMode = false;
+    let selected = null;
+    let dragOp = null;
 
-    function norm(r) {
-      const p = Array.isArray(r.floors) && r.floors.length
-        ? JSON.parse(JSON.stringify(r))
-        : { title: r.title || "Plan 2D", width_m: r.width_m || 160, height_m: r.height_m || 100, floors: [{ level: 0, name: "Rez-de-chaussée", elevation_m: 0, masses: r.masses || [], blocks: r.blocks || [], path: r.path || [], points: r.points || [] }], annotations: r.annotations || [] };
+    let zoom = 1, panX = 24, panY = 24, isPanning = false, panStart = null;
+
+    function el(tag, attrs = {}, text = null) {
+      const n = document.createElementNS(svgNS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (text !== null) n.textContent = text;
+      return n;
+    }
+    function snap(v) { return snapStep ? Math.round(v / snapStep) * snapStep : Math.round(v * 10) / 10; }
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(t._tid);
+      t._tid = setTimeout(() => t.classList.add("hidden"), 2000);
+    }
+
+    function normalizePlan(raw) {
+      let p = Array.isArray(raw.floors) && raw.floors.length
+        ? structuredClone(raw)
+        : {
+            title: raw.title || "Ma Carte 2D", width_m: raw.width_m || 160, height_m: raw.height_m || 100,
+            floors: [{ level: 0, name: "Rez-de-chaussée", elevation_m: 0, masses: raw.masses || [], blocks: raw.blocks || [], path: raw.path || [], points: raw.points || [] }],
+            annotations: raw.annotations || []
+          };
+      p.floors.forEach(f => {
+        if (!Array.isArray(f.masses)) f.masses = [];
+        if (!Array.isArray(f.blocks)) f.blocks = [];
+        if (!Array.isArray(f.path)) f.path = [];
+        if (!Array.isArray(f.points)) f.points = [];
+        if (f.level !== 0 && !Array.isArray(f.decks)) f.decks = [];
+      });
       if (!Array.isArray(p.annotations)) p.annotations = [];
       return p;
     }
 
-    function el(tag, attrs = {}, txt = null) {
-      const n = document.createElementNS(svgNS, tag);
-      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
-      if (txt !== null) n.textContent = txt;
-      return n;
+    function syncHistoryButtons() {
+      document.getElementById("btn-undo").disabled = undoStack.length === 0;
+      document.getElementById("btn-redo").disabled = redoStack.length === 0;
+    }
+    function pushHistory() {
+      undoStack.push(JSON.stringify(currentPlan));
+      if (undoStack.length > 50) undoStack.shift();
+      redoStack = [];
+      syncHistoryButtons();
+    }
+    function undo() {
+      if (!undoStack.length) return;
+      redoStack.push(JSON.stringify(currentPlan));
+      currentPlan = normalizePlan(JSON.parse(undoStack.pop()));
+      selected = null;
+      syncHistoryButtons(); saveLocal(); render(); showToast("Annulé");
+    }
+    function redo() {
+      if (!redoStack.length) return;
+      undoStack.push(JSON.stringify(currentPlan));
+      currentPlan = normalizePlan(JSON.parse(redoStack.pop()));
+      selected = null;
+      syncHistoryButtons(); saveLocal(); render(); showToast("Rétabli");
+    }
+    function saveLocal() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(currentPlan)); } catch (_) {} }
+    function loadLocal() { try { const s = localStorage.getItem(STORAGE_KEY); return s ? JSON.parse(s) : null; } catch (_) { return null; } }
+
+    function getTargetFloorLevel() { return activeView === "all" ? 0 : activeView; }
+    function getFloor(lv) { return currentPlan.floors.find(f => f.level === lv) || currentPlan.floors[0]; }
+
+    function nextId(prefix, usedSet) {
+      let i = 1;
+      while (usedSet.has(`${prefix}${String(i).padStart(2, "0")}`)) i++;
+      return `${prefix}${String(i).padStart(2, "0")}`;
+    }
+    function nextLinkId() {
+      const used = new Set();
+      currentPlan.floors.forEach(f => (f.blocks || []).forEach(b => { if (b.link) used.add(b.link); }));
+      let i = 1; while (used.has(`A${i}`)) i++;
+      return `A${i}`;
     }
 
-    function saveLocal() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(currentPlan.annotations || [])); } catch (_) {} }
-    function loadLocal() { try { const s = localStorage.getItem(STORAGE_KEY); return s ? JSON.parse(s) : []; } catch (_) { return []; } }
+    function checkFloorLinks() {
+      const byLink = new Map();
+      (currentPlan.floors || []).forEach(fl => {
+        (fl.blocks || []).forEach(b => {
+          if (b.link && b.to_floor !== undefined && b.to_floor !== null) {
+            if (!byLink.has(b.link)) byLink.set(b.link, []);
+            byLink.get(b.link).push({ cx: b.x + b.w / 2, cy: b.y + b.h / 2 });
+          }
+        });
+      });
+      let ok = 0, issues = [];
+      for (const [link, arr] of byLink.entries()) {
+        if (arr.length < 2) issues.push(`${link} non lié`);
+        else if (Math.hypot(arr[0].cx - arr[1].cx, arr[0].cy - arr[1].cy) <= 6) ok++;
+        else issues.push(`${link} décalé`);
+      }
+      return { total: byLink.size, ok, issues };
+    }
 
+    // Camera
     function applyTransform() {
       document.getElementById("canvas-transform").style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
       document.getElementById("zoom-lbl").textContent = `${Math.round(zoom * 100)}%`;
+      updateFloatBar();
     }
-
-    function fitToScreen() {
-      const vp = document.getElementById("canvas-viewport");
-      const W = (Number(currentPlan.width_m) || 160) * SCALE;
-      const H = (Number(currentPlan.height_m) || 100) * SCALE;
-      const pad = 36;
-      const z = Math.min((vp.clientWidth - pad) / W, (vp.clientHeight - pad) / H, 1.35);
-      zoom = Math.max(0.25, z);
-      panX = Math.round((vp.clientWidth - W * zoom) / 2);
-      panY = Math.round((vp.clientHeight - H * zoom) / 2);
+    function fitToStage() {
+      const r = document.getElementById("stage").getBoundingClientRect();
+      const svgW = (Number(currentPlan?.width_m) || 160) * SCALE;
+      const svgH = (Number(currentPlan?.height_m) || 100) * SCALE;
+      const pad = 26;
+      zoom = clamp(Math.min((r.width - pad * 2) / svgW, (r.height - pad * 2) / svgH, 1.3), 0.28, 3.5);
+      panX = (r.width - svgW * zoom) / 2;
+      panY = (r.height - svgH * zoom) / 2;
       applyTransform();
     }
-
-    function zoomAt(factor, cx, cy) {
-      const next = Math.max(0.25, Math.min(4.0, zoom * factor));
-      const ratio = next / zoom;
-      panX = cx - (cx - panX) * ratio;
-      panY = cy - (cy - panY) * ratio;
-      zoom = next;
-      applyTransform();
-    }
-
-    function svgPt(evt) {
-      const svg = document.getElementById("blueprint");
-      const pt = svg.createSVGPoint();
-      pt.x = evt.clientX; pt.y = evt.clientY;
-      const ctm = svg.getScreenCTM();
-      if (!ctm) return { x: 0, y: 0 };
-      const p = pt.matrixTransform(ctm.inverse());
+    function clientToMeters(cx, cy) {
+      const r = document.getElementById("stage").getBoundingClientRect();
       const W = Number(currentPlan.width_m) || 160, H = Number(currentPlan.height_m) || 100;
       return {
-        x: Math.max(0, Math.min(W, Math.round((p.x / SCALE) * 10) / 10)),
-        y: Math.max(0, Math.min(H, Math.round((p.y / SCALE) * 10) / 10))
+        x: clamp(Math.round(((cx - r.left - panX) / zoom / SCALE) * 10) / 10, 0, W),
+        y: clamp(Math.round(((cy - r.top - panY) / zoom / SCALE) * 10) / 10, 0, H)
       };
     }
 
-    function checkLinks(p) {
-      const m = new Map();
-      (p.floors || []).forEach(f => (f.blocks || []).forEach(b => {
-        if (b.link && b.to_floor !== undefined) {
-          if (!m.has(b.link)) m.set(b.link, []);
-          m.get(b.link).push({ cx: b.x + b.w / 2, cy: b.y + b.h / 2 });
-        }
-      }));
-      let ok = 0, iss = [];
-      for (const [k, a] of m) {
-        if (a.length < 2) iss.push(k + " orphelin");
-        else {
-          const d = Math.hypot(a[0].cx - a[1].cx, a[0].cy - a[1].cy);
-          if (d <= 6) ok++; else iss.push(`${k} décalé ${d.toFixed(1)}m`);
-        }
-      }
-      return { total: m.size, ok, iss };
+    function getSelectedObject() {
+      if (!selected) return null;
+      if (selected.kind === "note") return currentPlan.annotations.find(a => a.id === selected.id) || null;
+      const fl = currentPlan.floors.find(f => f.level === selected.floor);
+      if (!fl) return null;
+      const arr = selected.kind === "mass" ? fl.masses : selected.kind === "deck" ? fl.decks : selected.kind === "block" ? fl.blocks : fl.points;
+      return arr?.[selected.index] || null;
     }
 
-    function openEd(n, isNew) {
-      document.getElementById("note-editor").classList.remove("hidden");
-      editingNoteId = isNew ? null : n.id;
-      draftPos = { x: n.x, y: n.y, floor: n.floor };
-      document.getElementById("note-editor-title").textContent = isNew ? "Nouvelle note sur le plan" : `Modifier ${n.id}`;
-      document.getElementById("note-editor-coords").textContent = `${n.floor === 0 ? "RDC" : "Étage +" + n.floor} · x=${n.x}m, y=${n.y}m`;
-      document.getElementById("note-kind").value = n.kind || "note";
-      const inp = document.getElementById("note-text");
-      inp.value = n.text || "";
-      document.getElementById("btn-note-delete").classList.toggle("hidden", isNew);
-      inp.focus(); inp.select();
+    function updateFloatBar() {
+      const bar = document.getElementById("float-bar");
+      const obj = getSelectedObject();
+      if (!obj || (activeView !== "all" && activeView !== selected.floor)) {
+        bar.classList.add("hidden");
+        return;
+      }
+      const w = obj.w || 0;
+      const offsetY = (selected.kind === "point" || selected.kind === "note") ? 40 : 12;
+      const sx = panX + (obj.x + w / 2) * SCALE * zoom;
+      const sy = panY + obj.y * SCALE * zoom - offsetY;
+      bar.style.left = `${clamp(sx, 155, document.getElementById("stage").clientWidth - 155)}px`;
+      bar.style.top = `${Math.max(46, sy)}px`;
+      bar.classList.remove("hidden");
+
+      const isBox = selected.kind === "mass" || selected.kind === "deck";
+      document.getElementById("fb-flip").classList.toggle("hidden", !isBox);
+      document.getElementById("fb-rot").classList.toggle("hidden", selected.kind !== "block");
+      document.getElementById("fb-stair").classList.toggle("hidden", !(selected.kind === "block" && (obj.kind === "stairs" || obj.kind === "ladder")));
     }
-    function closeEd() { document.getElementById("note-editor").classList.add("hidden"); editingNoteId = null; draftPos = null; }
-    function nextId() {
-      const u = new Set((currentPlan.annotations || []).map(a => a.id));
-      let i = 1; while (u.has("N" + String(i).padStart(2, "0"))) i++;
-      return "N" + String(i).padStart(2, "0");
+
+    function addPresetAt(key, mx, my) {
+      const pr = PRESETS[key];
+      if (!pr) return;
+      pushHistory();
+      let lv = getTargetFloorLevel();
+      if (pr.cat === "deck" && lv === 0) {
+        let up = currentPlan.floors.find(f => f.level === 1);
+        if (!up) { up = { level: 1, name: "Étage 1", elevation_m: 3.8, decks: [], masses: [], blocks: [], path: [], points: [] }; currentPlan.floors.push(up); }
+        lv = 1; activeView = 1;
+      }
+      const fl = getFloor(lv);
+      const W = Number(currentPlan.width_m) || 160, H = Number(currentPlan.height_m) || 100;
+
+      if (pr.cat === "room") {
+        // Hollow room with 4 walls + 2m door opening on the west wall!
+        const x = clamp(snap(mx - pr.w / 2), 0, W - pr.w), y = clamp(snap(my - pr.h / 2), 0, H - pr.h);
+        const t = 0.6, door = 2.4, topSeg = Math.max(1, (pr.h - door) / 2 - t);
+        fl.masses.push(
+          { x, y, w: pr.w, h: t, h_m: pr.h_m, name: `${pr.name} (mur nord)`, color: "slate" },
+          { x, y: +(y + pr.h - t).toFixed(1), w: pr.w, h: t, h_m: pr.h_m, name: `${pr.name} (mur sud)`, color: "slate" },
+          { x: +(x + pr.w - t).toFixed(1), y: +(y + t).toFixed(1), w: t, h: +(pr.h - 2 * t).toFixed(1), h_m: pr.h_m, name: `${pr.name} (mur est)`, color: "slate" },
+          { x, y: +(y + t).toFixed(1), w: t, h: +topSeg.toFixed(1), h_m: pr.h_m, name: `${pr.name} (porte ouest)`, color: "slate" },
+          { x, y: +(y + t + topSeg + door).toFixed(1), w: t, h: +(pr.h - 2 * t - topSeg - door).toFixed(1), h_m: pr.h_m, name: `${pr.name} (porte ouest)`, color: "slate" }
+        );
+        selected = { kind: "mass", floor: fl.level, index: fl.masses.length - 5 };
+        showToast("Pièce creuse avec porte 2,4 m posée");
+      } else if (pr.cat === "mass") {
+        const x = clamp(snap(mx - pr.w / 2), 0, W - pr.w), y = clamp(snap(my - pr.h / 2), 0, H - pr.h);
+        fl.masses.push({ x, y, w: pr.w, h: pr.h, h_m: pr.h_m, name: pr.name, color: pr.color });
+        selected = { kind: "mass", floor: fl.level, index: fl.masses.length - 1 };
+      } else if (pr.cat === "deck") {
+        if (!Array.isArray(fl.decks)) fl.decks = [];
+        const x = clamp(snap(mx - pr.w / 2), 0, W - pr.w), y = clamp(snap(my - pr.h / 2), 0, H - pr.h);
+        fl.decks.push({ x, y, w: pr.w, h: pr.h, name: pr.name, color: pr.color });
+        selected = { kind: "deck", floor: fl.level, index: fl.decks.length - 1 };
+      } else if (pr.cat === "block") {
+        const x = clamp(snap(mx - pr.w / 2), 0, W - pr.w), y = clamp(snap(my - pr.h / 2), 0, H - pr.h);
+        const obj = { x, y, w: pr.w, h: pr.h, rot: 0, kind: pr.kind, note: pr.note };
+        if (pr.kind === "stairs") {
+          obj.to_floor = fl.level === 0 ? 1 : 0;
+          obj.link = nextLinkId();
+          obj.note = `Escalier → ${obj.to_floor === 0 ? "RDC" : "Étage " + obj.to_floor}`;
+        }
+        fl.blocks.push(obj);
+        selected = { kind: "block", floor: fl.level, index: fl.blocks.length - 1 };
+      } else if (pr.cat === "point") {
+        const x = clamp(snap(mx), 0, W), y = clamp(snap(my), 0, H);
+        const obj = { x, y, type: pr.type, label: pr.label };
+        if (pr.type === "beat") {
+          const used = new Set();
+          currentPlan.floors.forEach(f => (f.points || []).forEach(p => { if (p.tag) used.add(p.tag); }));
+          obj.tag = nextId("P", used);
+        }
+        fl.points.push(obj);
+        selected = { kind: "point", floor: fl.level, index: fl.points.length - 1 };
+      } else if (pr.cat === "note") {
+        const id = nextId("N", new Set(currentPlan.annotations.map(a => a.id)));
+        currentPlan.annotations.push({ id, floor: fl.level, x: clamp(snap(mx), 0, W), y: clamp(snap(my), 0, H), kind: "note", text: "Note pour l'IA..." });
+        selected = { kind: "note", floor: fl.level, id };
+      }
+      saveLocal(); render();
     }
-    function saveNote() {
-      if (!draftPos) return;
-      const txt = document.getElementById("note-text").value.trim();
-      if (!txt) return;
-      const kind = document.getElementById("note-kind").value;
-      if (editingNoteId) {
-        const h = currentPlan.annotations.find(a => a.id === editingNoteId);
-        if (h) { h.text = txt; h.kind = kind; }
+
+    function flipSelected90() {
+      const o = getSelectedObject();
+      if (!o || !(selected.kind === "mass" || selected.kind === "deck")) return;
+      pushHistory();
+      const cx = o.x + o.w / 2, cy = o.y + o.h / 2;
+      const oldW = o.w; o.w = o.h; o.h = oldW;
+      o.x = clamp(snap(cx - o.w / 2), 0, (currentPlan.width_m || 160) - o.w);
+      o.y = clamp(snap(cy - o.h / 2), 0, (currentPlan.height_m || 100) - o.h);
+      saveLocal(); render(); showToast("Pivoté à 90°");
+    }
+
+    function deleteSelected() {
+      if (!selected) return;
+      pushHistory();
+      if (selected.kind === "note") currentPlan.annotations = currentPlan.annotations.filter(a => a.id !== selected.id);
+      else {
+        const fl = getFloor(selected.floor);
+        const arr = selected.kind === "mass" ? fl.masses : selected.kind === "deck" ? fl.decks : selected.kind === "block" ? fl.blocks : fl.points;
+        if (arr) arr.splice(selected.index, 1);
+      }
+      selected = null; saveLocal(); render(); showToast("Supprimé");
+    }
+
+    function duplicateSelected() {
+      const obj = getSelectedObject();
+      if (!obj) return;
+      pushHistory();
+      const copy = structuredClone(obj);
+      copy.x = clamp((copy.x || 0) + 4, 0, (currentPlan.width_m || 160) - (copy.w || 2));
+      copy.y = clamp((copy.y || 0) + 4, 0, (currentPlan.height_m || 100) - (copy.h || 2));
+      if (selected.kind === "note") {
+        copy.id = nextId("N", new Set(currentPlan.annotations.map(a => a.id)));
+        currentPlan.annotations.push(copy);
+        selected = { kind: "note", floor: copy.floor, id: copy.id };
       } else {
-        currentPlan.annotations.push({ id: nextId(), floor: draftPos.floor, x: draftPos.x, y: draftPos.y, kind, text: txt });
+        const fl = getFloor(selected.floor);
+        const arr = selected.kind === "mass" ? fl.masses : selected.kind === "deck" ? fl.decks : selected.kind === "block" ? fl.blocks : fl.points;
+        arr.push(copy);
+        selected = { kind: selected.kind, floor: fl.level, index: arr.length - 1 };
       }
-      saveLocal(); closeEd(); render(currentPlan);
-    }
-    function delNote(id) {
-      currentPlan.annotations = (currentPlan.annotations || []).filter(a => a.id !== id);
-      saveLocal(); if (editingNoteId === id) closeEd(); render(currentPlan);
+      saveLocal(); render(); showToast("Dupliqué");
     }
 
-    function drawFloor(svg, fl, o, T) {
+    function linkStairToOtherFloor() {
+      const obj = getSelectedObject();
+      if (!obj || selected.kind !== "block") return;
+      const target = obj.to_floor !== undefined ? Number(obj.to_floor) : (selected.floor === 0 ? 1 : 0);
+      let other = currentPlan.floors.find(f => f.level === target);
+      if (!other) {
+        other = { level: target, name: target === 0 ? "Rez-de-chaussée" : `Étage ${target}`, elevation_m: target * 3.8, decks: [], masses: [], blocks: [], path: [], points: [] };
+        currentPlan.floors.push(other);
+      }
+      pushHistory();
+      if (!obj.link) obj.link = nextLinkId();
+      other.blocks.push({ x: obj.x, y: obj.y, w: obj.w, h: obj.h, rot: obj.rot || 0, kind: "stairs", to_floor: selected.floor, link: obj.link, note: `Arrivée escalier ← ${selected.floor === 0 ? "RDC" : "Étage " + selected.floor}` });
+      saveLocal(); render(); showToast(`Escalier ${obj.link} lié sur ${target === 0 ? "RDC" : "Étage " + target}`);
+    }
+
+    function renderFloorSwitcher() {
+      const box = document.getElementById("floor-switcher");
+      const floors = [...currentPlan.floors].sort((a, b) => a.level - b.level);
+      let html = floors.map(f => {
+        const lbl = f.level === 0 ? "RDC" : `Étage ${f.level}`;
+        return `<button type="button" data-fv="${f.level}" class="floor-pill ${activeView === f.level ? "active" : ""}">${lbl}</button>`;
+      }).join("");
+      if (floors.length > 1) html += `<button type="button" data-fv="all" class="floor-pill ${activeView === "all" ? "active" : ""}">Tous</button>`;
+      html += `<button id="btn-add-fl" type="button" class="floor-pill icon-pill" title="Ajouter un étage">+</button>`;
+      if (typeof activeView === "number" && activeView !== 0) {
+        html += `<button id="btn-del-fl" type="button" class="floor-pill icon-pill del-fl" title="Supprimer l'étage ${activeView}">✕</button>`;
+      }
+      box.innerHTML = html;
+
+      box.querySelectorAll("[data-fv]").forEach(b => b.addEventListener("click", () => {
+        const v = b.getAttribute("data-fv");
+        activeView = v === "all" ? "all" : Number(v);
+        selected = null; render();
+      }));
+      document.getElementById("btn-add-fl").addEventListener("click", () => {
+        pushHistory();
+        const next = Math.max(...currentPlan.floors.map(f => f.level)) + 1;
+        currentPlan.floors.push({ level: next, name: `Étage ${next}`, elevation_m: Math.round(next * 3.8 * 10) / 10, decks: [], masses: [], blocks: [], path: [], points: [] });
+        activeView = next; saveLocal(); render(); showToast(`Étage ${next} créé`);
+      });
+      const delFl = document.getElementById("btn-del-fl");
+      if (delFl) delFl.addEventListener("click", () => {
+        pushHistory();
+        currentPlan.floors = currentPlan.floors.filter(f => f.level !== activeView);
+        activeView = 0; selected = null; saveLocal(); render(); showToast("Étage supprimé");
+      });
+    }
+
+    function isSel(kind, floor, idOrIdx) {
+      if (!selected || selected.kind !== kind) return false;
+      return kind === "note" ? selected.id === idOrIdx : (selected.floor === floor && selected.index === idOrIdx);
+    }
+
+    function bindDrag(node, kind, floor, idOrIdx, obj) {
+      node.style.cursor = "grab";
+      node.addEventListener("pointerdown", evt => {
+        if (evt.button !== 0 || pathMode) return;
+        evt.stopPropagation();
+        const already = isSel(kind, floor, idOrIdx);
+        selected = kind === "note" ? { kind, floor, id: idOrIdx } : { kind, floor, index: idOrIdx };
+        dragOp = { type: "move", obj, startM: clientToMeters(evt.clientX, evt.clientY), origX: obj.x, origY: obj.y, pushed: false };
+        if (!already) render();
+      });
+      node.addEventListener("dblclick", evt => {
+        if (pathMode) return;
+        evt.stopPropagation();
+        const cur = obj.name ?? obj.label ?? obj.note ?? obj.text ?? "";
+        const next = prompt("Renommer :", cur);
+        if (next !== null && next.trim()) {
+          pushHistory();
+          if (kind === "mass" || kind === "deck") obj.name = next.trim();
+          else if (kind === "block") obj.note = next.trim();
+          else if (kind === "point") obj.label = next.trim();
+          else if (kind === "note") obj.text = next.trim();
+          saveLocal(); render();
+        }
+      });
+    }
+
+    function drawFloor(svg, fl, opts) {
       const s = SCALE;
-      const g = el("g", { opacity: o.ghost ? "0.24" : "1", ...(o.ghost ? { "pointer-events": "none" } : {}) });
+      const g = el("g", { opacity: opts.ghost ? "0.22" : "1", ...(opts.ghost ? { "pointer-events": "none" } : {}) });
 
-      (fl.decks || []).forEach(d => {
-        const r = el("rect", {
-          x: d.x * s, y: d.y * s, width: d.w * s, height: d.h * s,
-          fill: T.deckFill, stroke: T.deckStroke, "stroke-width": 1.8, ...(o.overlay ? { "stroke-dasharray": "5 3" } : {})
-        });
-        if (!o.ghost) r.onmouseenter = () => setHover(`<strong>${d.name || "Plateforme"}</strong> · ${d.w}×${d.h} m`);
-        g.appendChild(r);
-      });
-
-      (fl.masses || []).forEach(m => {
-        const r = el("rect", { x: m.x * s, y: m.y * s, width: m.w * s, height: m.h * s, fill: o.ghost ? T.massGhost : T.mass });
-        if (!o.ghost) r.onmouseenter = () => setHover(`<strong>${m.name || "Masse"}</strong> · ${m.w}×${m.h} m (h: ${m.h_m || "?"} m)`);
-        g.appendChild(r);
-      });
-
-      (fl.blocks || []).forEach(b => {
-        const cx = (b.x + b.w / 2) * s, cy = (b.y + b.h / 2) * s;
-        const bg = el("g", b.rot ? { transform: `rotate(${b.rot} ${cx} ${cy})` } : {});
-        const acc = b.to_floor !== undefined && b.to_floor !== null;
-        const fill = b.kind === "stairs" || b.kind === "ladder" ? T.stairs : (b.kind === "fence" ? T.fence : T.block);
-        bg.appendChild(el("rect", {
-          x: b.x * s, y: b.y * s, width: b.w * s, height: b.h * s,
-          fill, stroke: acc ? "#3B82F6" : T.blockStroke, "stroke-width": acc ? 1.8 : 1
+      // Decks (+1 floors)
+      (fl.decks || []).forEach((d, idx) => {
+        const sel = !opts.ghost && isSel("deck", fl.level, idx);
+        const ac = ACCENT_COLORS[d.color] || ACCENT_COLORS.sky;
+        const grp = el("g");
+        grp.appendChild(el("rect", {
+          x: d.x * s, y: d.y * s, width: d.w * s, height: d.h * s, rx: 10,
+          fill: lightCanvas ? ac.fillLight : ac.fillDark, "fill-opacity": opts.overlay ? "0.7" : "0.95",
+          stroke: sel ? "#38BDF8" : (lightCanvas ? ac.strokeLight : ac.strokeDark),
+          "stroke-width": sel ? 2.8 : 1.8, "stroke-dasharray": "6 4"
         }));
-        if (b.kind === "stairs" || b.kind === "ladder") {
-          const st = Math.max(4, Math.floor(Math.max(b.w, b.h) * 1.4)), hz = b.w > b.h;
-          for (let i = 1; i < st; i++) {
+        if (d.w >= 6 && d.h >= 4 && d.name) {
+          grp.appendChild(el("text", {
+            x: (d.x + d.w / 2) * s, y: (d.y + d.h / 2 + 0.4) * s, "text-anchor": "middle",
+            "font-size": 12.5, "font-weight": "600", fill: lightCanvas ? "#0F172A" : "#E2E8F0",
+            "font-family": "Plus Jakarta Sans, system-ui, sans-serif", "pointer-events": "none"
+          }, d.name));
+        }
+        if (!opts.ghost) {
+          grp.addEventListener("mouseenter", () => document.getElementById("hud-tip").textContent = `${d.name || "Toit +1"} (${d.w}×${d.h} m)`);
+          bindDrag(grp, "deck", fl.level, idx, d);
+        }
+        g.appendChild(grp);
+      });
+
+      // Buildings / Masses
+      (fl.masses || []).forEach((m, idx) => {
+        const sel = !opts.ghost && isSel("mass", fl.level, idx);
+        const ac = ACCENT_COLORS[m.color] || ACCENT_COLORS.slate;
+        const isWall = m.w <= 1.5 || m.h <= 1.5;
+        const grp = el("g");
+        grp.appendChild(el("rect", {
+          x: m.x * s, y: m.y * s, width: m.w * s, height: m.h * s, rx: isWall ? 3 : 10,
+          fill: lightCanvas ? ac.fillLight : ac.fillDark,
+          stroke: sel ? "#38BDF8" : (lightCanvas ? ac.strokeLight : ac.strokeDark),
+          "stroke-width": sel ? 2.8 : 1.4,
+          ...(sel ? { filter: "drop-shadow(0 0 10px rgba(56,189,248,0.45))" } : {})
+        }));
+        if (!isWall && m.w >= 7 && m.h >= 5 && m.name) {
+          grp.appendChild(el("text", {
+            x: (m.x + m.w / 2) * s, y: (m.y + m.h / 2 + 0.5) * s, "text-anchor": "middle",
+            "font-size": 13, "font-weight": "700", fill: lightCanvas ? "#0F172A" : "#F1F5F9",
+            "font-family": "Plus Jakarta Sans, system-ui, sans-serif", "pointer-events": "none"
+          }, m.name.length > 22 ? m.name.slice(0, 21) + "…" : m.name));
+          const bw = ac.label.length * 6.5 + 14;
+          grp.appendChild(el("rect", { x: m.x * s + 8, y: m.y * s + 8, width: bw, height: 17, rx: 8.5, fill: lightCanvas ? "rgba(15,23,42,0.08)" : "rgba(255,255,255,0.07)", "pointer-events": "none" }));
+          grp.appendChild(el("text", { x: m.x * s + 8 + bw / 2, y: m.y * s + 19.5, "text-anchor": "middle", "font-size": 9.5, "font-weight": "700", fill: ac.chip, "font-family": "Plus Jakarta Sans, system-ui, sans-serif", "pointer-events": "none" }, ac.label));
+        }
+        if (!opts.ghost) {
+          grp.addEventListener("mouseenter", () => document.getElementById("hud-tip").textContent = `${m.name || "Lieu"} (${m.w}×${m.h} m)`);
+          bindDrag(grp, "mass", fl.level, idx, m);
+        }
+        g.appendChild(grp);
+      });
+
+      // Blocks
+      (fl.blocks || []).forEach((b, idx) => {
+        const sel = !opts.ghost && isSel("block", fl.level, idx);
+        const cx = (b.x + b.w / 2) * s, cy = (b.y + b.h / 2) * s;
+        const bg = el("g", { ...(b.rot ? { transform: `rotate(${b.rot} ${cx} ${cy})` } : {}) });
+        const isStair = b.kind === "stairs" || b.kind === "ladder";
+        bg.appendChild(el("rect", {
+          x: b.x * s, y: b.y * s, width: b.w * s, height: b.h * s, rx: 5,
+          fill: isStair ? (lightCanvas ? "#FEF3C7" : "#352C1E") : (lightCanvas ? "#EDE9FE" : "#27243A"),
+          stroke: sel ? "#38BDF8" : (isStair ? "#FBBF24" : "#A78BFA"), "stroke-width": sel ? 2.6 : 1.5
+        }));
+        if (isStair) {
+          const steps = Math.max(4, Math.floor(Math.max(b.w, b.h) * 1.4)), hz = b.w > b.h;
+          for (let i = 1; i < steps; i++) {
             bg.appendChild(hz
-              ? el("line", { x1: (b.x + b.w * i / st) * s, y1: b.y * s, x2: (b.x + b.w * i / st) * s, y2: (b.y + b.h) * s, stroke: T.stairLine, "stroke-width": 0.9 })
-              : el("line", { x1: b.x * s, y1: (b.y + b.h * i / st) * s, x2: (b.x + b.w) * s, y2: (b.y + b.h * i / st) * s, stroke: T.stairLine, "stroke-width": 0.9 })
+              ? el("line", { x1: (b.x + (b.w * i) / steps) * s, y1: b.y * s + 2, x2: (b.x + (b.w * i) / steps) * s, y2: (b.y + b.h) * s - 2, stroke: "#FBBF24", "stroke-opacity": "0.55", "stroke-width": 1.1 })
+              : el("line", { x1: b.x * s + 2, y1: (b.y + (b.h * i) / steps) * s, x2: (b.x + b.w) * s - 2, y2: (b.y + (b.h * i) / steps) * s, stroke: "#FBBF24", "stroke-opacity": "0.55", "stroke-width": 1.1 })
             );
           }
         }
-        if (!o.ghost) {
-          bg.onmouseenter = () => setHover(`<strong>${b.tag ? b.tag + " · " : ""}${b.note || b.kind}</strong> · ${b.w}×${b.h} m`);
-          if (acc && !writeMode) {
-            bg.style.cursor = "pointer";
-            bg.onclick = e => { e.stopPropagation(); activeView = Number(b.to_floor); render(currentPlan); };
+        if (!opts.ghost) {
+          bg.addEventListener("mouseenter", () => document.getElementById("hud-tip").textContent = `${b.note || b.kind} (${b.w}×${b.h} m)`);
+          bindDrag(bg, "block", fl.level, idx, b);
+          if (b.to_floor !== undefined && b.to_floor !== null) {
+            opts.badges.push({ x: b.x + b.w / 2, y: b.y + b.h / 2, to_floor: Number(b.to_floor), from_floor: fl.level, link: b.link || "" });
           }
         }
         g.appendChild(bg);
-        if (!o.ghost && acc) o.acc.push({ x: b.x + b.w / 2, y: b.y + b.h / 2, to: Number(b.to_floor), from: fl.level, link: b.link || "", note: b.note || "" });
-        if (!o.ghost && b.tag && !o.seen.has(b.tag)) { o.seen.add(b.tag); o.leg.push({ tag: b.tag, text: b.note || b.kind, x: b.x + b.w / 2, y: b.y + b.h / 2 }); }
       });
 
-      if (!o.ghost && showPath && (fl.path || []).length >= 2) {
-        g.appendChild(el("polyline", {
-          points: fl.path.map(p => `${p[0] * s},${p[1] * s}`).join(" "),
-          fill: "none", stroke: fl.level > 0 ? T.path1 : T.path0,
-          "stroke-width": 2.4, "stroke-linejoin": "round", "stroke-linecap": "round",
-          ...(fl.level > 0 ? { "stroke-dasharray": "6 3" } : {})
-        }));
-      }
-
-      if (!o.ghost) {
-        (fl.points || []).forEach(pt => {
-          const beat = pt.type === "beat";
-          const c = el("circle", { cx: pt.x * s, cy: pt.y * s, r: beat ? 5.2 : 3.6, fill: beat ? T.beat : T.detail, stroke: T.dotStroke, "stroke-width": 1.3 });
-          c.onmouseenter = () => setHover(`<strong>${pt.tag ? pt.tag + " · " : ""}${pt.label || pt.type}</strong>`);
-          g.appendChild(c);
-          if (pt.tag && !o.seen.has(pt.tag)) { o.seen.add(pt.tag); o.leg.push({ tag: pt.tag, text: pt.label || pt.type, x: pt.x, y: pt.y }); }
+      // Path
+      if (!opts.ghost && showPath && Array.isArray(fl.path) && fl.path.length >= 1) {
+        const col = fl.level > 0 ? "#A78BFA" : "#FB7185";
+        if (fl.path.length >= 2) {
+          g.appendChild(el("polyline", {
+            points: fl.path.map(p => `${p[0] * s},${p[1] * s}`).join(" "),
+            fill: "none", stroke: col, "stroke-width": 3.5, "stroke-dasharray": "10 7",
+            "stroke-linecap": "round", "stroke-linejoin": "round", opacity: "0.92"
+          }));
+        }
+        fl.path.forEach((pt, idx) => {
+          const pg = el("g", { style: "cursor:grab" });
+          pg.appendChild(el("circle", {
+            cx: pt[0] * s, cy: pt[1] * s, r: 10,
+            fill: idx === fl.path.length - 1 && fl.path.length > 1 ? "#FBBF24" : col,
+            stroke: lightCanvas ? "#FFFFFF" : "#141824", "stroke-width": 2.2
+          }));
+          pg.appendChild(el("text", {
+            x: pt[0] * s, y: pt[1] * s + 3.8, "text-anchor": "middle",
+            "font-size": 10.5, "font-weight": "800", fill: idx === fl.path.length - 1 && fl.path.length > 1 ? "#1E1B18" : "#FFFFFF",
+            "font-family": "Plus Jakarta Sans, system-ui, sans-serif", "pointer-events": "none"
+          }, String(idx + 1)));
+          pg.addEventListener("pointerdown", evt => {
+            if (evt.button !== 0) return;
+            evt.stopPropagation();
+            dragOp = { type: "pathpt", pt, pushed: false };
+          });
+          pg.addEventListener("dblclick", evt => {
+            evt.stopPropagation();
+            pushHistory(); fl.path.splice(idx, 1); saveLocal(); render();
+          });
+          g.appendChild(pg);
         });
       }
+
+      // Points
+      if (!opts.ghost) {
+        (fl.points || []).forEach((pt, idx) => {
+          const sel = isSel("point", fl.level, idx);
+          const beat = pt.type === "beat";
+          const pg = el("g");
+          if (beat) {
+            pg.appendChild(el("circle", {
+              cx: pt.x * s, cy: pt.y * s, r: sel ? 9 : 7,
+              fill: "#38BDF8", stroke: "#FFFFFF", "stroke-width": 2.2
+            }));
+            if (showTags && (pt.tag || pt.label)) {
+              const txt = pt.tag ? `${pt.tag} · ${pt.label || ""}`.slice(0, 26) : pt.label.slice(0, 24);
+              const bw = txt.length * 6.5 + 16;
+              pg.appendChild(el("rect", {
+                x: pt.x * s - bw / 2, y: pt.y * s - 28, width: bw, height: 19, rx: 9.5,
+                fill: lightCanvas ? "#0F172A" : "#1E293B", stroke: "#38BDF8", "stroke-width": 1.1
+              }));
+              pg.appendChild(el("text", {
+                x: pt.x * s, y: pt.y * s - 15, "text-anchor": "middle",
+                "font-size": 10.5, "font-weight": "700", fill: "#F8FAFC",
+                "font-family": "Plus Jakarta Sans, system-ui, sans-serif"
+              }, txt));
+            }
+          } else {
+            pg.appendChild(el("circle", {
+              cx: pt.x * s, cy: pt.y * s, r: sel ? 13 : 11,
+              fill: lightCanvas ? "#D1FAE5" : "rgba(52, 211, 153, 0.18)",
+              stroke: sel ? "#FFFFFF" : "#34D399", "stroke-width": sel ? 2.2 : 1.4
+            }));
+            pg.appendChild(el("path", {
+              d: `M ${pt.x*s} ${pt.y*s-6} L ${pt.x*s-5} ${pt.y*s+3} L ${pt.x*s+5} ${pt.y*s+3} Z`,
+              fill: "#34D399"
+            }));
+          }
+          pg.addEventListener("mouseenter", () => document.getElementById("hud-tip").textContent = pt.label || pt.tag || "Repère");
+          bindDrag(pg, "point", fl.level, idx, pt);
+          g.appendChild(pg);
+        });
+      }
+
       svg.appendChild(g);
     }
 
-    function drawNotes(svg, p) {
+    function drawNotesOnMap(svg) {
       if (!showNotes) return;
-      const vis = (p.annotations || []).filter(a => activeView === "all" || a.floor === activeView);
-      vis.forEach(n => {
-        const st = NOTE_STYLES[n.kind] || NOTE_STYLES.note;
-        const px = n.x * SCALE, py = n.y * SCALE;
-        const txt = `${n.id}: ${n.text.length > 34 ? n.text.slice(0, 33) + "…" : n.text}`;
-        const bw = Math.max(82, txt.length * 6.9 + 18), bh = 23;
-        const bx = Math.min((p.width_m * SCALE) - bw - 6, Math.max(6, px - bw / 2));
-        const by = Math.max(6, py - bh - 12);
-        const g = el("g"); g.style.cursor = "grab";
-        g.appendChild(el("line", { x1: px, y1: py, x2: bx + bw / 2, y2: by + bh, stroke: st.stroke, "stroke-width": 1.6 }));
-        g.appendChild(el("circle", { cx: px, cy: py, r: 4.8, fill: st.pin, stroke: "#fff", "stroke-width": 1.4 }));
-        g.appendChild(el("rect", { x: bx, y: by, width: bw, height: bh, rx: 5, fill: st.bg, stroke: st.stroke, "stroke-width": 1.5 }));
-        g.appendChild(el("text", { x: bx + 9, y: by + 15.5, "font-size": 12, "font-weight": "600", fill: st.text, "font-family": "system-ui,sans-serif" }, txt));
-        let moved = false;
-        g.onpointerdown = e => { e.stopPropagation(); moved = false; draggingNote = { n, sx: e.clientX, sy: e.clientY }; g.setPointerCapture(e.pointerId); };
-        g.onpointermove = e => {
-          if (!draggingNote || draggingNote.n.id !== n.id) return;
-          if (Math.hypot(e.clientX - draggingNote.sx, e.clientY - draggingNote.sy) > 4) {
-            moved = true;
-            const pos = svgPt(e); n.x = pos.x; n.y = pos.y; render(currentPlan);
-          }
-        };
-        g.onpointerup = e => {
-          if (!draggingNote || draggingNote.n.id !== n.id) return;
-          e.stopPropagation(); draggingNote = null;
-          if (moved) saveLocal(); else openEd(n, false);
-        };
-        g.onmouseenter = () => setHover(`<strong>${n.id} (${st.label})</strong> · ${n.text}`);
+      const s = SCALE;
+      const visible = (currentPlan.annotations || []).filter(a => activeView === "all" || a.floor === activeView);
+      visible.forEach(n => {
+        const sel = isSel("note", n.floor, n.id);
+        const nt = NOTE_THEMES[n.kind] || NOTE_THEMES.note;
+        const px = n.x * s, py = n.y * s;
+        const txt = `${n.id} · ${n.text.length > 26 ? n.text.slice(0, 25) + "…" : n.text}`;
+        const bw = Math.max(90, txt.length * 6.5 + 18);
+        const bx = clamp(px - bw / 2, 8, (currentPlan.width_m * s) - bw - 8);
+        const by = Math.max(8, py - 36);
+        const g = el("g");
+        g.appendChild(el("line", { x1: px, y1: py, x2: bx + bw / 2, y2: by + 22, stroke: nt.pin, "stroke-width": 1.6 }));
+        g.appendChild(el("circle", { cx: px, cy: py, r: 5, fill: nt.pin, stroke: "#fff", "stroke-width": 1.6 }));
+        g.appendChild(el("rect", {
+          x: bx, y: by, width: bw, height: 22, rx: 11,
+          fill: lightCanvas ? "#1E293B" : "#181E2E", stroke: sel ? "#fff" : nt.pin, "stroke-width": sel ? 2.2 : 1.4
+        }));
+        g.appendChild(el("text", { x: bx + 10, y: by + 14.5, "font-size": 11, "font-weight": "600", fill: "#F8FAFC", "font-family": "Plus Jakarta Sans, system-ui, sans-serif" }, txt));
+        bindDrag(g, "note", n.floor, n.id, n);
         svg.appendChild(g);
       });
     }
 
-    function setHover(html) { document.getElementById("hover-readout").innerHTML = html; }
-
-    function render(raw) {
-      const p = norm(raw); currentPlan = p;
-      const T = MAP_THEMES[mapTheme];
-      document.getElementById("sw-walk").style.background = T.bgRdc;
-      document.getElementById("sw-walk").style.border = "1px solid #475569";
-      document.getElementById("sw-mass").style.background = T.mass;
-      document.getElementById("sw-blk").style.background = T.block;
-
-      const fls = [...p.floors].sort((a, b) => a.level - b.level);
-      if (activeView !== "all" && !fls.some(f => f.level === activeView)) activeView = fls[0].level;
-
-      const tb = document.getElementById("floor-tabs");
-      tb.innerHTML = fls.map(f => {
-        const cnt = (p.annotations || []).filter(a => a.floor === f.level).length;
-        const lbl = f.level === 0 ? "RDC" : `Étage ${f.level > 0 ? "+" + f.level : f.level}`;
-        return `<button type="button" class="${activeView === f.level ? "primary" : ""}" data-v="${f.level}">${lbl} (${f.elevation_m || 0}m)${cnt ? ` · ${cnt}✎` : ""}</button>`;
-      }).join("") + (fls.length > 1 ? `<button type="button" class="${activeView === "all" ? "primary" : ""}" data-v="all">Superposé</button>` : "");
-      tb.querySelectorAll("button").forEach(b => b.onclick = () => { const v = b.getAttribute("data-v"); activeView = v === "all" ? "all" : Number(v); render(currentPlan); });
-
-      const lc = checkLinks(p), bd = document.getElementById("link-badge");
-      if (!lc.total) { bd.textContent = "1 étage"; bd.className = "pill"; }
-      else if (!lc.iss.length) { bd.textContent = `Liens OK (${lc.ok}/${lc.total})`; bd.className = "pill ok"; }
-      else { bd.textContent = lc.iss.join(" · "); bd.className = "pill warn"; }
-
-      const allN = p.annotations || [];
-      document.getElementById("notes-count-badge").textContent = `${allN.length} note${allN.length > 1 ? "s" : ""}`;
-      document.getElementById("stab-notes-n").textContent = String(allN.length);
-      document.getElementById("notes-list").innerHTML = allN.length
-        ? allN.map(n => {
-            const st = NOTE_STYLES[n.kind] || NOTE_STYLES.note;
-            const fl = n.floor === 0 ? "RDC" : (n.floor > 0 ? "+" + n.floor : n.floor);
-            return `<div class="note-item"><div style="flex:1;min-width:0" data-ed="${n.id}"><div style="display:flex;align-items:center;gap:6px;"><span class="note-badge" style="background:${st.bg};color:${st.stroke};border:1px solid ${st.stroke}">${n.id}</span><span style="font-family:ui-monospace,monospace;font-size:11px;color:var(--muted)">${fl} · ${n.x}m, ${n.y}m</span></div><div style="margin-top:5px;line-height:1.4;word-break:break-word">${n.text.replace(/</g, "&lt;")}</div></div><button type="button" data-dl="${n.id}" class="icon-btn" style="font-size:13px;padding:2px 6px;">×</button></div>`;
-          }).join("")
-        : `<div class="empty-state">Aucune note pour l'instant.<br>Clique sur <strong>✏️ Écrire sur le plan</strong> (touche <code>W</code>) puis clique sur la carte pour poser un commentaire.</div>`;
-      document.querySelectorAll("[data-ed]").forEach(el => el.onclick = () => {
-        const h = allN.find(x => x.id === el.getAttribute("data-ed"));
-        if (h) { if (activeView !== "all" && activeView !== h.floor) { activeView = h.floor; render(currentPlan); } openEd(h, false); }
-      });
-      document.querySelectorAll("[data-dl]").forEach(el => el.onclick = e => { e.stopPropagation(); delNote(el.getAttribute("data-dl")); });
-
-      const W = Number(p.width_m) || 160, H = Number(p.height_m) || 100, svgW = W * SCALE, svgH = H * SCALE;
-      const act = activeView === "all" ? null : fls.find(f => f.level === activeView), upOnly = act && act.level !== 0;
-      document.getElementById("map-title").textContent = p.title || "Plan 2D";
-      document.getElementById("map-meta").textContent = act ? `${W}×${H} m · ${act.name || "Étage " + act.level}` : `${W}×${H} m · ${fls.length} étages superposés`;
-
-      const svg = document.getElementById("blueprint");
-      svg.setAttribute("width", svgW); svg.setAttribute("height", svgH);
-      svg.setAttribute("viewBox", `0 0 ${svgW} ${svgH}`);
-      svg.innerHTML = "";
-      svg.appendChild(el("rect", { x: 0, y: 0, width: svgW, height: svgH, fill: upOnly ? T.bgUpper : T.bgRdc }));
-      for (let x = 10; x < W; x += 10) svg.appendChild(el("line", { x1: x * SCALE, y1: 0, x2: x * SCALE, y2: svgH, stroke: T.grid, "stroke-width": 0.8 }));
-      for (let y = 10; y < H; y += 10) svg.appendChild(el("line", { x1: 0, y1: y * SCALE, x2: svgW, y2: y * SCALE, stroke: T.grid, "stroke-width": 0.8 }));
-
-      const o = { ghost: false, overlay: false, leg: [], seen: new Set(), acc: [] };
-      if (activeView === "all") fls.forEach((f, i) => drawFloor(svg, f, { ...o, overlay: i > 0 }, T));
-      else {
-        if (upOnly && showGhost) {
-          const rdc = fls.find(f => f.level === 0) || fls[0];
-          if (rdc && rdc.level !== act.level) drawFloor(svg, rdc, { ghost: true, overlay: false, leg: [], seen: new Set(), acc: [] }, T);
-        }
-        drawFloor(svg, act, o, T);
-      }
-
-      o.acc.forEach(a => {
-        const txt = `${a.to > a.from ? "▲" : "▼"} ${a.to === 0 ? "RDC" : (a.to > 0 ? "+" + a.to : a.to)}${a.link ? " " + a.link : ""}`;
-        const tx = a.x * SCALE, ty = a.y * SCALE + 16, bw = Math.max(46, txt.length * 7.2 + 12);
-        const g = el("g"); g.style.cursor = "pointer";
-        g.appendChild(el("rect", { x: tx - bw / 2, y: ty - 9, width: bw, height: 18, rx: 9, fill: "#2563EB", stroke: "#DBEAFE", "stroke-width": 1.1 }));
-        g.appendChild(el("text", { x: tx, y: ty + 3.5, "text-anchor": "middle", "font-size": 11, "font-weight": "700", fill: "#fff", "font-family": "ui-monospace,monospace" }, txt));
-        g.onclick = e => { if (!writeMode) { e.stopPropagation(); activeView = a.to; render(currentPlan); } };
-        svg.appendChild(g);
-      });
-
-      if (showTags) {
-        o.leg.forEach(i => {
-          const tx = i.x * SCALE, ty = i.y * SCALE - 11, bw = Math.max(28, i.tag.length * 8.5 + 8);
-          const g = el("g");
-          g.appendChild(el("rect", { x: tx - bw / 2, y: ty - 9, width: bw, height: 17, rx: 3, fill: T.tagBg, stroke: T.tagStroke, "stroke-width": 0.9 }));
-          g.appendChild(el("text", { x: tx, y: ty + 3.5, "text-anchor": "middle", "font-size": 11, "font-weight": "700", fill: T.tagText, "font-family": "ui-monospace,monospace" }, i.tag));
-          svg.appendChild(g);
+    function drawSelectionHandles(svg) {
+      const obj = getSelectedObject();
+      if (!obj || !(selected.kind === "mass" || selected.kind === "deck" || selected.kind === "block")) return;
+      if (activeView !== "all" && activeView !== selected.floor) return;
+      const s = SCALE;
+      // All 4 corners work for resizing!
+      const corners = [
+        { cx: obj.x * s, cy: obj.y * s, mode: "nw", cur: "nwse-resize" },
+        { cx: (obj.x + obj.w) * s, cy: obj.y * s, mode: "ne", cur: "nesw-resize" },
+        { cx: obj.x * s, cy: (obj.y + obj.h) * s, mode: "sw", cur: "nesw-resize" },
+        { cx: (obj.x + obj.w) * s, cy: (obj.y + obj.h) * s, mode: "se", cur: "nwse-resize" }
+      ];
+      corners.forEach(c => {
+        const dot = el("circle", {
+          cx: c.cx, cy: c.cy, r: 6,
+          fill: "#38BDF8", stroke: "#0F172A", "stroke-width": 2,
+          style: `cursor:${c.cur}`
         });
-      }
-
-      drawNotes(svg, p);
-
-      const sbX = 24, sbY = svgH - 22;
-      svg.appendChild(el("line", { x1: sbX, y1: sbY, x2: sbX + 20 * SCALE, y2: sbY, stroke: T.scaleText, "stroke-width": 2 }));
-      svg.appendChild(el("text", { x: sbX + 10 * SCALE, y: sbY - 6, "text-anchor": "middle", "font-size": 12, fill: T.scaleText, "font-family": "ui-monospace,monospace" }, "20 m"));
-
-      o.leg.sort((a, b) => a.tag.localeCompare(b.tag));
-      document.getElementById("legend-title").textContent = `Repères de la vue (${o.leg.length})`;
-      document.getElementById("legend-grid").innerHTML = o.leg.map(i => `<div class="legend-item"><span class="tag-chip">${i.tag}</span><span>${i.text}</span></div>`).join("") || `<div class="empty-state">Aucun tag sur cet étage.</div>`;
-    }
-
-    // Sidebar Tabs
-    function switchSideTab(tab) {
-      ["notes", "legend", "io"].forEach(k => {
-        document.getElementById("pane-" + k).classList.toggle("hidden", k !== tab);
-        document.getElementById("stab-" + k).classList.toggle("active", k === tab);
+        dot.addEventListener("pointerdown", evt => {
+          if (evt.button !== 0) return;
+          evt.stopPropagation();
+          dragOp = {
+            type: "resize", mode: c.mode, obj,
+            startM: clientToMeters(evt.clientX, evt.clientY),
+            origX: obj.x, origY: obj.y, origW: obj.w, origH: obj.h, pushed: false
+          };
+        });
+        svg.appendChild(dot);
       });
     }
-    document.getElementById("stab-notes").onclick = () => switchSideTab("notes");
-    document.getElementById("stab-legend").onclick = () => switchSideTab("legend");
-    document.getElementById("stab-io").onclick = () => switchSideTab("io");
 
-    // Pan & Zoom on viewport
-    const vp = document.getElementById("canvas-viewport");
-    vp.addEventListener("wheel", e => {
+    function renderInspector() {
+      const card = document.getElementById("inspector-card");
+      const obj = getSelectedObject();
+      if (!obj) {
+        card.innerHTML = `
+          <div class="panel-head"><div class="panel-title">👋 Raccourcis utiles</div></div>
+          <div class="empty">
+            • <strong>Glisse</strong> un bloc depuis la gauche (ou clique).<br/>
+            • <strong>Tire</strong> n'importe quel coin bleu pour redimensionner.<br/>
+            • <strong>Double-clic</strong> sur un lieu pour le renommer.<br/>
+            • <span class="kbd">↑↓←→</span> ajuster · <span class="kbd">R</span> pivoter · <span class="kbd">Ctrl+Z</span>/<span class="kbd">Y</span> · <span class="kbd">Suppr</span>
+          </div>`;
+        return;
+      }
+
+      const k = selected.kind;
+      const title = obj.name || obj.label || obj.note || (k === "note" ? `Note ${obj.id}` : "Élément");
+
+      if (k === "mass" || k === "deck") {
+        const curSize = obj.w <= 10 ? "S" : (obj.w >= 17 ? "L" : "M");
+        const curCol = obj.color || (k === "deck" ? "sky" : "slate");
+        card.innerHTML = `
+          <div class="panel-head">
+            <div class="panel-title"><span style="width:9px;height:9px;border-radius:50%;flex-shrink:0;background:${(ACCENT_COLORS[curCol]||ACCENT_COLORS.sky).chip}"></span><span id="insp-title-txt">${title}</span></div>
+            <span class="status-chip">${k === "deck" ? "Étage" : "Lieu"}</span>
+          </div>
+          <div class="field"><label>Nom du lieu</label><input id="in-name" value="${(obj.name || "").replace(/"/g, "&quot;")}" /></div>
+          <div class="field">
+            <label>Taille (mètres)</label>
+            <div class="size-presets">
+              <button type="button" data-sz="S" class="${curSize==="S"?"active":""}">Petit</button>
+              <button type="button" data-sz="M" class="${curSize==="M"?"active":""}">Moyen</button>
+              <button type="button" data-sz="L" class="${curSize==="L"?"active":""}">Grand</button>
+            </div>
+            <div class="row2">
+              <input id="in-w" type="number" step="0.5" min="0.5" value="${obj.w}" title="Largeur (m)" />
+              <input id="in-h" type="number" step="0.5" min="0.5" value="${obj.h}" title="Hauteur (m)" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Couleur / Type</label>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div class="color-dots">
+                ${Object.entries(ACCENT_COLORS).map(([ck, cv]) => `<div class="cdot ${curCol===ck?"active":""}" data-col="${ck}" title="${cv.label}" style="background:${cv.chip}"></div>`).join("")}
+              </div>
+              <button id="in-flip" class="soft-rect" type="button" title="Inverser Largeur / Hauteur (R)">⇄ 90°</button>
+            </div>
+          </div>`;
+        document.getElementById("in-name").addEventListener("input", e => { obj.name = e.target.value; document.getElementById("insp-title-txt").textContent = obj.name || "Lieu"; saveLocal(); render(true); });
+        document.getElementById("in-w").addEventListener("input", e => { obj.w = Math.max(0.5, Number(e.target.value) || 1); saveLocal(); render(true); });
+        document.getElementById("in-h").addEventListener("input", e => { obj.h = Math.max(0.5, Number(e.target.value) || 1); saveLocal(); render(true); });
+        document.getElementById("in-flip").addEventListener("click", flipSelected90);
+        card.querySelectorAll("[data-sz]").forEach(b => b.addEventListener("click", () => {
+          pushHistory();
+          const s = b.getAttribute("data-sz");
+          if (s === "S") { obj.w = 9; obj.h = 7; }
+          if (s === "M") { obj.w = 14; obj.h = 10; }
+          if (s === "L") { obj.w = 22; obj.h = 15; }
+          saveLocal(); render();
+        }));
+        card.querySelectorAll("[data-col]").forEach(d => d.addEventListener("click", () => {
+          pushHistory(); obj.color = d.getAttribute("data-col"); saveLocal(); render();
+        }));
+      } else if (k === "block") {
+        card.innerHTML = `
+          <div class="panel-head"><div class="panel-title">${title}</div><span class="status-chip">Objet</span></div>
+          <div class="field"><label>Description</label><input id="in-note" value="${(obj.note || "").replace(/"/g, "&quot;")}" /></div>
+          <div class="row2" style="margin-bottom:9px;">
+            <div class="field"><label>Larg. (m)</label><input id="in-w" type="number" step="0.2" min="0.5" value="${obj.w}" /></div>
+            <div class="field"><label>Haut. (m)</label><input id="in-h" type="number" step="0.2" min="0.5" value="${obj.h}" /></div>
+          </div>
+          <div class="field"><label>Rotation (<span id="rot-val">${obj.rot || 0}</span>°)</label><input id="in-rot" type="range" min="0" max="345" step="15" value="${obj.rot || 0}" style="padding:0;" /></div>
+          ${(obj.kind === "stairs" || obj.kind === "ladder") ? `<button id="in-link-btn" class="soft-rect toggle-on" type="button" style="width:100%;margin-top:6px;">⇅ Créer l'arrivée sur l'autre étage</button>` : ""}`;
+        document.getElementById("in-note").addEventListener("input", e => { obj.note = e.target.value; saveLocal(); render(true); });
+        document.getElementById("in-w").addEventListener("input", e => { obj.w = Math.max(0.5, Number(e.target.value) || 1); saveLocal(); render(true); });
+        document.getElementById("in-h").addEventListener("input", e => { obj.h = Math.max(0.5, Number(e.target.value) || 1); saveLocal(); render(true); });
+        document.getElementById("in-rot").addEventListener("input", e => { obj.rot = Number(e.target.value) || 0; document.getElementById("rot-val").textContent = obj.rot; saveLocal(); render(true); });
+        const lb = document.getElementById("in-link-btn");
+        if (lb) lb.addEventListener("click", linkStairToOtherFloor);
+      } else if (k === "point") {
+        card.innerHTML = `
+          <div class="panel-head"><div class="panel-title">Repère</div><span class="status-chip">${obj.type === "beat" ? "Étape clé" : "Décor"}</span></div>
+          <div class="field"><label>Nom de l'étape</label><input id="in-lbl" value="${(obj.label || "").replace(/"/g, "&quot;")}" /></div>
+          ${obj.type === "beat" ? `<div class="field"><label>Code court</label><input id="in-tag" maxlength="4" value="${(obj.tag || "").replace(/"/g, "&quot;")}" /></div>` : ""}`;
+        document.getElementById("in-lbl").addEventListener("input", e => { obj.label = e.target.value; saveLocal(); render(true); });
+        const tg = document.getElementById("in-tag");
+        if (tg) tg.addEventListener("input", e => { obj.tag = e.target.value.trim(); saveLocal(); render(true); });
+      } else if (k === "note") {
+        card.innerHTML = `
+          <div class="panel-head"><div class="panel-title">Note ${obj.id}</div><span class="status-chip">Pour l'IA</span></div>
+          <div class="field"><label>Type</label>
+            <select id="in-nk">
+              <option value="note" ${obj.kind==="note"?"selected":""}>Ambiance / Note</option>
+              <option value="quest" ${obj.kind==="quest"?"selected":""}>Gameplay / Quête</option>
+              <option value="fix" ${obj.kind==="fix"?"selected":""}>Correction IA</option>
+            </select>
+          </div>
+          <div class="field"><label>Ton message</label><textarea id="in-nt" rows="3">${(obj.text || "").replace(/</g, "&lt;")}</textarea></div>`;
+        document.getElementById("in-nk").addEventListener("change", e => { obj.kind = e.target.value; saveLocal(); render(); });
+        document.getElementById("in-nt").addEventListener("input", e => { obj.text = e.target.value; saveLocal(); render(true); renderNotesList(); });
+      }
+    }
+
+    function renderNotesList() {
+      const box = document.getElementById("notes-list");
+      const all = currentPlan.annotations || [];
+      document.getElementById("notes-n").textContent = all.length;
+      if (!all.length) {
+        box.innerHTML = `<div class="empty">Clique sur <strong>+ Note</strong> (ou glisse <em>Note IA</em>) pour écrire tes consignes à l'IA.</div>`;
+        return;
+      }
+      box.innerHTML = all.map(n => {
+        const nt = NOTE_THEMES[n.kind] || NOTE_THEMES.note;
+        const fl = n.floor === 0 ? "RDC" : `Étage ${n.floor}`;
+        return `
+          <div class="sticky-note" data-nid="${n.id}" style="background:${nt.bg};border-color:${nt.border};">
+            <div class="sticky-head" style="color:${nt.title};">
+              <span>${n.id} · ${nt.label}</span>
+              <span style="opacity:0.75;">${fl}</span>
+            </div>
+            <div class="sticky-body">${n.text.replace(/</g, "&lt;")}</div>
+          </div>`;
+      }).join("");
+      box.querySelectorAll("[data-nid]").forEach(elN => elN.addEventListener("click", () => {
+        const hit = all.find(a => a.id === elN.getAttribute("data-nid"));
+        if (!hit) return;
+        if (activeView !== "all" && activeView !== hit.floor) activeView = hit.floor;
+        selected = { kind: "note", floor: hit.floor, id: hit.id };
+        render();
+      }));
+    }
+
+    function render(skipInspector = false) {
+      const floors = [...currentPlan.floors].sort((a, b) => a.level - b.level);
+      if (activeView !== "all" && !floors.some(f => f.level === activeView)) activeView = floors[0].level;
+
+      document.getElementById("map-title").textContent = currentPlan.title || "Ma Carte 2D";
+
+      const lc = checkFloorLinks();
+      const lp = document.getElementById("link-pill");
+      if (lc.total === 0) { lp.textContent = `${floors.length} étage${floors.length > 1 ? "s" : ""}`; lp.className = "link-pill"; }
+      else if (lc.issues.length === 0) { lp.textContent = `✓ Liens ${lc.ok}/${lc.total}`; lp.className = "link-pill ok"; }
+      else { lp.textContent = `⚠ ${lc.issues[0]}`; lp.className = "link-pill warn"; }
+
+      renderFloorSwitcher();
+      renderNotesList();
+      if (!skipInspector) renderInspector();
+
+      const W = Number(currentPlan.width_m) || 160, H = Number(currentPlan.height_m) || 100;
+      const svgW = W * SCALE, svgH = H * SCALE;
+      const svg = document.getElementById("blueprint");
+      svg.setAttribute("viewBox", `0 0 ${svgW} ${svgH}`);
+      svg.style.width = `${svgW}px`; svg.style.height = `${svgH}px`;
+      svg.innerHTML = "";
+
+      const defs = el("defs");
+      const pat = el("pattern", { id: "cozy-dots", width: 24, height: 24, patternUnits: "userSpaceOnUse" });
+      pat.appendChild(el("circle", { cx: 12, cy: 12, r: 1.2, fill: lightCanvas ? "#CBD5E1" : "rgba(148,163,184,0.22)" }));
+      defs.appendChild(pat);
+      svg.appendChild(defs);
+
+      const bgCol = lightCanvas ? "#F8FAFC" : "#141A29";
+      svg.appendChild(el("rect", { x: 0, y: 0, width: svgW, height: svgH, fill: bgCol }));
+      svg.appendChild(el("rect", { x: 0, y: 0, width: svgW, height: svgH, fill: "url(#cozy-dots)" }));
+
+      const activeFl = activeView === "all" ? null : floors.find(f => f.level === activeView);
+      const opts = { ghost: false, overlay: false, badges: [] };
+
+      if (activeView === "all") {
+        floors.forEach((fl, i) => drawFloor(svg, fl, { ...opts, overlay: i > 0 }));
+      } else {
+        if (activeFl.level !== 0 && showGhost) {
+          const rdc = floors.find(f => f.level === 0) || floors[0];
+          if (rdc && rdc.level !== activeFl.level) drawFloor(svg, rdc, { ghost: true, overlay: false, badges: [] });
+        }
+        drawFloor(svg, activeFl, opts);
+      }
+
+      const spots = [];
+      opts.badges.forEach(a => {
+        let tx = a.x * SCALE, ty = a.y * SCALE - 18;
+        while (spots.some(sp => Math.abs(sp.x - tx) < 52 && Math.abs(sp.y - ty) < 20)) ty -= 20;
+        spots.push({ x: tx, y: ty });
+        const txt = `${a.to_floor > a.from_floor ? "▲" : "▼"} ${a.to_floor === 0 ? "RDC" : "+" + a.to_floor}${a.link ? " " + a.link : ""}`;
+        const bw = txt.length * 7 + 16;
+        const g = el("g", { style: "cursor:pointer" });
+        g.appendChild(el("rect", { x: tx - bw / 2, y: ty - 10, width: bw, height: 20, rx: 10, fill: "#38BDF8", stroke: "#E0F2FE", "stroke-width": 1.2 }));
+        g.appendChild(el("text", { x: tx, y: ty + 3.8, "text-anchor": "middle", "font-size": 10.5, "font-weight": "800", fill: "#082F49", "font-family": "Plus Jakarta Sans, system-ui, sans-serif" }, txt));
+        g.addEventListener("click", e => { if (!pathMode) { e.stopPropagation(); activeView = a.to_floor; selected = null; render(); } });
+        svg.appendChild(g);
+      });
+
+      drawNotesOnMap(svg);
+      drawSelectionHandles(svg);
+      updateFloatBar();
+    }
+
+    // Export & AI Prompt
+    function buildAiPrompt() {
+      const notes = (currentPlan.annotations || []).map(n => `- [${n.id} · ${n.floor === 0 ? "RDC" : "Étage " + n.floor} · x=${n.x}m, y=${n.y}m] ${n.text}`).join("\n");
+      return `Voici mon brouillon de plan 2D « ${currentPlan.title} » (${currentPlan.width_m}×${currentPlan.height_m} m) fait à la main.
+${notes ? "\nMes notes :\n" + notes + "\n" : ""}
+Garde exactement mon layout général et l'ordre de mon chemin, puis :
+1. Nettoie proprement les alignements, portes (2 m) et escaliers entre étages (zéro collision entre le chemin et les murs).
+2. Ajoute les détails et props utiles (arbres, bancs, voitures, meubles, couverts) en respectant mes notes.
+3. Rends UNIQUEMENT le JSON corrigé dans exactement le même format \`floors[]\`.
+
+\`\`\`json
+${JSON.stringify(currentPlan, null, 2)}
+\`\`\``;
+    }
+
+    function slugify(s) { return (s || "carte_2d").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 36) || "carte_2d"; }
+    function downloadBlob(blob, name) {
+      const u = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 1000);
+    }
+    async function copyText(txt, label) {
+      const prev = document.getElementById("export-preview");
+      prev.value = txt; prev.classList.remove("hidden");
+      try { await navigator.clipboard.writeText(txt); } catch (_) { prev.select(); document.execCommand("copy"); }
+      showToast(`${label} copié !`);
+    }
+    function serializeSvg() {
+      const prev = selected; selected = null; render(true);
+      const clone = document.getElementById("blueprint").cloneNode(true);
+      clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      const out = new XMLSerializer().serializeToString(clone);
+      selected = prev; render(true);
+      return out;
+    }
+
+    // Drag-and-Drop from Left Library
+    document.querySelectorAll(".tile").forEach(tile => {
+      const key = tile.getAttribute("data-preset");
+      tile.addEventListener("dragstart", e => { e.dataTransfer.setData("text/x-cozy-preset", key); e.dataTransfer.effectAllowed = "copy"; });
+      tile.addEventListener("click", () => {
+        const r = document.getElementById("stage").getBoundingClientRect();
+        const c = clientToMeters(r.left + r.width / 2, r.top + r.height / 2);
+        addPresetAt(key, c.x, c.y);
+      });
+    });
+
+    const stage = document.getElementById("stage");
+    stage.addEventListener("dragover", e => { e.preventDefault(); stage.classList.add("drag-over"); });
+    stage.addEventListener("dragleave", e => { if (!stage.contains(e.relatedTarget)) stage.classList.remove("drag-over"); });
+    stage.addEventListener("drop", e => {
+      e.preventDefault(); stage.classList.remove("drag-over");
+      const key = e.dataTransfer.getData("text/x-cozy-preset");
+      if (key) { const p = clientToMeters(e.clientX, e.clientY); addPresetAt(key, p.x, p.y); return; }
+      const f = e.dataTransfer.files?.[0];
+      if (f && f.name.endsWith(".json")) {
+        const rd = new FileReader(); rd.onload = () => importJson(String(rd.result || "")); rd.readAsText(f);
+      }
+    });
+
+    // Pan, Zoom, Move, Resize (all 4 corners), Path
+    stage.addEventListener("wheel", e => {
       e.preventDefault();
-      const rect = vp.getBoundingClientRect();
-      zoomAt(e.deltaY < 0 ? 1.12 : 0.89, e.clientX - rect.left, e.clientY - rect.top);
+      const r = stage.getBoundingClientRect();
+      const mx = e.clientX - r.left, my = e.clientY - r.top;
+      const nz = clamp(zoom * (e.deltaY < 0 ? 1.12 : 0.89), 0.28, 3.5);
+      panX = mx - (mx - panX) * (nz / zoom);
+      panY = my - (my - panY) * (nz / zoom);
+      zoom = nz; applyTransform();
     }, { passive: false });
 
-    vp.addEventListener("pointerdown", e => {
-      if (writeMode || draggingNote) return;
+    stage.addEventListener("pointerdown", e => {
       if (e.button !== 0 && e.button !== 1) return;
-      didPan = false;
-      panning = { sx: e.clientX, sy: e.clientY, ox: panX, oy: panY };
-      vp.classList.add("panning");
-    });
-    window.addEventListener("pointermove", e => {
-      const svg = document.getElementById("blueprint");
-      if (svg.contains(e.target)) {
-        const pt = svgPt(e);
-        document.getElementById("hud-coords").textContent = `x: ${pt.x}m · y: ${pt.y}m`;
+      if (pathMode && e.button === 0) {
+        const p = clientToMeters(e.clientX, e.clientY);
+        pushHistory();
+        getFloor(getTargetFloorLevel()).path.push([snap(p.x), snap(p.y)]);
+        saveLocal(); render();
+        return;
       }
-      if (!panning) return;
-      const dx = e.clientX - panning.sx, dy = e.clientY - panning.sy;
-      if (Math.hypot(dx, dy) > 3) didPan = true;
-      panX = panning.ox + dx; panY = panning.oy + dy;
-      applyTransform();
-    });
-    window.addEventListener("pointerup", () => { panning = null; vp.classList.remove("panning"); });
-
-    document.getElementById("blueprint").addEventListener("click", e => {
-      if (!writeMode || draggingNote || didPan) return;
-      const pos = svgPt(e);
-      openEd({ x: pos.x, y: pos.y, floor: activeView === "all" ? 0 : activeView, kind: "note", text: "" }, true);
+      if (selected) { selected = null; render(); }
+      isPanning = true; stage.classList.add("panning");
+      panStart = { x: e.clientX, y: e.clientY, px: panX, py: panY };
     });
 
-    function setWrite(on) {
-      writeMode = on;
-      const btn = document.getElementById("btn-write-mode");
-      btn.className = on ? "primary" : "";
-      btn.textContent = on ? "✏️ Mode écriture : ON" : "✏️ Écrire sur le plan";
-      vp.classList.toggle("writing", on);
-      document.getElementById("write-toast").classList.toggle("hidden", !on);
-      if (on) switchSideTab("notes");
-      if (!on) closeEd();
-      render(currentPlan);
+    window.addEventListener("pointermove", e => {
+      const m = clientToMeters(e.clientX, e.clientY);
+      document.getElementById("hud-xy").textContent = `x: ${m.x.toFixed(0)}m · y: ${m.y.toFixed(0)}m`;
+      if (dragOp) {
+        if (!dragOp.pushed) { pushHistory(); dragOp.pushed = true; }
+        const W = Number(currentPlan.width_m) || 160, H = Number(currentPlan.height_m) || 100;
+        if (dragOp.type === "move") {
+          const w = dragOp.obj.w || 0, h = dragOp.obj.h || 0;
+          dragOp.obj.x = clamp(snap(dragOp.origX + (m.x - dragOp.startM.x)), 0, Math.max(0, W - w));
+          dragOp.obj.y = clamp(snap(dragOp.origY + (m.y - dragOp.startM.y)), 0, Math.max(0, H - h));
+          render(true);
+        } else if (dragOp.type === "resize") {
+          const dx = m.x - dragOp.startM.x, dy = m.y - dragOp.startM.y;
+          const minS = 0.6;
+          if (dragOp.mode.includes("e")) dragOp.obj.w = Math.max(minS, snap(dragOp.origW + dx));
+          if (dragOp.mode.includes("s")) dragOp.obj.h = Math.max(minS, snap(dragOp.origH + dy));
+          if (dragOp.mode.includes("w")) {
+            const newW = Math.max(minS, snap(dragOp.origW - dx));
+            dragOp.obj.x = +(dragOp.origX + (dragOp.origW - newW)).toFixed(1);
+            dragOp.obj.w = newW;
+          }
+          if (dragOp.mode.includes("n")) {
+            const newH = Math.max(minS, snap(dragOp.origH - dy));
+            dragOp.obj.y = +(dragOp.origY + (dragOp.origH - newH)).toFixed(1);
+            dragOp.obj.h = newH;
+          }
+          render(true);
+          const inW = document.getElementById("in-w"), inH = document.getElementById("in-h");
+          if (inW) inW.value = dragOp.obj.w;
+          if (inH) inH.value = dragOp.obj.h;
+        } else if (dragOp.type === "pathpt") {
+          dragOp.pt[0] = clamp(snap(m.x), 0, W);
+          dragOp.pt[1] = clamp(snap(m.y), 0, H);
+          render(true);
+        }
+        return;
+      }
+      if (isPanning && panStart) {
+        panX = panStart.px + (e.clientX - panStart.x);
+        panY = panStart.py + (e.clientY - panStart.y);
+        applyTransform();
+      }
+    });
+
+    window.addEventListener("pointerup", () => {
+      if (dragOp) { saveLocal(); dragOp = null; }
+      isPanning = false; stage.classList.remove("panning");
+    });
+
+    // Buttons & Toggles
+    function setPathMode(on) {
+      pathMode = on;
+      document.getElementById("btn-path-mode").classList.toggle("active", on);
+      document.getElementById("path-banner").classList.toggle("hidden", !on);
+      stage.classList.toggle("draw-path", on);
+      if (on) { selected = null; render(); }
     }
-
-    document.getElementById("btn-write-mode").onclick = () => setWrite(!writeMode);
-    document.getElementById("btn-exit-write").onclick = () => setWrite(false);
-    document.getElementById("btn-note-save").onclick = saveNote;
-    document.getElementById("btn-note-cancel").onclick = closeEd;
-    document.getElementById("btn-note-delete").onclick = () => { if (editingNoteId) delNote(editingNoteId); };
-    document.getElementById("note-text").onkeydown = e => { if (e.key === "Enter") saveNote(); if (e.key === "Escape") closeEd(); };
-
-    document.addEventListener("keydown", e => {
-      const tag = document.activeElement?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      if (e.key === "w" || e.key === "W") setWrite(!writeMode);
-      if (e.key === "Escape" && writeMode) setWrite(false);
-      if (e.key === "0") fitToScreen();
-      if (e.key === "+" || e.key === "=") zoomAt(1.15, vp.clientWidth / 2, vp.clientHeight / 2);
-      if (e.key === "-") zoomAt(0.87, vp.clientWidth / 2, vp.clientHeight / 2);
+    document.getElementById("btn-path-mode").addEventListener("click", () => setPathMode(!pathMode));
+    document.getElementById("btn-path-done").addEventListener("click", () => setPathMode(false));
+    document.getElementById("btn-path-pop").addEventListener("click", () => {
+      const fl = getFloor(getTargetFloorLevel());
+      if (fl.path.length) { pushHistory(); fl.path.pop(); saveLocal(); render(); }
+    });
+    document.getElementById("btn-path-clear").addEventListener("click", () => {
+      const fl = getFloor(getTargetFloorLevel());
+      if (fl.path.length) { pushHistory(); fl.path = []; saveLocal(); render(); showToast("Chemin effacé"); }
     });
 
-    // Zoom & Fit buttons
-    document.getElementById("btn-zoom-in").onclick = () => zoomAt(1.18, vp.clientWidth / 2, vp.clientHeight / 2);
-    document.getElementById("btn-zoom-out").onclick = () => zoomAt(0.85, vp.clientWidth / 2, vp.clientHeight / 2);
-    document.getElementById("btn-zoom-fit").onclick = fitToScreen;
-    document.getElementById("btn-fit").onclick = fitToScreen;
+    document.getElementById("btn-undo").addEventListener("click", undo);
+    document.getElementById("btn-redo").addEventListener("click", redo);
+    document.getElementById("btn-blank-quick").addEventListener("click", () => {
+      pushHistory(); currentPlan = structuredClone(BLANK_PLAN); activeView = 0; selected = null;
+      saveLocal(); render(); fitToStage(); showToast("Plan vierge prêt");
+    });
 
-    // Theme & Layer toggles
-    document.getElementById("btn-map-theme").onclick = e => {
-      mapTheme = mapTheme === "dark" ? "paper" : "dark";
-      e.target.textContent = mapTheme === "dark" ? "🌙 Plan : Sombre" : "☀️ Plan : Papier";
-      render(currentPlan);
+    document.getElementById("map-title-btn").addEventListener("click", () => {
+      const n = prompt("Nom de ta carte :", currentPlan.title || "Ma Carte 2D");
+      if (n && n.trim()) { pushHistory(); currentPlan.title = n.trim(); saveLocal(); render(); }
+    });
+    document.getElementById("btn-snap").addEventListener("click", e => {
+      snapStep = snapStep === 1 ? 0.5 : (snapStep === 0.5 ? 0 : 1);
+      e.target.textContent = snapStep === 0 ? "🧲 Libre" : `🧲 ${snapStep} m`;
+      e.target.classList.toggle("toggle-on", snapStep !== 0);
+    });
+
+    const bindLayerToggle = (id, get, set) => {
+      document.getElementById(id).addEventListener("click", e => {
+        set(!get()); e.currentTarget.classList.toggle("toggle-on", get()); render();
+      });
     };
-    const bindToggle = (id, get, set) => {
-      document.getElementById(id).onclick = e => { set(!get()); e.target.classList.toggle("active", get()); render(currentPlan); };
-    };
-    bindToggle("btn-ghost", () => showGhost, v => showGhost = v);
-    bindToggle("btn-path", () => showPath, v => showPath = v);
-    bindToggle("btn-tags", () => showTags, v => showTags = v);
-    bindToggle("btn-notes-vis", () => showNotes, v => showNotes = v);
+    bindLayerToggle("tog-ghost", () => showGhost, v => showGhost = v);
+    bindLayerToggle("tog-path",  () => showPath,  v => showPath  = v);
+    bindLayerToggle("tog-tags",  () => showTags,  v => showTags  = v);
+    bindLayerToggle("tog-notes", () => showNotes, v => showNotes = v);
 
-    document.getElementById("btn-clear-notes").onclick = () => { currentPlan.annotations = []; saveLocal(); closeEd(); render(currentPlan); };
+    document.getElementById("btn-theme").addEventListener("click", e => {
+      lightCanvas = !lightCanvas;
+      e.target.textContent = lightCanvas ? "🌙 Sombre" : "☀️ Clair";
+      render();
+    });
+    document.getElementById("btn-zoom-in").addEventListener("click", () => { zoom = Math.min(3.5, zoom * 1.2); applyTransform(); });
+    document.getElementById("btn-zoom-out").addEventListener("click", () => { zoom = Math.max(0.28, zoom / 1.2); applyTransform(); });
+    document.getElementById("btn-fit").addEventListener("click", fitToStage);
 
-    // Import & Drag-drop JSON file
-    function importRawJson(raw, sourceLabel) {
+    document.getElementById("fb-flip").addEventListener("click", flipSelected90);
+    document.getElementById("fb-rot").addEventListener("click", () => {
+      const o = getSelectedObject();
+      if (o && selected?.kind === "block") { pushHistory(); o.rot = ((o.rot || 0) + 15) % 360; saveLocal(); render(); }
+    });
+    document.getElementById("fb-dup").addEventListener("click", duplicateSelected);
+    document.getElementById("fb-stair").addEventListener("click", linkStairToOtherFloor);
+    document.getElementById("fb-del").addEventListener("click", deleteSelected);
+
+    document.getElementById("btn-add-note").addEventListener("click", () => {
+      const r = stage.getBoundingClientRect();
+      const c = clientToMeters(r.left + r.width / 2, r.top + r.height / 2);
+      addPresetAt("note", c.x, c.y);
+    });
+    document.getElementById("btn-clear-notes").addEventListener("click", () => {
+      if (!currentPlan.annotations.length) return;
+      pushHistory(); currentPlan.annotations = [];
+      if (selected?.kind === "note") selected = null;
+      saveLocal(); render(); showToast("Notes effacées");
+    });
+
+    // Modal
+    function openModal(tab) {
+      document.getElementById("modal-backdrop").classList.remove("hidden");
+      const isAi = tab === "ai";
+      document.getElementById("mtab-ai").classList.toggle("active", isAi);
+      document.getElementById("mtab-import").classList.toggle("active", !isAi);
+      document.getElementById("mpane-ai").classList.toggle("hidden", !isAi);
+      document.getElementById("mpane-import").classList.toggle("hidden", isAi);
+      document.getElementById("modal-title").textContent = isAi ? "✨ Envoyer mon brouillon à l'IA" : "📂 Importer ou créer un plan";
+    }
+    function closeModal() { document.getElementById("modal-backdrop").classList.add("hidden"); }
+
+    document.getElementById("btn-open-ai").addEventListener("click", () => openModal("ai"));
+    document.getElementById("btn-open-io").addEventListener("click", () => openModal("import"));
+    document.getElementById("btn-close-modal").addEventListener("click", closeModal);
+    document.getElementById("modal-backdrop").addEventListener("click", e => { if (e.target.id === "modal-backdrop") closeModal(); });
+    document.getElementById("mtab-ai").addEventListener("click", () => openModal("ai"));
+    document.getElementById("mtab-import").addEventListener("click", () => openModal("import"));
+
+    document.getElementById("exp-copy-refine").addEventListener("click", () => copyText(buildAiPrompt(), "Brouillon + prompt IA"));
+    document.getElementById("exp-copy-json").addEventListener("click", () => copyText(JSON.stringify(currentPlan, null, 2), "JSON"));
+    document.getElementById("exp-dl-json").addEventListener("click", () => { downloadBlob(new Blob([JSON.stringify(currentPlan, null, 2)], { type: "application/json" }), `${slugify(currentPlan.title)}.json`); showToast("JSON téléchargé"); });
+    document.getElementById("exp-dl-svg").addEventListener("click", () => { downloadBlob(new Blob([serializeSvg()], { type: "image/svg+xml;charset=utf-8" }), `${slugify(currentPlan.title)}.svg`); showToast("SVG téléchargé"); });
+    document.getElementById("exp-dl-png").addEventListener("click", () => {
+      const svgStr = serializeSvg();
+      const W = (Number(currentPlan.width_m) || 160) * SCALE, H = (Number(currentPlan.height_m) || 100) * SCALE;
+      const img = new Image(), url = URL.createObjectURL(new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" }));
+      img.onload = () => {
+        const c = document.createElement("canvas"); c.width = W * 1.5; c.height = H * 1.5;
+        const ctx = c.getContext("2d"); ctx.scale(1.5, 1.5); ctx.drawImage(img, 0, 0); URL.revokeObjectURL(url);
+        c.toBlob(b => { if (b) { downloadBlob(b, `${slugify(currentPlan.title)}.png`); showToast("PNG téléchargé"); } }, "image/png");
+      };
+      img.src = url;
+    });
+
+    function importJson(raw) {
       const st = document.getElementById("parse-status");
       try {
         const cleaned = raw.trim().replace(/^```json\s*/i, "").replace(/```$/, "").trim();
-        const parsed = JSON.parse(cleaned);
-        activeView = 0;
-        render(parsed);
-        saveLocal();
-        fitToScreen();
-        st.textContent = `${sourceLabel} chargé avec succès.`;
-        st.style.color = "var(--green)";
-      } catch (err) {
-        st.textContent = "Erreur JSON : " + err.message;
-        st.style.color = "var(--red)";
-      }
+        pushHistory();
+        currentPlan = normalizePlan(JSON.parse(cleaned));
+        activeView = currentPlan.floors[0].level; selected = null;
+        saveLocal(); render(); fitToStage(); closeModal(); showToast("Plan chargé !");
+      } catch (err) { st.textContent = "Erreur JSON : " + err.message; }
     }
-
-    document.getElementById("btn-render-json").onclick = () => importRawJson(document.getElementById("json-input").value, "JSON collé");
-    document.getElementById("btn-load-demo").onclick = () => {
-      document.getElementById("json-input").value = JSON.stringify(DEMO_PLAN, null, 2);
-      importRawJson(JSON.stringify(DEMO_PLAN), "Exemple Novastar");
-    };
-    document.getElementById("file-open").onchange = e => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => { document.getElementById("json-input").value = r.result; importRawJson(r.result, f.name); };
-      r.readAsText(f);
-    };
-
-    const stage = document.getElementById("stage");
-    stage.addEventListener("dragover", e => { e.preventDefault(); stage.classList.add("dragover"); });
-    stage.addEventListener("dragleave", () => stage.classList.remove("dragover"));
-    stage.addEventListener("drop", e => {
-      e.preventDefault(); stage.classList.remove("dragover");
-      const f = e.dataTransfer?.files?.[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => { document.getElementById("json-input").value = r.result; switchSideTab("io"); importRawJson(r.result, f.name); };
-      r.readAsText(f);
+    document.getElementById("btn-render-json").addEventListener("click", () => importJson(document.getElementById("json-input").value));
+    document.getElementById("btn-new-blank").addEventListener("click", () => { pushHistory(); currentPlan = structuredClone(BLANK_PLAN); activeView = 0; selected = null; saveLocal(); render(); fitToStage(); closeModal(); showToast("Nouveau plan vierge"); });
+    document.getElementById("btn-load-demo").addEventListener("click", () => { pushHistory(); currentPlan = structuredClone(DEMO_PLAN); activeView = 0; selected = null; saveLocal(); render(); fitToStage(); closeModal(); showToast("Exemple Novastar chargé"); });
+    document.getElementById("file-open").addEventListener("change", e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const rd = new FileReader(); rd.onload = () => importJson(String(rd.result || "")); rd.readAsText(f);
     });
 
-    // Export Helpers
-    function slug(s) { return (s || "plan_2d").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40) || "plan_2d"; }
-    function dl(blob, name) { const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000); }
-    async function cp(txt, lbl) {
-      const pr = document.getElementById("export-preview"), st = document.getElementById("export-status");
-      pr.value = txt; pr.classList.remove("hidden");
-      try { await navigator.clipboard.writeText(txt); st.textContent = `${lbl} copié dans le presse-papiers !`; }
-      catch (_) { pr.select(); try { document.execCommand("copy"); st.textContent = `${lbl} copié !`; } catch (__) { st.textContent = `${lbl} prêt ci-dessous (Ctrl+C).`; } }
-    }
-    function aiBrief() {
-      const ns = currentPlan.annotations || [];
-      const h = `Retours sur le plan 2D « ${currentPlan.title} » (${currentPlan.width_m}×${currentPlan.height_m} m) :\n\n`;
-      const l = ns.map(n => `- [${n.id} · ${(NOTE_STYLES[n.kind] || NOTE_STYLES.note).label} · ${n.floor === 0 ? "RDC" : "Étage +" + n.floor} · x=${n.x}m, y=${n.y}m] ${n.text}`).join("\n");
-      return h + (l || "(Aucune note)") + `\n\nApplique ces modifications sur le JSON en gardant le même format \`floors[]\` :\n\n\`\`\`json\n${JSON.stringify(currentPlan, null, 2)}\n\`\`\``;
-    }
-    function svgStr() { const c = document.getElementById("blueprint").cloneNode(true); c.setAttribute("xmlns", "http://www.w3.org/2000/svg"); return new XMLSerializer().serializeToString(c); }
+    // Keyboard Shortcuts + Arrow Nudge
+    document.addEventListener("keydown", e => {
+      const inField = ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName);
+      if (e.key === "Escape") { closeModal(); if (pathMode) setPathMode(false); else if (selected) { selected = null; render(); } return; }
+      if (inField) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); return; }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); return; }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "d") { e.preventDefault(); duplicateSelected(); return; }
+      if (e.key === "Delete" || e.key === "Backspace") { if (selected) { e.preventDefault(); deleteSelected(); } return; }
+      if (e.key.toLowerCase() === "r" && selected) {
+        if (selected.kind === "mass" || selected.kind === "deck") flipSelected90();
+        else if (selected.kind === "block") { const o = getSelectedObject(); if (o) { pushHistory(); o.rot = ((o.rot || 0) + 15) % 360; saveLocal(); render(); } }
+        return;
+      }
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key) && selected) {
+        const o = getSelectedObject();
+        if (o) {
+          e.preventDefault();
+          const step = e.shiftKey ? 0.5 : (snapStep || 1);
+          pushHistory();
+          if (e.key === "ArrowLeft") o.x = Math.max(0, +(o.x - step).toFixed(1));
+          if (e.key === "ArrowRight") o.x = Math.min((currentPlan.width_m || 160) - (o.w || 0), +(o.x + step).toFixed(1));
+          if (e.key === "ArrowUp") o.y = Math.max(0, +(o.y - step).toFixed(1));
+          if (e.key === "ArrowDown") o.y = Math.min((currentPlan.height_m || 100) - (o.h || 0), +(o.y + step).toFixed(1));
+          saveLocal(); render(true);
+        }
+        return;
+      }
+      if (e.key.toLowerCase() === "p") { setPathMode(!pathMode); return; }
+      if (e.key === "0") fitToStage();
+    });
+    window.addEventListener("resize", fitToStage);
 
-    document.getElementById("exp-copy-ai").onclick = () => cp(aiBrief(), "Brief retours IA");
-    document.getElementById("btn-quick-ai").onclick = () => { switchSideTab("io"); cp(aiBrief(), "Brief retours IA"); };
-    document.getElementById("exp-copy-json").onclick = () => cp(JSON.stringify(currentPlan, null, 2), "JSON (+ notes)");
-    document.getElementById("exp-dl-json").onclick = () => { dl(new Blob([JSON.stringify(currentPlan, null, 2)], { type: "application/json" }), slug(currentPlan.title) + "_annote.json"); document.getElementById("export-status").textContent = "JSON téléchargé."; };
-    document.getElementById("exp-dl-svg").onclick = () => { dl(new Blob([svgStr()], { type: "image/svg+xml;charset=utf-8" }), `${slug(currentPlan.title)}_etage_${activeView}.svg`); document.getElementById("export-status").textContent = "SVG téléchargé."; };
-    document.getElementById("exp-dl-png").onclick = () => {
-      const W = (currentPlan.width_m || 160) * SCALE, H = (currentPlan.height_m || 100) * SCALE;
-      const img = new Image(), u = URL.createObjectURL(new Blob([svgStr()], { type: "image/svg+xml;charset=utf-8" }));
-      img.onload = () => {
-        const cv = document.createElement("canvas"); cv.width = W * 1.5; cv.height = H * 1.5;
-        const ctx = cv.getContext("2d"); ctx.scale(1.5, 1.5); ctx.drawImage(img, 0, 0); URL.revokeObjectURL(u);
-        cv.toBlob(b => { if (b) { dl(b, `${slug(currentPlan.title)}_etage_${activeView}.png`); document.getElementById("export-status").textContent = "PNG téléchargé."; } }, "image/png");
-      };
-      img.src = u;
-    };
-
-    window.addEventListener("resize", fitToScreen);
-    const init = norm(DEMO_PLAN);
-    const saved = loadLocal();
-    if (Array.isArray(saved) && saved.length) init.annotations = saved;
-    render(init);
-    requestAnimationFrame(fitToScreen);
+    currentPlan = normalizePlan(loadLocal() || structuredClone(DEMO_PLAN));
+    render();
+    requestAnimationFrame(fitToStage);
   </script>
 </body>
 </html>
