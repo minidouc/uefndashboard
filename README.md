@@ -33,7 +33,6 @@ uefndashboard/
 │
 ├── verse-docs/           # Documentation API Verse UEFN 44.00 hors ligne (56 modules, 4 375 symboles)
 ├── fortnite-docs/        # Documentation Fortnite Creative / UEFN hors ligne (index + 419 fichiers)
-├── videos/               # Vidéos de présentation de l'évolution du projet (v0 → v3)
 └── archive/              # Anciennes générations conservées en référence (v0-skill, v1-agent-team, v2-claude-scripts)
 ```
 
